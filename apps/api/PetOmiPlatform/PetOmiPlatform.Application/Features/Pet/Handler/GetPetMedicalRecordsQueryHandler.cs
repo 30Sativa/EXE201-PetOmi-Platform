@@ -1,14 +1,10 @@
 using MediatR;
 using PetOmiPlatform.Application.Exceptions;
 using PetOmiPlatform.Application.Features.Pet.DTOs.Response;
+using PetOmiPlatform.Application.Features.Pet.Mappers;
 using PetOmiPlatform.Application.Features.Pet.Query;
 using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace PetOmiPlatform.Application.Features.Pet.Handler
 {
@@ -45,25 +41,7 @@ namespace PetOmiPlatform.Application.Features.Pet.Handler
                 medicalRecords = await _medicalRecordRepository.GetByPetIdAsync(query.PetId);
             }
 
-            return medicalRecords.Select(m => new PetMedicalRecordResponse
-            {
-                MedicalRecordId = m.Id,
-                PetId = m.PetId,
-                RecordType = m.RecordType,
-                Title = m.Title,
-                Description = m.Description,
-                RecordDate = m.RecordDate,
-                VetName = m.VetName,
-                ClinicName = m.ClinicName,
-                MedicationName = m.MedicationName,
-                Dosage = m.Dosage,
-                StartDate = m.StartDate,
-                EndDate = m.EndDate,
-                AttachmentUrl = m.AttachmentUrl,
-                AttachmentCloudinaryPublicId = m.AttachmentCloudinaryPublicId,
-                CreatedAt = m.CreatedAt,
-                UpdatedAt = m.UpdatedAt
-            }).ToList();
+            return medicalRecords.Select(m => m.ToResponse()).ToList();
         }
     }
 }

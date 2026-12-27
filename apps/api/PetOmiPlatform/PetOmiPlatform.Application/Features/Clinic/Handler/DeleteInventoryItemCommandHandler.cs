@@ -1,5 +1,6 @@
 using MediatR;
 using PetOmiPlatform.Application.Exceptions;
+using PetOmiPlatform.Application.Features.Clinic.Authorization;
 using PetOmiPlatform.Application.Features.Clinic.Command;
 using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
@@ -25,10 +26,8 @@ namespace PetOmiPlatform.Application.Features.Clinic.Handler
         public async Task<Unit> Handle(
             DeleteInventoryItemCommand command, CancellationToken cancellationToken)
         {
-            var clinic = await _clinicRepo.GetByOwnerUserIdAsync(command.UserId)
-                ?? throw new NotFoundException("Không tìm thấy phòng khám.");
-            if (clinic.Id != command.ClinicId)
-                throw new ForbiddenException("Bạn không có quyền thao tác với phòng khám này.");
+            var ownClinic = await _clinicRepo.GetByOwnerUserIdAsync(command.UserId);
+            ClinicRoleGuard.RequireOwnClinic(ownClinic, command.ClinicId);
 
             var item = await _inventoryRepo.GetByIdAsync(command.ItemId)
                 ?? throw new NotFoundException("Không tìm thấy mặt hàng.");

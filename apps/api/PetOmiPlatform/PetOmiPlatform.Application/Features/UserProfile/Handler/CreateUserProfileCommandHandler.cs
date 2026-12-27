@@ -14,16 +14,13 @@ namespace PetOmiPlatform.Application.Features.UserProfile.Handler
     public class CreateUserProfileCommandHandler : IRequestHandler<CreateUserProfileCommand, UserProfileResponse>
     {
         private readonly IUserProfileRepository _profileRepository;
-        private readonly IUserRepository _userRepository;
         private readonly IUnitOfWork _unitOfWork;
 
         public CreateUserProfileCommandHandler(
             IUserProfileRepository profileRepository,
-            IUserRepository userRepository,
             IUnitOfWork unitOfWork)
         {
             _profileRepository = profileRepository;
-            _userRepository = userRepository;
             _unitOfWork = unitOfWork;
         }
 

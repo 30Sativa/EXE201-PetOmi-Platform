@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using PetOmiPlatform.Application.Interfaces;
+using PetOmiPlatform.Application.Features.Admin.Interfaces;
+using PetOmiPlatform.Application.Features.Admin.ReadModels;
 using PetOmiPlatform.Infrastructure.Persistence.Contexts;
 
 namespace PetOmiPlatform.Infrastructure.Persistence.Repositories;

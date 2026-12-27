@@ -1,8 +1,6 @@
-﻿using PetOmiPlatform.Application.Common.Models;
+﻿using PetOmiPlatform.API.Common;
 using PetOmiPlatform.Application.Exceptions;
 using PetOmiPlatform.Domain.Exceptions;
-using System.Net;
-using System.Text.Json;
 
 namespace PetOmiPlatform.API.Middlewares
 {
@@ -27,64 +25,34 @@ namespace PetOmiPlatform.API.Middlewares
             }
             catch (Exception ex)
             {
+                var statusCode = GetStatusCode(ex);
+                List<string> errors = ex switch
+                {
+                    ValidationException validation => validation.Errors.ToList(),
+                    _ when statusCode == StatusCodes.Status500InternalServerError => ["An unexpected error occurred"],
+                    _ => [ex.Message]
+                };
+
                 // Chỉ log Error với lỗi server, Warning với lỗi client
-                if (ex is not NotFoundException
-                    && ex is not ValidationException
-                    && ex is not ForbiddenException
-                    && ex is not ConflictException
-                    && ex is not BadRequestException
-                    && ex is not UnauthorizedException
-                    && ex is not DomainException)
+                if (statusCode == StatusCodes.Status500InternalServerError)
                     _logger.LogError(ex, "Unhandled exception occurred");
                 else
-                    _logger.LogWarning("Client error: {Message}", ex.Message);
+                    _logger.LogWarning("Client error {StatusCode}: {Errors}", statusCode, string.Join("; ", errors));
 
-                await HandleExceptionAsync(context, ex);
+                await context.Response.WriteFailureAsync(statusCode, errors);
             }
         }
 
-        private static async Task HandleExceptionAsync(HttpContext context, Exception ex)
+        private static int GetStatusCode(Exception ex) => ex switch
         {
-            context.Response.ContentType = "application/json";
-
-            // Map exception → statusCode + errors
-            var (statusCode, errors) = ex switch
-            {
-                NotFoundException e => (StatusCodes.Status404NotFound,
-                                            new List<string> { e.Message }),
-
-                ValidationException e => (StatusCodes.Status400BadRequest,
-                                            e.Errors.ToList()),  // có thể nhiều lỗi
-
-                ForbiddenException e => (StatusCodes.Status403Forbidden,
-                                            new List<string> { e.Message }),
-
-                ConflictException e => (StatusCodes.Status409Conflict,
-                                            new List<string> { e.Message }),
-                BadRequestException e => (StatusCodes.Status400BadRequest,
-                                            new List<string> { e.Message }),
-                UnauthorizedException e=> (StatusCodes.Status401Unauthorized,
-                                            new List<string> { e.Message }),
-
-                DomainException e => (StatusCodes.Status400BadRequest,
-                                            new List<string> { e.Message }),
-
-                _ => (StatusCodes.Status500InternalServerError,
-                                            new List<string> { "An unexpected error occurred" })
-            };
-
-            context.Response.StatusCode = statusCode;
-
-            // Dùng lại BaseResponse để nhất quán với các response khác
-            var response = BaseResponse<object>.Fail(errors, statusCode);
-
-            var json = JsonSerializer.Serialize(response, new JsonSerializerOptions
-            {
-                PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-                Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
-            });
-
-            await context.Response.WriteAsync(json);
-        }
+            NotFoundException => StatusCodes.Status404NotFound,
+            ValidationException => StatusCodes.Status400BadRequest,
+            ForbiddenException => StatusCodes.Status403Forbidden,
+            ConflictException => StatusCodes.Status409Conflict,
+            BadRequestException => StatusCodes.Status400BadRequest,
+            UnauthorizedException => StatusCodes.Status401Unauthorized,
+            DomainException => StatusCodes.Status400BadRequest,
+            _ => StatusCodes.Status500InternalServerError
+        };
     }
 }

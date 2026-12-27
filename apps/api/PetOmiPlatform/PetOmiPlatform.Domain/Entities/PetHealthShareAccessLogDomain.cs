@@ -10,7 +10,7 @@ namespace PetOmiPlatform.Domain.Entities
         public Guid PetId { get; private set; }
         public Guid? ClinicId { get; private set; }
         public Guid? AccessedByUserId { get; private set; }
-        public string AccessType { get; private set; }
+        public string AccessType { get; private set; } = string.Empty;
         public PetHealthShareAccessResult Result { get; private set; }
         public string? FailureReason { get; private set; }
         public string? IpAddress { get; private set; }

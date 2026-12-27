@@ -1,13 +1,11 @@
-using System.Text.Json;
-using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Options;
-using PetOmiPlatform.Application.Features.ChatSubscription.Commands;
+using PetOmiPlatform.API.Common.Authorization;
+using PetOmiPlatform.Application.Features.ChatSubscription.Command;
 using PetOmiPlatform.Application.Features.Invoice.DTOs.Request;
-using PetOmiPlatform.Infrastructure.Common.Settings;
 
 namespace PetOmiPlatform.API.Controllers
 {
@@ -19,18 +17,21 @@ namespace PetOmiPlatform.API.Controllers
     [AllowAnonymous]
     public class WebhooksController : ControllerBase
     {
-        private readonly IMediator _mediator;
-        private readonly SePaySettings _sePaySettings;
+        private static readonly JsonSerializerOptions PayloadOptions = new() { PropertyNameCaseInsensitive = true };
 
-        public WebhooksController(IMediator mediator, IOptions<SePaySettings> sePaySettings)
+        private readonly IMediator _mediator;
+        private readonly SePayWebhookVerifier _verifier;
+
+        public WebhooksController(IMediator mediator, SePayWebhookVerifier verifier)
         {
             _mediator = mediator;
-            _sePaySettings = sePaySettings.Value;
+            _verifier = verifier;
         }
 
-        /// <summary>Webhook SePay thông báo biến động giao dịch vào tài khoản clinic.</summary>
+        /// <summary>Webhook SePay thông báo tiền chuyển vào tài khoản của nền tảng.</summary>
         /// <remarks>
-        /// Backend sẽ xác thực API key/HMAC (nếu bật), ghi PaymentTransaction, và auto-mark invoice Paid nếu match hợp lệ.
+        /// Backend xác thực API key/HMAC (nếu bật) và kích hoạt Premium nếu giao dịch khớp với một yêu cầu thanh toán.
+        /// Hóa đơn của phòng khám hiện không được xử lý qua webhook này.
         /// </remarks>
         [HttpPost("sepay")]
         public async Task<IActionResult> ReceiveSePayWebhook()
@@ -46,20 +47,12 @@ namespace PetOmiPlatform.API.Controllers
                 return BadRequest(new { success = false });
             }
 
-            var receivedApiKey = GetApiKeyFromHeaders();
-            if (IsApiKeyInvalid(receivedApiKey))
+            if (!_verifier.IsGenuine(Request.Headers, rawPayload))
             {
                 return Unauthorized(new { success = false });
             }
 
-            if (IsHmacSignatureInvalid(rawPayload))
-            {
-                return Unauthorized(new { success = false });
-            }
-
-            var webhookRequest = JsonSerializer.Deserialize<SePayWebhookRequest>(
-                rawPayload,
-                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            var webhookRequest = JsonSerializer.Deserialize<SePayWebhookRequest>(rawPayload, PayloadOptions);
 
             if (webhookRequest == null)
             {
@@ -70,81 +63,6 @@ namespace PetOmiPlatform.API.Controllers
                 new HandleChatSubscriptionSePayPaymentCommand(webhookRequest, rawPayload));
 
             return Ok(new { success = true });
-        }
-
-        private string? GetApiKeyFromHeaders()
-        {
-            var authorization = Request.Headers["Authorization"].FirstOrDefault();
-            if (!string.IsNullOrWhiteSpace(authorization) &&
-                authorization.StartsWith("Apikey ", StringComparison.OrdinalIgnoreCase))
-            {
-                return authorization[7..].Trim();
-            }
-
-            return Request.Headers["X-SePay-ApiKey"].FirstOrDefault();
-        }
-
-        private bool IsApiKeyInvalid(string? receivedApiKey)
-        {
-            var configuredApiKey = _sePaySettings.WebhookApiKey;
-            if (string.IsNullOrWhiteSpace(configuredApiKey))
-            {
-                return true;
-            }
-
-            return !string.Equals(configuredApiKey, receivedApiKey, StringComparison.Ordinal);
-        }
-
-        private bool IsHmacSignatureInvalid(string rawPayload)
-        {
-            if (!_sePaySettings.RequireHmacSignature)
-            {
-                return false;
-            }
-
-            if (string.IsNullOrWhiteSpace(_sePaySettings.WebhookSecret))
-            {
-                return true;
-            }
-
-            var signatureHeader = Request.Headers["X-SePay-Signature"].FirstOrDefault();
-            var timestampHeader = Request.Headers["X-SePay-Timestamp"].FirstOrDefault();
-            if (string.IsNullOrWhiteSpace(signatureHeader) || string.IsNullOrWhiteSpace(timestampHeader))
-            {
-                return true;
-            }
-
-            if (!long.TryParse(timestampHeader, out var timestampSeconds))
-            {
-                return true;
-            }
-
-            var nowSeconds = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            if (Math.Abs(nowSeconds - timestampSeconds) > _sePaySettings.MaxTimestampSkewSeconds)
-            {
-                return true;
-            }
-
-            var signedPayload = $"{timestampHeader}.{rawPayload}";
-            var expectedHex = ComputeHmacSha256Hex(_sePaySettings.WebhookSecret, signedPayload);
-            var expectedSignature = $"sha256={expectedHex}";
-            return !FixedTimeEquals(expectedSignature, signatureHeader);
-        }
-
-        private static string ComputeHmacSha256Hex(string secret, string payload)
-        {
-            var secretBytes = Encoding.UTF8.GetBytes(secret);
-            var payloadBytes = Encoding.UTF8.GetBytes(payload);
-            using var hmac = new HMACSHA256(secretBytes);
-            var hashBytes = hmac.ComputeHash(payloadBytes);
-            return Convert.ToHexString(hashBytes).ToLowerInvariant();
-        }
-
-        private static bool FixedTimeEquals(string expected, string actual)
-        {
-            var left = Encoding.UTF8.GetBytes(expected);
-            var right = Encoding.UTF8.GetBytes(actual);
-            return CryptographicOperations.FixedTimeEquals(left, right);
         }
     }
 }

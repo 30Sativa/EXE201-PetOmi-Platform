@@ -35,6 +35,15 @@ namespace PetOmiPlatform.Infrastructure.Persistence.Repositories
                 .ToListAsync();
         }
 
+        public async Task<List<PrescriptionDomain>> GetByExaminationIdsAsync(IReadOnlyCollection<Guid> examinationIds)
+        {
+            return await _context.Prescriptions
+                .Where(p => examinationIds.Contains(p.ExaminationId))
+                .OrderByDescending(p => p.CreatedAt)
+                .Select(p => p.ToDomain())
+                .ToListAsync();
+        }
+
         public async Task UpdateAsync(PrescriptionDomain prescription)
         {
             var entity = await _context.Prescriptions.FindAsync(prescription.Id);

@@ -8,7 +8,6 @@ namespace PetOmiPlatform.Domain.Interfaces.Repositories
         Task AddItemsAsync(IEnumerable<OrderItemDomain> items);
         Task<OrderDomain?> GetByIdAsync(Guid orderId);
         Task<IEnumerable<OrderItemDomain>> GetItemsByOrderIdAsync(Guid orderId);
-        Task<bool> HasActiveInvoiceAsync(Guid orderId);
         Task UpdateAsync(OrderDomain order);
     }
 }

@@ -3,9 +3,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PetOmiPlatform.API.Common;
 using PetOmiPlatform.Application.Common.Models;
-using PetOmiPlatform.Application.Features.Promotions.Commands;
-using PetOmiPlatform.Application.Features.Promotions.DTOs;
-using PetOmiPlatform.Application.Features.Promotions.Queries;
+using PetOmiPlatform.Application.Features.Promotions.Command;
+using PetOmiPlatform.Application.Features.Promotions.DTOs.Response;
+using PetOmiPlatform.Application.Features.Promotions.Query;
 
 namespace PetOmiPlatform.API.Controllers;
 

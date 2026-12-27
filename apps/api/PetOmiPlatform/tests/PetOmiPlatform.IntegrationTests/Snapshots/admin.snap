@@ -1,0 +1,1835 @@
+# Users and roles
+
+### GET /api/admin/users?page=1&pageSize=10
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "items": [
+      {
+        "userId": "<id1>",
+        "email": "unverified@petomi.test",
+        "fullName": null,
+        "phone": null,
+        "dateOfBirth": null,
+        "address": null,
+        "emailVerified": false,
+        "isActive": true,
+        "isProfileCompleted": false,
+        "createdAt": "<datetime>",
+        "lastLoginAt": null,
+        "roles": [
+          "Owner"
+        ]
+      },
+      {
+        "userId": "<id2>",
+        "email": "member@petomi.test",
+        "fullName": "member Nguyen",
+        "phone": "0901234567",
+        "dateOfBirth": null,
+        "address": null,
+        "emailVerified": true,
+        "isActive": true,
+        "isProfileCompleted": true,
+        "createdAt": "<datetime>",
+        "lastLoginAt": "<datetime>",
+        "roles": [
+          "Owner"
+        ]
+      },
+      {
+        "userId": "<id3>",
+        "email": "admin@petomi.test",
+        "fullName": "admin Nguyen",
+        "phone": "0901234567",
+        "dateOfBirth": null,
+        "address": null,
+        "emailVerified": true,
+        "isActive": true,
+        "isProfileCompleted": true,
+        "createdAt": "<datetime>",
+        "lastLoginAt": "<datetime>",
+        "roles": [
+          "Owner",
+          "Admin"
+        ]
+      }
+    ],
+    "meta": {
+      "pageNumber": 1,
+      "pageSize": 10,
+      "totalRecords": 3,
+      "totalPages": 1,
+      "hasNext": false,
+      "hasPrevious": false
+    }
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/admin/users?search=member&role=Owner&isActive=true
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "items": [
+      {
+        "userId": "<id2>",
+        "email": "member@petomi.test",
+        "fullName": "member Nguyen",
+        "phone": "0901234567",
+        "dateOfBirth": null,
+        "address": null,
+        "emailVerified": true,
+        "isActive": true,
+        "isProfileCompleted": true,
+        "createdAt": "<datetime>",
+        "lastLoginAt": "<datetime>",
+        "roles": [
+          "Owner"
+        ]
+      }
+    ],
+    "meta": {
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalRecords": 1,
+      "totalPages": 1,
+      "hasNext": false,
+      "hasPrevious": false
+    }
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/admin/users
+403
+
+### POST /api/admin/users/<id2>/assign-admin
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Đã gán quyền Admin.",
+  "data": {
+    "userId": "<id2>",
+    "email": "member@petomi.test",
+    "fullName": "member Nguyen",
+    "phone": "0901234567",
+    "dateOfBirth": null,
+    "address": null,
+    "emailVerified": true,
+    "isActive": true,
+    "isProfileCompleted": true,
+    "createdAt": "<datetime>",
+    "lastLoginAt": "<datetime>",
+    "roles": [
+      "Owner",
+      "Admin"
+    ]
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/admin/users/<id2>/revoke-admin
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Đã thu hồi quyền Admin.",
+  "data": {
+    "userId": "<id2>",
+    "email": "member@petomi.test",
+    "fullName": "member Nguyen",
+    "phone": "0901234567",
+    "dateOfBirth": null,
+    "address": null,
+    "emailVerified": true,
+    "isActive": true,
+    "isProfileCompleted": true,
+    "createdAt": "<datetime>",
+    "lastLoginAt": "<datetime>",
+    "roles": [
+      "Owner"
+    ]
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/admin/users/<id3>/revoke-admin
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Ban khong the thu hoi quyen Admin cua chinh minh."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/admin/users/<id2>/toggle-status
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Tài khoản đã bị khóa.",
+  "data": {
+    "userId": "<id2>",
+    "email": "member@petomi.test",
+    "fullName": "member Nguyen",
+    "phone": "0901234567",
+    "dateOfBirth": null,
+    "address": null,
+    "emailVerified": true,
+    "isActive": false,
+    "isProfileCompleted": true,
+    "createdAt": "<datetime>",
+    "lastLoginAt": "<datetime>",
+    "roles": [
+      "Owner"
+    ]
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/auth/login
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Tài khoản đã bị khoá hoặc xoá."
+  ],
+  "timestamp": "<utc>"
+}
+
+### GET /api/admin/roles
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "stats": {
+      "globalRoleCount": 3,
+      "clinicRoleCount": 4,
+      "totalPermissions": 16,
+      "assignedGlobalUsers": 4,
+      "assignedClinicStaff": 1
+    },
+    "globalRoles": [
+      {
+        "roleId": "<id4>",
+        "roleName": "Admin",
+        "scope": "global",
+        "assignedCount": 1,
+        "permissions": []
+      },
+      {
+        "roleId": "<id5>",
+        "roleName": "Owner",
+        "scope": "global",
+        "assignedCount": 3,
+        "permissions": []
+      },
+      {
+        "roleId": "<id6>",
+        "roleName": "Vet",
+        "scope": "global",
+        "assignedCount": 0,
+        "permissions": []
+      }
+    ],
+    "clinicRoles": [
+      {
+        "roleId": "<id7>",
+        "roleName": "Assistant",
+        "scope": "clinic",
+        "assignedCount": 0,
+        "permissions": [
+          {
+            "permissionId": "<id8>",
+            "permissionName": "appointment:manage",
+            "description": "T?o/s?a/h?y l?ch h?n"
+          },
+          {
+            "permissionId": "<id9>",
+            "permissionName": "appointment:view",
+            "description": "Xem lich hen cua phong kham"
+          },
+          {
+            "permissionId": "<id10>",
+            "permissionName": "medical-record:read",
+            "description": "Xem h? so b?nh nhân"
+          }
+        ]
+      },
+      {
+        "roleId": "<id11>",
+        "roleName": "Cashier",
+        "scope": "clinic",
+        "assignedCount": 0,
+        "permissions": [
+          {
+            "permissionId": "<id9>",
+            "permissionName": "appointment:view",
+            "description": "Xem lich hen cua phong kham"
+          },
+          {
+            "permissionId": "<id12>",
+            "permissionName": "inventory:view",
+            "description": "Xem kho thuoc va vat tu phong kham"
+          },
+          {
+            "permissionId": "<id13>",
+            "permissionName": "invoice:manage",
+            "description": "Tao, huy, thu tien va hoan tien hoa don"
+          },
+          {
+            "permissionId": "<id14>",
+            "permissionName": "invoice:view",
+            "description": "Xem hoa don, trang thai thanh toan va cong no"
+          },
+          {
+            "permissionId": "<id15>",
+            "permissionName": "order:manage",
+            "description": "Tao va xac nhan don ban tai quay hoac cap phat thuoc"
+          },
+          {
+            "permissionId": "<id16>",
+            "permissionName": "payment:reconcile",
+            "description": "Doi soat va khop giao dich thanh toan"
+          }
+        ]
+      },
+      {
+        "roleId": "<id17>",
+        "roleName": "ClinicOwner",
+        "scope": "clinic",
+        "assignedCount": 1,
+        "permissions": [
+          {
+            "permissionId": "<id8>",
+            "permissionName": "appointment:manage",
+            "description": "T?o/s?a/h?y l?ch h?n"
+          },
+          {
+            "permissionId": "<id9>",
+            "permissionName": "appointment:view",
+            "description": "Xem lich hen cua phong kham"
+          },
+          {
+            "permissionId": "<id18>",
+            "permissionName": "clinic:edit-info",
+            "description": "S?a thông tin phòng khám"
+          },
+          {
+            "permissionId": "<id19>",
+            "permissionName": "clinic:manage-staff",
+            "description": "Thêm/xóa/d?i role bác si trong clinic"
+          },
+          {
+            "permissionId": "<id20>",
+            "permissionName": "clinic:view-reports",
+            "description": "Xem báo cáo doanh thu, hi?u su?t"
+          },
+          {
+            "permissionId": "<id21>",
+            "permissionName": "diagnosis:create",
+            "description": "T?o ch?n doán chính th?c"
+          },
+          {
+            "permissionId": "<id22>",
+            "permissionName": "inventory:manage",
+            "description": "Create, update, stock in/out, and deactivate inventory items"
+          },
+          {
+            "permissionId": "<id12>",
+            "permissionName": "inventory:view",
+            "description": "Xem kho thuoc va vat tu phong kham"
+          },
+          {
+            "permissionId": "<id13>",
+            "permissionName": "invoice:manage",
+            "description": "Tao, huy, thu tien va hoan tien hoa don"
+          },
+          {
+            "permissionId": "<id14>",
+            "permissionName": "invoice:view",
+            "description": "Xem hoa don, trang thai thanh toan va cong no"
+          },
+          {
+            "permissionId": "<id10>",
+            "permissionName": "medical-record:read",
+            "description": "Xem h? so b?nh nhân"
+          },
+          {
+            "permissionId": "<id23>",
+            "permissionName": "medical-record:write",
+            "description": "Ghi k?t qu? khám, ch?n doán"
+          },
+          {
+            "permissionId": "<id15>",
+            "permissionName": "order:manage",
+            "description": "Tao va xac nhan don ban tai quay hoac cap phat thuoc"
+          },
+          {
+            "permissionId": "<id24>",
+            "permissionName": "payment:configure",
+            "description": "Configure clinic receiving payment account"
+          },
+          {
+            "permissionId": "<id16>",
+            "permissionName": "payment:reconcile",
+            "description": "Doi soat va khop giao dich thanh toan"
+          },
+          {
+            "permissionId": "<id25>",
+            "permissionName": "prescription:create",
+            "description": "Kê don thu?c"
+          }
+        ]
+      },
+      {
+        "roleId": "<id26>",
+        "roleName": "PrimaryVet",
+        "scope": "clinic",
+        "assignedCount": 0,
+        "permissions": [
+          {
+            "permissionId": "<id8>",
+            "permissionName": "appointment:manage",
+            "description": "T?o/s?a/h?y l?ch h?n"
+          },
+          {
+            "permissionId": "<id9>",
+            "permissionName": "appointment:view",
+            "description": "Xem lich hen cua phong kham"
+          },
+          {
+            "permissionId": "<id21>",
+            "permissionName": "diagnosis:create",
+            "description": "T?o ch?n doán chính th?c"
+          },
+          {
+            "permissionId": "<id10>",
+            "permissionName": "medical-record:read",
+            "description": "Xem h? so b?nh nhân"
+          },
+          {
+            "permissionId": "<id23>",
+            "permissionName": "medical-record:write",
+            "description": "Ghi k?t qu? khám, ch?n doán"
+          },
+          {
+            "permissionId": "<id25>",
+            "permissionName": "prescription:create",
+            "description": "Kê don thu?c"
+          }
+        ]
+      }
+    ]
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Alerts and dashboard
+
+### GET /api/admin/alerts
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "items": [
+      {
+        "alertId": "clinic-<id27>",
+        "type": "pending_clinic",
+        "severity": "high",
+        "title": "Phong kham cho duyet: Waiting",
+        "description": "Khong co dia chi",
+        "timestamp": "<datetime>",
+        "clinic": {
+          "clinicId": "<id27>",
+          "clinicName": "Waiting",
+          "address": null,
+          "phone": null,
+          "email": null,
+          "licenseNumber": "GP-9",
+          "licenseImageUrl": "https://cdn.test/l9.png",
+          "licenseCloudinaryPublicId": null,
+          "hasLicenseFile": true,
+          "status": "Pending",
+          "rejectedReason": null,
+          "createdAt": "<datetime>"
+        },
+        "user": null
+      },
+      {
+        "alertId": "inactive-<id2>",
+        "type": "inactive_user",
+        "severity": "medium",
+        "title": "Tai khoan bi khoa: member Nguyen",
+        "description": "member@petomi.test",
+        "timestamp": "<datetime>",
+        "clinic": null,
+        "user": {
+          "userId": "<id2>",
+          "email": "member@petomi.test",
+          "fullName": "member Nguyen",
+          "phone": "0901234567",
+          "dateOfBirth": null,
+          "address": null,
+          "emailVerified": true,
+          "isActive": false,
+          "isProfileCompleted": true,
+          "createdAt": "<datetime>",
+          "lastLoginAt": "<datetime>",
+          "roles": [
+            "Owner"
+          ]
+        }
+      },
+      {
+        "alertId": "unverified-<id1>",
+        "type": "unverified_user",
+        "severity": "low",
+        "title": "Tai khoan chua xac thuc: unverified@petomi.test",
+        "description": "unverified@petomi.test",
+        "timestamp": "<datetime>",
+        "clinic": null,
+        "user": {
+          "userId": "<id1>",
+          "email": "unverified@petomi.test",
+          "fullName": null,
+          "phone": null,
+          "dateOfBirth": null,
+          "address": null,
+          "emailVerified": false,
+          "isActive": true,
+          "isProfileCompleted": false,
+          "createdAt": "<datetime>",
+          "lastLoginAt": null,
+          "roles": [
+            "Owner"
+          ]
+        }
+      }
+    ],
+    "stats": {
+      "total": 3,
+      "high": 1,
+      "medium": 1,
+      "low": 1
+    }
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/admin/dashboard
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "summary": {
+      "totalUsers": 3,
+      "totalClinics": 1,
+      "totalAppointments": 0,
+      "activeUsers": 2,
+      "inactiveUsers": 1,
+      "averageTimeOnWebMinutes": 0
+    },
+    "clinicStats": {
+      "pending": 1,
+      "approved": 0,
+      "rejected": 0,
+      "total": 1
+    },
+    "userStats": {
+      "owners": 3,
+      "vets": 0,
+      "admins": 1
+    },
+    "aiStats": {
+      "totalAiResponses": 0,
+      "aiResponsesLast7Days": 0,
+      "ragResponses": 0,
+      "ragResponsesLast7Days": 0,
+      "ragUsageRate": 0,
+      "failedResponsesLast7Days": 0,
+      "activeConversationsLast7Days": 0,
+      "averageChunksUsedLast7Days": 0,
+      "sourceBackedResponsesLast7Days": 0,
+      "totalTokensLast7Days": 0
+    },
+    "clinicTrend": [
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 1
+      }
+    ],
+    "userTrend": [
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 0
+      },
+      {
+        "date": "<date>",
+        "count": 3
+      }
+    ],
+    "aiIntentStats": [],
+    "userDemographics": {
+      "ageGroups": [
+        {
+          "key": "under-18",
+          "label": "Dưới 18",
+          "count": 0
+        },
+        {
+          "key": "18-24",
+          "label": "18-24",
+          "count": 0
+        },
+        {
+          "key": "25-34",
+          "label": "25-34",
+          "count": 0
+        },
+        {
+          "key": "35-44",
+          "label": "35-44",
+          "count": 0
+        },
+        {
+          "key": "45-plus",
+          "label": "45+",
+          "count": 0
+        },
+        {
+          "key": "unknown",
+          "label": "Chưa cập nhật",
+          "count": 3
+        }
+      ],
+      "locations": [
+        {
+          "key": "unknown",
+          "label": "Chưa cập nhật",
+          "count": 3
+        }
+      ]
+    }
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/admin/users/<id2>/toggle-status
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Tài khoản đã được mở khóa.",
+  "data": {
+    "userId": "<id2>",
+    "email": "member@petomi.test",
+    "fullName": "member Nguyen",
+    "phone": "0901234567",
+    "dateOfBirth": null,
+    "address": null,
+    "emailVerified": true,
+    "isActive": true,
+    "isProfileCompleted": true,
+    "createdAt": "<datetime>",
+    "lastLoginAt": "<datetime>",
+    "roles": [
+      "Owner"
+    ]
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Settings
+
+### GET /api/admin/settings
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [
+    {
+      "settingKey": "Promotion:Trial:Enabled",
+      "settingValue": "true",
+      "category": "Promotion",
+      "description": "Bat/tat uu dai dung thu Premium mien phi.",
+      "updatedAt": "<datetime>"
+    },
+    {
+      "settingKey": "Promotion:Trial:Days",
+      "settingValue": "7",
+      "category": "Promotion",
+      "description": "So ngay dung thu Premium mien phi.",
+      "updatedAt": "<datetime>"
+    },
+    {
+      "settingKey": "Promotion:EarlyBird:Enabled",
+      "settingValue": "true",
+      "category": "Promotion",
+      "description": "Bat/tat uu dai giam gia cho Early Users.",
+      "updatedAt": "<datetime>"
+    },
+    {
+      "settingKey": "Promotion:EarlyBird:DiscountPercent",
+      "settingValue": "30",
+      "category": "Promotion",
+      "description": "Phan tram giam gia Early Users (%).",
+      "updatedAt": "<datetime>"
+    },
+    {
+      "settingKey": "Promotion:EarlyBird:Cycles",
+      "settingValue": "3",
+      "category": "Promotion",
+      "description": "So chu ky thanh toan dau duoc giam gia.",
+      "updatedAt": "<datetime>"
+    },
+    {
+      "settingKey": "Promotion:Referral:Enabled",
+      "settingValue": "true",
+      "category": "Promotion",
+      "description": "Bat/tat uu dai gioi thieu ban be.",
+      "updatedAt": "<datetime>"
+    },
+    {
+      "settingKey": "Promotion:Referral:BonusMessages",
+      "settingValue": "20",
+      "category": "Promotion",
+      "description": "So luot nhan AI cong them moi luot gioi thieu thanh cong.",
+      "updatedAt": "<datetime>"
+    }
+  ],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### PUT /api/admin/settings/Unknown
+404
+{
+  "success": false,
+  "statusCode": 404,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Setting 'Unknown' not found."
+  ],
+  "timestamp": "<utc>"
+}
+
+# Website feedback
+
+### POST /api/website-feedback
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Da gui feedback thanh cong.",
+  "data": {
+    "feedbackId": "<id28>",
+    "userId": "<id2>",
+    "userEmail": null,
+    "userFullName": null,
+    "category": "Bug",
+    "rating": 4,
+    "subject": "Nút bị lệch",
+    "message": "Nút đăng nhập bị lệch trên di động",
+    "pageUrl": "/login",
+    "browserInfo": null,
+    "status": "New",
+    "createdAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/website-feedback
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Diem danh gia phai tu 1 den 5.",
+    "Vui long nhap tieu de feedback.",
+    "Vui long nhap noi dung feedback."
+  ],
+  "timestamp": "<utc>"
+}
+
+### GET /api/website-feedback/admin
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "items": [
+      {
+        "feedbackId": "<id28>",
+        "userId": "<id2>",
+        "userEmail": "member@petomi.test",
+        "userFullName": "member Nguyen",
+        "category": "Bug",
+        "rating": 4,
+        "subject": "Nút bị lệch",
+        "message": "Nút đăng nhập bị lệch trên di động",
+        "pageUrl": "/login",
+        "browserInfo": null,
+        "status": "New",
+        "createdAt": "<datetime>"
+      }
+    ],
+    "meta": {
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalRecords": 1,
+      "totalPages": 1,
+      "hasNext": false,
+      "hasPrevious": false
+    }
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/website-feedback/admin
+403
+
+# Behaviour analytics
+
+### GET /api/admin/user-behavior
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "datasetLabel": "Toàn bộ người dùng",
+    "dataOrigin": "ALL",
+    "fromDate": "<date>",
+    "toDate": "<date>",
+    "generatedAt": "<utc>",
+    "summary": {
+      "usersInDataset": 3,
+      "newUsers": 3,
+      "activeUsers": 2,
+      "activatedUsers": 0,
+      "returningUsers": 0,
+      "dormantUsers": 1,
+      "petsCreated": 0,
+      "conversations": 0,
+      "ownerMessages": 0,
+      "aiResponses": 0,
+      "medicalNotes": 0,
+      "remindersCreated": 0,
+      "totalSessions": 4,
+      "averageSessionMinutes": 0,
+      "averageDailyActiveUsers": 0.1,
+      "engagementRate": 66.7,
+      "activationRate": 0,
+      "returnRate": 0
+    },
+    "chatAnalytics": {
+      "totalQuestions": 0,
+      "uniqueChatUsers": 0,
+      "questionsPerChatUser": 0,
+      "questionsPerConversation": 0,
+      "topTopics": [],
+      "topQuestions": [],
+      "topUsers": []
+    },
+    "funnel": [
+      {
+        "key": "registered",
+        "label": "Tài khoản chủ nuôi",
+        "description": "Đã đăng ký trước khi kỳ phân tích kết thúc.",
+        "users": 3,
+        "dropOffUsers": 0,
+        "conversionRate": 100
+      },
+      {
+        "key": "pet",
+        "label": "Có hồ sơ thú cưng",
+        "description": "Đã tạo ít nhất một hồ sơ pet.",
+        "users": 0,
+        "dropOffUsers": 3,
+        "conversionRate": 0
+      },
+      {
+        "key": "activated",
+        "label": "Dùng tính năng cốt lõi",
+        "description": "Có pet và đã dùng chat, ghi chú hoặc nhắc lịch trong kỳ.",
+        "users": 0,
+        "dropOffUsers": 0,
+        "conversionRate": 0
+      },
+      {
+        "key": "returning",
+        "label": "Quay lại sử dụng",
+        "description": "Hoạt động từ hai ngày khác nhau trở lên.",
+        "users": 0,
+        "dropOffUsers": 0,
+        "conversionRate": 0
+      }
+    ],
+    "featureAdoption": [
+      {
+        "key": "pet",
+        "label": "Hồ sơ thú cưng",
+        "description": "Người dùng đang có ít nhất một pet.",
+        "users": 0,
+        "events": 0,
+        "adoptionRate": 0
+      },
+      {
+        "key": "chat",
+        "label": "Chat AI",
+        "description": "Người dùng đã gửi câu hỏi cho trợ lý AI.",
+        "users": 0,
+        "events": 0,
+        "adoptionRate": 0
+      },
+      {
+        "key": "medical",
+        "label": "Ghi chú sức khỏe",
+        "description": "Người dùng đã tạo ghi chú y tế cho pet.",
+        "users": 0,
+        "events": 0,
+        "adoptionRate": 0
+      },
+      {
+        "key": "reminder",
+        "label": "Nhắc lịch",
+        "description": "Người dùng đã tạo lịch nhắc chăm sóc.",
+        "users": 0,
+        "events": 0,
+        "adoptionRate": 0
+      }
+    ],
+    "segments": [
+      {
+        "key": "champion",
+        "label": "Gắn bó cao",
+        "description": "Dùng nhiều tính năng và hoạt động ít nhất 5 ngày.",
+        "users": 0,
+        "percentage": 0
+      },
+      {
+        "key": "returning",
+        "label": "Đang quay lại",
+        "description": "Có hoạt động từ 2 ngày khác nhau.",
+        "users": 0,
+        "percentage": 0
+      },
+      {
+        "key": "activated",
+        "label": "Vừa kích hoạt",
+        "description": "Đã có pet và dùng tính năng cốt lõi.",
+        "users": 0,
+        "percentage": 0
+      },
+      {
+        "key": "exploring",
+        "label": "Đang khám phá",
+        "description": "Có hoạt động nhưng chưa hình thành thói quen.",
+        "users": 2,
+        "percentage": 66.7
+      },
+      {
+        "key": "dormant",
+        "label": "Chưa hoạt động",
+        "description": "Không có hành vi trong kỳ phân tích.",
+        "users": 1,
+        "percentage": 33.3
+      }
+    ],
+    "insights": [
+      {
+        "severity": "warning",
+        "title": "Onboarding đang mất người dùng trước điểm kích hoạt",
+        "description": "Chỉ 0% tài khoản vừa có pet vừa dùng một tính năng cốt lõi trong kỳ.",
+        "recommendedAction": "Rút ngắn luồng tạo pet và đặt nút gợi ý chat AI / nhắc lịch ngay sau khi hoàn tất hồ sơ.",
+        "metric": "0/3 đã kích hoạt"
+      },
+      {
+        "severity": "warning",
+        "title": "Chat AI là tính năng có tỷ lệ dùng thấp nhất",
+        "description": "0 người dùng, tương đương 0% người dùng hoạt động, đã sử dụng tính năng này.",
+        "recommendedAction": "Đưa chat ai vào gợi ý hành động sau khi tạo pet và phỏng vấn nhóm chưa sử dụng để tìm điểm vướng.",
+        "metric": "0 lượt sử dụng"
+      },
+      {
+        "severity": "warning",
+        "title": "Tỷ lệ quay lại cần được ưu tiên",
+        "description": "0% người dùng hoạt động quay lại ở một ngày khác trong kỳ.",
+        "recommendedAction": "Tạo reminder mẫu, thông báo có giá trị và nội dung follow-up sau lần dùng đầu tiên.",
+        "metric": "0/2 quay lại"
+      },
+      {
+        "severity": "opportunity",
+        "title": "Có nhóm tài khoản chưa tạo ra hành vi",
+        "description": "1 tài khoản không có session hoặc thao tác sản phẩm trong khoảng thời gian đã chọn.",
+        "recommendedAction": "Tách nhóm theo đã/chưa có pet và gửi lời mời quay lại phù hợp với trạng thái onboarding.",
+        "metric": "33.3% chưa hoạt động"
+      }
+    ],
+    "dailyActivity": [
+      {
+        "date": "<date>",
+        "activeUsers": 0,
+        "sessions": 0,
+        "conversations": 0,
+        "petsCreated": 0,
+        "ownerMessages": 0,
+        "aiResponses": 0,
+        "medicalNotes": 0,
+        "remindersCreated": 0
+      },
+      {
+        "date": "<date>",
+        "activeUsers": 0,
+        "sessions": 0,
+        "conversations": 0,
+        "petsCreated": 0,
+        "ownerMessages": 0,
+        "aiResponses": 0,
+        "medicalNotes": 0,
+        "remindersCreated": 0
+      },
+      {
+        "date": "<date>",
+        "activeUsers": 0,
+        "sessions": 0,
+        "conversations": 0,
+        "petsCreated": 0,
+        "ownerMessages": 0,
+        "aiResponses": 0,
+        "medicalNotes": 0,
+        "remindersCreated": 0
+      },
+      {
+        "date": "<date>",
+        "activeUsers": 0,
+        "sessions": 0,
+        "conversations": 0,
+        "petsCreated": 0,
+        "ownerMessages": 0,
+        "aiResponses": 0,
+        "medicalNotes": 0,
+        "remindersCreated": 0
+      },
+      {
+        "date": "<date>",
+        "activeUsers": 0,
+        "sessions": 0,
+        "conversations": 0,
+        "petsCreated": 0,
+        "ownerMessages": 0,
+        "aiResponses": 0,
+        "medicalNotes": 0,
+        "remindersCreated": 0
+      },
+      {
+        "date": "<date>",
+        "activeUsers": 0,
+        "sessions": 0,
+        "conversations": 0,
+        "petsCreated": 0,
+        "ownerMessages": 0,
+        "aiResponses": 0,
+        "medicalNotes": 0,
+        "remindersCreated": 0
+      },
+      {
+        "date": "<date>",
+        "activeUsers": 0,
+        "sessions": 0,
+        "conversations": 0,
+        "petsCreated": 0,
+        "ownerMessages": 0,
+        "aiResponses": 0,
+        "medicalNotes": 0,
+        "remindersCreated": 0
+      },
+      {
+        "date": "<date>",
+        "activeUsers": 0,
+        "sessions": 0,
+        "conversations": 0,
+        "petsCreated": 0,
+        "ownerMessages": 0,
+        "aiResponses": 0,
+        "medicalNotes": 0,
+        "remindersCreated": 0
+      },
+      {
+        "date": "<date>",
+        "activeUsers": 0,
+        "sessions": 0,
+        "conversations": 0,
+        "petsCreated": 0,
+        "ownerMessages": 0,
+        "aiResponses": 0,
+        "medicalNotes": 0,
+        "remindersCreated": 0
+      },
+      {
+        "date": "<date>",
+        "activeUsers": 0,
+        "sessions": 0,
+        "conversations": 0,
+        "petsCreated": 0,
+        "ownerMessages": 0,
+        "aiResponses": 0,
+        "medicalNotes": 0,
+        "remindersCreated": 0
+      },
+      {
+        "date": "<date>",
+        "activeUsers": 0,
+        "sessions": 0,
+        "conversations": 0,
+        "petsCreated": 0,
+        "ownerMessages": 0,
+        "aiResponses": 0,
+        "medicalNotes": 0,
+        "remindersCreated": 0
+      },
+      {
+        "date": "<date>",
+        "activeUsers": 0,
+        "sessions": 0,
+        "conversations": 0,
+        "petsCreated": 0,
+        "ownerMessages": 0,
+        "aiResponses": 0,
+        "medicalNotes": 0,
+        "remindersCreated": 0
+      },
+      {
+        "date": "<date>",
+        "activeUsers": 0,
+        "sessions": 0,
+        "conversations": 0,
+        "petsCreated": 0,
+        "ownerMessages": 0,
+        "aiResponses": 0,
+        "medicalNotes": 0,
+        "remindersCreated": 0
+      },
+      {
+        "date": "<date>",
+        "activeUsers": 0,
+        "sessions": 0,
+        "conversations": 0,
+        "petsCreated": 0,
+        "ownerMessages": 0,
+        "aiResponses": 0,
+        "medicalNotes": 0,
+        "remindersCreated": 0
+      },
+      {
+        "date": "<date>",
+        "activeUsers": 0,
+        "sessions": 0,
+        "conversations": 0,
+        "petsCreated": 0,
+        "ownerMessages": 0,
+        "aiResponses": 0,
+        "medicalNotes": 0,
+        "remindersCreated": 0
+      },
+      {
+        "date": "<date>",
+        "activeUsers": 0,
+        "sessions": 0,
+        "conversations": 0,
+        "petsCreated": 0,
+        "ownerMessages": 0,
+        "aiResponses": 0,
+        "medicalNotes": 0,
+        "remindersCreated": 0
+      },
+      {
+        "date": "<date>",
+        "activeUsers": 0,
+        "sessions": 0,
+        "conversations": 0,
+        "petsCreated": 0,
+        "ownerMessages": 0,
+        "aiResponses": 0,
+        "medicalNotes": 0,
+        "remindersCreated": 0
+      },
+      {
+        "date": "<date>",
+        "activeUsers": 0,
+        "sessions": 0,
+        "conversations": 0,
+        "petsCreated": 0,
+        "ownerMessages": 0,
+        "aiResponses": 0,
+        "medicalNotes": 0,
+        "remindersCreated": 0
+      },
+      {
+        "date": "<date>",
+        "activeUsers": 0,
+        "sessions": 0,
+        "conversations": 0,
+        "petsCreated": 0,
+        "ownerMessages": 0,
+        "aiResponses": 0,
+        "medicalNotes": 0,
+        "remindersCreated": 0
+      },
+      {
+        "date": "<date>",
+        "activeUsers": 0,
+        "sessions": 0,
+        "conversations": 0,
+        "petsCreated": 0,
+        "ownerMessages": 0,
+        "aiResponses": 0,
+        "medicalNotes": 0,
+        "remindersCreated": 0
+      },
+      {
+        "date": "<date>",
+        "activeUsers": 0,
+        "sessions": 0,
+        "conversations": 0,
+        "petsCreated": 0,
+        "ownerMessages": 0,
+        "aiResponses": 0,
+        "medicalNotes": 0,
+        "remindersCreated": 0
+      },
+      {
+        "date": "<date>",
+        "activeUsers": 0,
+        "sessions": 0,
+        "conversations": 0,
+        "petsCreated": 0,
+        "ownerMessages": 0,
+        "aiResponses": 0,
+        "medicalNotes": 0,
+        "remindersCreated": 0
+      },
+      {
+        "date": "<date>",
+        "activeUsers": 0,
+        "sessions": 0,
+        "conversations": 0,
+        "petsCreated": 0,
+        "ownerMessages": 0,
+        "aiResponses": 0,
+        "medicalNotes": 0,
+        "remindersCreated": 0
+      },
+      {
+        "date": "<date>",
+        "activeUsers": 0,
+        "sessions": 0,
+        "conversations": 0,
+        "petsCreated": 0,
+        "ownerMessages": 0,
+        "aiResponses": 0,
+        "medicalNotes": 0,
+        "remindersCreated": 0
+      },
+      {
+        "date": "<date>",
+        "activeUsers": 0,
+        "sessions": 0,
+        "conversations": 0,
+        "petsCreated": 0,
+        "ownerMessages": 0,
+        "aiResponses": 0,
+        "medicalNotes": 0,
+        "remindersCreated": 0
+      },
+      {
+        "date": "<date>",
+        "activeUsers": 0,
+        "sessions": 0,
+        "conversations": 0,
+        "petsCreated": 0,
+        "ownerMessages": 0,
+        "aiResponses": 0,
+        "medicalNotes": 0,
+        "remindersCreated": 0
+      },
+      {
+        "date": "<date>",
+        "activeUsers": 0,
+        "sessions": 0,
+        "conversations": 0,
+        "petsCreated": 0,
+        "ownerMessages": 0,
+        "aiResponses": 0,
+        "medicalNotes": 0,
+        "remindersCreated": 0
+      },
+      {
+        "date": "<date>",
+        "activeUsers": 0,
+        "sessions": 0,
+        "conversations": 0,
+        "petsCreated": 0,
+        "ownerMessages": 0,
+        "aiResponses": 0,
+        "medicalNotes": 0,
+        "remindersCreated": 0
+      },
+      {
+        "date": "<date>",
+        "activeUsers": 0,
+        "sessions": 0,
+        "conversations": 0,
+        "petsCreated": 0,
+        "ownerMessages": 0,
+        "aiResponses": 0,
+        "medicalNotes": 0,
+        "remindersCreated": 0
+      },
+      {
+        "date": "<date>",
+        "activeUsers": 2,
+        "sessions": 4,
+        "conversations": 0,
+        "petsCreated": 0,
+        "ownerMessages": 0,
+        "aiResponses": 0,
+        "medicalNotes": 0,
+        "remindersCreated": 0
+      }
+    ],
+    "users": [
+      {
+        "userId": "<id2>",
+        "email": "member@petomi.test",
+        "fullName": "member Nguyen",
+        "isSynthetic": false,
+        "accountCreatedAt": "<datetime>",
+        "petNames": [],
+        "activeDays": 1,
+        "sessions": 2,
+        "conversations": 0,
+        "ownerMessages": 0,
+        "aiResponses": 0,
+        "medicalNotes": 0,
+        "remindersCreated": 0,
+        "featuresUsed": 0,
+        "totalActions": 2,
+        "engagementScore": 7,
+        "segment": "exploring",
+        "segmentLabel": "Đang khám phá",
+        "firstActivityAt": "<datetime>",
+        "lastActivityAt": "<datetime>",
+        "hasPet": false,
+        "usedServiceInRange": false,
+        "isReturning": false
+      },
+      {
+        "userId": "<id3>",
+        "email": "admin@petomi.test",
+        "fullName": "admin Nguyen",
+        "isSynthetic": false,
+        "accountCreatedAt": "<datetime>",
+        "petNames": [],
+        "activeDays": 1,
+        "sessions": 2,
+        "conversations": 0,
+        "ownerMessages": 0,
+        "aiResponses": 0,
+        "medicalNotes": 0,
+        "remindersCreated": 0,
+        "featuresUsed": 0,
+        "totalActions": 2,
+        "engagementScore": 7,
+        "segment": "exploring",
+        "segmentLabel": "Đang khám phá",
+        "firstActivityAt": "<datetime>",
+        "lastActivityAt": "<datetime>",
+        "hasPet": false,
+        "usedServiceInRange": false,
+        "isReturning": false
+      },
+      {
+        "userId": "<id1>",
+        "email": "unverified@petomi.test",
+        "fullName": null,
+        "isSynthetic": false,
+        "accountCreatedAt": "<datetime>",
+        "petNames": [],
+        "activeDays": 0,
+        "sessions": 0,
+        "conversations": 0,
+        "ownerMessages": 0,
+        "aiResponses": 0,
+        "medicalNotes": 0,
+        "remindersCreated": 0,
+        "featuresUsed": 0,
+        "totalActions": 0,
+        "engagementScore": 0,
+        "segment": "dormant",
+        "segmentLabel": "Chưa hoạt động",
+        "firstActivityAt": null,
+        "lastActivityAt": null,
+        "hasPet": false,
+        "usedServiceInRange": false,
+        "isReturning": false
+      }
+    ]
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/admin/user-behavior?origin=unknown
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Nguồn dữ liệu chỉ nhận 'all', 'real' hoặc 'synthetic'."
+  ],
+  "timestamp": "<utc>"
+}
+
+# Audit log
+
+### GET /api/admin/audit-logs?page=1&pageSize=50
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "items": [
+      {
+        "auditLogId": "<id29>",
+        "userId": "<id3>",
+        "userEmail": "admin@petomi.test",
+        "userFullName": null,
+        "action": "ActivateUser",
+        "entityType": null,
+        "entityId": null,
+        "severity": "Info",
+        "category": "User",
+        "ipAddress": "10.1.0.13",
+        "createdAt": "<datetime>"
+      },
+      {
+        "auditLogId": "<id30>",
+        "userId": "<id3>",
+        "userEmail": "admin@petomi.test",
+        "userFullName": null,
+        "action": "DeactivateUser",
+        "entityType": null,
+        "entityId": null,
+        "severity": "Info",
+        "category": "User",
+        "ipAddress": "10.1.0.8",
+        "createdAt": "<datetime>"
+      },
+      {
+        "auditLogId": "<id31>",
+        "userId": "<id3>",
+        "userEmail": "admin@petomi.test",
+        "userFullName": null,
+        "action": "RevokeAdminRole",
+        "entityType": null,
+        "entityId": null,
+        "severity": "Info",
+        "category": "Role",
+        "ipAddress": "10.1.0.6",
+        "createdAt": "<datetime>"
+      },
+      {
+        "auditLogId": "<id32>",
+        "userId": "<id3>",
+        "userEmail": "admin@petomi.test",
+        "userFullName": null,
+        "action": "AssignAdminRole",
+        "entityType": null,
+        "entityId": null,
+        "severity": "Info",
+        "category": "Role",
+        "ipAddress": "10.1.0.5",
+        "createdAt": "<datetime>"
+      },
+      {
+        "auditLogId": "<id33>",
+        "userId": "<id2>",
+        "userEmail": "member@petomi.test",
+        "userFullName": null,
+        "action": "CreateClinic",
+        "entityType": null,
+        "entityId": null,
+        "severity": "Info",
+        "category": "Clinic",
+        "ipAddress": "10.2.0.14",
+        "createdAt": "<datetime>"
+      },
+      {
+        "auditLogId": "<id34>",
+        "userId": null,
+        "userEmail": null,
+        "userFullName": null,
+        "action": "Register",
+        "entityType": null,
+        "entityId": null,
+        "severity": "Info",
+        "category": "Auth",
+        "ipAddress": "10.2.0.13",
+        "createdAt": "<datetime>"
+      },
+      {
+        "auditLogId": "<id35>",
+        "userId": null,
+        "userEmail": null,
+        "userFullName": null,
+        "action": "Login",
+        "entityType": null,
+        "entityId": null,
+        "severity": "Info",
+        "category": "Auth",
+        "ipAddress": "10.2.0.10",
+        "createdAt": "<datetime>"
+      },
+      {
+        "auditLogId": "<id36>",
+        "userId": null,
+        "userEmail": null,
+        "userFullName": null,
+        "action": "Register",
+        "entityType": null,
+        "entityId": null,
+        "severity": "Info",
+        "category": "Auth",
+        "ipAddress": "10.2.0.8",
+        "createdAt": "<datetime>"
+      },
+      {
+        "auditLogId": "<id37>",
+        "userId": null,
+        "userEmail": null,
+        "userFullName": null,
+        "action": "Login",
+        "entityType": null,
+        "entityId": null,
+        "severity": "Info",
+        "category": "Auth",
+        "ipAddress": "10.2.0.7",
+        "createdAt": "<datetime>"
+      },
+      {
+        "auditLogId": "<id38>",
+        "userId": null,
+        "userEmail": null,
+        "userFullName": null,
+        "action": "Login",
+        "entityType": null,
+        "entityId": null,
+        "severity": "Info",
+        "category": "Auth",
+        "ipAddress": "10.2.0.4",
+        "createdAt": "<datetime>"
+      },
+      {
+        "auditLogId": "<id39>",
+        "userId": null,
+        "userEmail": null,
+        "userFullName": null,
+        "action": "Register",
+        "entityType": null,
+        "entityId": null,
+        "severity": "Info",
+        "category": "Auth",
+        "ipAddress": "10.2.0.2",
+        "createdAt": "<datetime>"
+      }
+    ],
+    "meta": {
+      "pageNumber": 1,
+      "pageSize": 50,
+      "totalRecords": 11,
+      "totalPages": 1,
+      "hasNext": false,
+      "hasPrevious": false
+    }
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}

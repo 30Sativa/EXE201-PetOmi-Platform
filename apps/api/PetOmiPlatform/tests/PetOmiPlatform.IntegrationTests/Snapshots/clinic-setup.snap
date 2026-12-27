@@ -1,0 +1,799 @@
+# Application and review
+
+### POST /api/clinic
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Đăng ký phòng khám thành công. Vui lòng chờ Admin duyệt.",
+  "data": {
+    "clinicId": "<id1>",
+    "vetProfileId": "<id2>",
+    "clinicName": "PetCare A",
+    "address": "1 Le Loi",
+    "phone": "0901111111",
+    "email": "clinic@petomi.test",
+    "licenseNumber": "GP-PetCare A",
+    "licenseImageUrl": "https://cdn.test/l1.png",
+    "licenseCloudinaryPublicId": "licenses/1",
+    "logoUrl": "https://cdn.test/logo1.png",
+    "logoCloudinaryPublicId": "logos/1",
+    "status": "Pending"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/clinic
+409
+{
+  "success": false,
+  "statusCode": 409,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Số giấy phép này đã được đăng ký."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/clinic
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Tên phòng khám không được để trống.",
+    "Ảnh giấy phép phòng khám là bắt buộc.",
+    "License image URL không hợp lệ."
+  ],
+  "timestamp": "<utc>"
+}
+
+### GET /api/admin/clinics?status=Pending
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "items": [
+      {
+        "clinicId": "<id1>",
+        "clinicName": "PetCare A",
+        "address": "1 Le Loi",
+        "phone": "0901111111",
+        "email": "clinic@petomi.test",
+        "licenseNumber": "GP-PetCare A",
+        "licenseImageUrl": "https://cdn.test/l1.png",
+        "licenseCloudinaryPublicId": "licenses/1",
+        "hasLicenseFile": true,
+        "status": "Pending",
+        "rejectedReason": null,
+        "createdAt": "<datetime>"
+      }
+    ],
+    "meta": {
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalRecords": 1,
+      "totalPages": 1,
+      "hasNext": false,
+      "hasPrevious": false
+    }
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/admin/clinics?status=Pending
+403
+
+### POST /api/admin/clinics/<id1>/reject
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Phòng khám đã bị từ chối.",
+  "data": {
+    "clinicId": "<id1>",
+    "clinicName": "PetCare A",
+    "status": "Rejected",
+    "rejectedReason": "Blurry licence",
+    "reviewedByAdminId": "<id3>",
+    "updatedAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/clinic/my-clinic
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": null,
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### PATCH /api/clinic/<id1>/resubmit
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bạn không có quyền thao tác với phòng khám này."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/clinic
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Đăng ký phòng khám thành công. Vui lòng chờ Admin duyệt.",
+  "data": {
+    "clinicId": "<id4>",
+    "vetProfileId": "<id2>",
+    "clinicName": "PetCare A2",
+    "address": "1 Le Loi",
+    "phone": "0901111111",
+    "email": "clinic@petomi.test",
+    "licenseNumber": "GP-PetCare A2",
+    "licenseImageUrl": "https://cdn.test/l1.png",
+    "licenseCloudinaryPublicId": "licenses/1",
+    "logoUrl": "https://cdn.test/logo1.png",
+    "logoCloudinaryPublicId": "logos/1",
+    "status": "Pending"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/admin/clinics/<id4>/approve
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Phòng khám đã được duyệt.",
+  "data": {
+    "clinicId": "<id4>",
+    "clinicName": "PetCare A2",
+    "status": "Approved",
+    "rejectedReason": null,
+    "reviewedByAdminId": "<id3>",
+    "updatedAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/admin/clinics/<id4>/approve
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Chi co the duyet phong kham dang cho duyet."
+  ],
+  "timestamp": "<utc>"
+}
+
+# Clinic information
+
+### PUT /api/clinic/<id4>/info
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Cập nhật thông tin phòng khám thành công.",
+  "data": {
+    "clinicId": "<id4>",
+    "clinicName": "PetCare A",
+    "address": "2 Le Loi",
+    "phone": "0909999999",
+    "email": "clinic@petomi.test",
+    "licenseNumber": "GP-PetCare A2",
+    "licenseImageUrl": "https://cdn.test/l1.png",
+    "licenseCloudinaryPublicId": null,
+    "hasLicenseFile": false,
+    "logoUrl": "https://cdn.test/logo2.png",
+    "logoCloudinaryPublicId": null,
+    "status": "Approved",
+    "rejectedReason": null,
+    "createdAt": "<datetime>",
+    "updatedAt": "<utc>",
+    "vetClinicId": null,
+    "clinicRoleId": null,
+    "clinicRoleName": null,
+    "clinicPermissions": []
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### PUT /api/clinic/<id4>/info
+404
+{
+  "success": false,
+  "statusCode": 404,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Không tìm thấy phòng khám."
+  ],
+  "timestamp": "<utc>"
+}
+
+### PATCH /api/clinic/<id4>/location
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Cập nhật vị trí phòng khám thành công.",
+  "data": {
+    "clinicId": "<id4>",
+    "latitude": 10.77,
+    "longitude": 106.7,
+    "appointmentBufferMins": 10
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### PATCH /api/clinic/<id4>/location
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bạn không có quyền cập nhật thông tin phòng khám này."
+  ],
+  "timestamp": "<utc>"
+}
+
+# Services
+
+### POST /api/clinic/<id4>/services
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Thêm dịch vụ thành công.",
+  "data": {
+    "serviceId": "<id5>",
+    "serviceName": "Checkup",
+    "description": "General",
+    "price": 200000,
+    "durationMins": 30,
+    "isActive": true
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/clinic/<id4>/services
+404
+{
+  "success": false,
+  "statusCode": 404,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Không tìm thấy phòng khám."
+  ],
+  "timestamp": "<utc>"
+}
+
+### PUT /api/clinic/<id4>/services/<id5>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Cập nhật dịch vụ thành công.",
+  "data": {
+    "serviceId": "<id5>",
+    "serviceName": "Checkup",
+    "description": "General",
+    "price": 250000,
+    "durationMins": 40,
+    "isActive": true
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### DELETE /api/clinic/<id4>/services/<id5>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Đã xóa dịch vụ.",
+  "data": null,
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Staff
+
+### POST /api/vet/profile
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "vetProfileId": "<id6>",
+    "userId": "<id7>",
+    "licenseNumber": "VET-1",
+    "specialization": "Surgery"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/vet/profile
+409
+{
+  "success": false,
+  "statusCode": 409,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Tài khoản này đã có VetProfile."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/clinic/<id4>/staff
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Gán staff thành công.",
+  "data": null,
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/clinic/<id4>/staff
+409
+{
+  "success": false,
+  "statusCode": 409,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bác sĩ này đã thuộc phòng khám."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/clinic/<id4>/staff
+404
+{
+  "success": false,
+  "statusCode": 404,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Không tìm thấy user với email 'nobody@petomi.test'."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/clinic/<id4>/staff
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Role chỉ được là 'PrimaryVet', 'Assistant' hoặc 'Cashier'"
+  ],
+  "timestamp": "<utc>"
+}
+
+### PUT /api/clinic/<id4>/staff/<id8>/role
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Cập nhật vai trò staff thành công.",
+  "data": true,
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/clinic/<id4>/doctors
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Tài khoản chưa được phân quyền tại phòng khám này."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/auth/toggle-role
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "accessToken": "<accessToken>",
+    "activeRole": "Vet",
+    "activeClinicId": "<id4>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/auth/toggle-role
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bạn cần tạo VetProfile trước khi chuyển sang Vet mode."
+  ],
+  "timestamp": "<utc>"
+}
+
+# Schedule
+
+### POST /api/clinic/<id4>/staff/<id8>/schedule
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Thêm ca làm việc thành công.",
+  "data": {
+    "scheduleId": "<id9>",
+    "vetClinicId": "<id8>",
+    "dayOfWeek": 1,
+    "dayName": "Thứ 2",
+    "startTime": "08:00:00",
+    "endTime": "11:00:00",
+    "isActive": true
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/clinic/<id4>/staff/<id8>/schedule
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Ngày trong tuần không hợp lệ (0=CN, 1=T2, ..., 6=T7)."
+  ],
+  "timestamp": "<utc>"
+}
+
+### GET /api/clinic/<id4>/schedule
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [
+    {
+      "scheduleId": "<id9>",
+      "vetClinicId": "<id8>",
+      "dayOfWeek": 1,
+      "dayName": "Thứ 2",
+      "startTime": "08:00:00",
+      "endTime": "11:00:00",
+      "isActive": true
+    }
+  ],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### DELETE /api/clinic/<id4>/staff/<id8>/schedule/<id9>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Đã xóa ca làm việc.",
+  "data": null,
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Inventory
+
+### POST /api/clinic/<id4>/inventory
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Thêm mặt hàng thành công.",
+  "data": {
+    "itemId": "<id10>",
+    "itemName": "Amoxicillin",
+    "unit": "viên",
+    "quantity": 20,
+    "lowStockThreshold": 10,
+    "isLowStock": false,
+    "unitPrice": 5000,
+    "expiryDate": "<date>",
+    "imageUrl": null,
+    "imageCloudinaryPublicId": null,
+    "isExpired": false,
+    "isActive": true
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/clinic/<id4>/inventory/<id10>/stock-in
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Đã nhập 5 vào kho.",
+  "data": {
+    "itemId": "<id10>",
+    "itemName": "Amoxicillin",
+    "unit": "viên",
+    "quantity": 25,
+    "lowStockThreshold": 10,
+    "isLowStock": false,
+    "unitPrice": 5000.00,
+    "expiryDate": "<date>",
+    "imageUrl": null,
+    "imageCloudinaryPublicId": null,
+    "isExpired": false,
+    "isActive": true
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/clinic/<id4>/inventory/<id10>/stock-out
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Đã xuất 18 khỏi kho.",
+  "data": {
+    "itemId": "<id10>",
+    "itemName": "Amoxicillin",
+    "unit": "viên",
+    "quantity": 7,
+    "lowStockThreshold": 10,
+    "isLowStock": true,
+    "unitPrice": 5000.00,
+    "expiryDate": "<date>",
+    "imageUrl": null,
+    "imageCloudinaryPublicId": null,
+    "isExpired": false,
+    "isActive": true
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/clinic/<id4>/inventory/<id10>/stock-out
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Ton kho khong du. Hien co: 7."
+  ],
+  "timestamp": "<utc>"
+}
+
+### GET /api/clinic/<id4>/inventory/low-stock
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [
+    {
+      "itemId": "<id10>",
+      "itemName": "Amoxicillin",
+      "unit": "viên",
+      "quantity": 7,
+      "lowStockThreshold": 10,
+      "isLowStock": true,
+      "unitPrice": 5000.00,
+      "expiryDate": "<date>",
+      "imageUrl": null,
+      "imageCloudinaryPublicId": null,
+      "isExpired": false,
+      "isActive": true
+    }
+  ],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### DELETE /api/clinic/<id4>/inventory/<id10>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Đã xóa mặt hàng.",
+  "data": null,
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/clinic/<id4>/inventory
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Public pages
+
+### GET /api/clinic/<id4>/public
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "clinicId": "<id4>",
+    "clinicName": "PetCare A",
+    "address": "2 Le Loi",
+    "phone": "0909999999",
+    "email": "clinic@petomi.test",
+    "logoUrl": "https://cdn.test/logo2.png",
+    "description": "Open daily",
+    "openingHours": "{\"Mon-Fri\":\"08:00-17:00\"}",
+    "services": []
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/public/clinics/<id4>/profile
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "clinicId": "<id4>",
+    "clinicName": "PetCare A",
+    "address": "2 Le Loi",
+    "phone": "0909999999",
+    "email": "clinic@petomi.test",
+    "logoUrl": "https://cdn.test/logo2.png",
+    "description": "Open daily",
+    "openingHours": "{\"Mon-Fri\":\"08:00-17:00\"}",
+    "services": []
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/public/clinics?keyword=PetCare%20A&latitude=10.77&longitude=106.7&radiusKm=5
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "items": [
+      {
+        "clinicId": "<id4>",
+        "clinicName": "PetCare A",
+        "address": "2 Le Loi",
+        "logoUrl": "https://cdn.test/logo2.png",
+        "description": "Open daily",
+        "latitude": 10.77,
+        "longitude": 106.7,
+        "distanceKm": null,
+        "openingHours": "{\"Mon-Fri\":\"08:00-17:00\"}",
+        "appointmentBufferMins": 10
+      }
+    ],
+    "meta": {
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalRecords": 1,
+      "totalPages": 1,
+      "hasNext": false,
+      "hasPrevious": false
+    }
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Staff deactivation
+
+### POST /api/clinic/<id4>/staff/<id8>/deactivate
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Đã ngừng hoạt động staff.",
+  "data": true,
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/clinic/my-clinic
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "clinicId": "<id4>",
+    "clinicName": "PetCare A",
+    "address": "2 Le Loi",
+    "phone": "0909999999",
+    "email": "clinic@petomi.test",
+    "licenseNumber": "GP-PetCare A2",
+    "licenseImageUrl": "https://cdn.test/l1.png",
+    "licenseCloudinaryPublicId": "licenses/1",
+    "hasLicenseFile": true,
+    "logoUrl": "https://cdn.test/logo2.png",
+    "logoCloudinaryPublicId": "logos/2",
+    "status": "Approved",
+    "rejectedReason": null,
+    "createdAt": "<datetime>",
+    "updatedAt": "<datetime>",
+    "vetClinicId": "<id11>",
+    "clinicRoleId": "<id12>",
+    "clinicRoleName": "ClinicOwner",
+    "clinicPermissions": [
+      "appointment:manage",
+      "appointment:view",
+      "clinic:edit-info",
+      "clinic:manage-staff",
+      "clinic:view-reports",
+      "diagnosis:create",
+      "inventory:manage",
+      "inventory:view",
+      "invoice:manage",
+      "invoice:view",
+      "medical-record:read",
+      "medical-record:write",
+      "order:manage",
+      "payment:configure",
+      "payment:reconcile",
+      "prescription:create"
+    ]
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}

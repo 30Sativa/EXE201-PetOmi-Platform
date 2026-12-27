@@ -1,0 +1,470 @@
+# Where each kind of image goes, with and without a resource
+
+# photo.png (image/png, 10 bytes) as 'pet_photo' for resource-1
+
+### POST /api/images
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Upload file thành công.",
+  "data": {
+    "secureUrl": "https://cdn.test/pets/resource-1/photos/<id1>",
+    "publicId": "pets/resource-1/photos/<id1>",
+    "fileSizeBytes": 10,
+    "format": "png",
+    "width": 1,
+    "height": 1
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# photo.png (image/png, 10 bytes) as 'pet_photo' for no resource
+
+### POST /api/images
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Voi imageType 'pet_photo', resourceId (petId) la bat buoc."
+  ],
+  "timestamp": "<utc>"
+}
+
+# photo.png (image/png, 10 bytes) as 'pet_avatar' for resource-1
+
+### POST /api/images
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Upload file thành công.",
+  "data": {
+    "secureUrl": "https://cdn.test/pets/resource-1/avatar/<id2>",
+    "publicId": "pets/resource-1/avatar/<id2>",
+    "fileSizeBytes": 10,
+    "format": "png",
+    "width": 1,
+    "height": 1
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# photo.png (image/png, 10 bytes) as 'pet_avatar' for no resource
+
+### POST /api/images
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Upload file thành công.",
+  "data": {
+    "secureUrl": "https://cdn.test/pets/pending/<id3>/avatar/<id4>",
+    "publicId": "pets/pending/<id3>/avatar/<id4>",
+    "fileSizeBytes": 10,
+    "format": "png",
+    "width": 1,
+    "height": 1
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# photo.png (image/png, 10 bytes) as 'clinic_logo' for resource-1
+
+### POST /api/images
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Upload file thành công.",
+  "data": {
+    "secureUrl": "https://cdn.test/clinics/resource-1/logo/<id5>",
+    "publicId": "clinics/resource-1/logo/<id5>",
+    "fileSizeBytes": 10,
+    "format": "png",
+    "width": 1,
+    "height": 1
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# photo.png (image/png, 10 bytes) as 'clinic_logo' for no resource
+
+### POST /api/images
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Upload file thành công.",
+  "data": {
+    "secureUrl": "https://cdn.test/clinics/pending/<id3>/logo/<id6>",
+    "publicId": "clinics/pending/<id3>/logo/<id6>",
+    "fileSizeBytes": 10,
+    "format": "png",
+    "width": 1,
+    "height": 1
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# photo.png (image/png, 10 bytes) as 'clinic_license' for resource-1
+
+### POST /api/images
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Upload file thành công.",
+  "data": {
+    "secureUrl": "https://cdn.test/clinics/resource-1/license/<id7>",
+    "publicId": "clinics/resource-1/license/<id7>",
+    "fileSizeBytes": 10,
+    "format": "png",
+    "width": 1,
+    "height": 1
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# photo.png (image/png, 10 bytes) as 'clinic_license' for no resource
+
+### POST /api/images
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Upload file thành công.",
+  "data": {
+    "secureUrl": "https://cdn.test/clinics/pending/<id3>/license/<id8>",
+    "publicId": "clinics/pending/<id3>/license/<id8>",
+    "fileSizeBytes": 10,
+    "format": "png",
+    "width": 1,
+    "height": 1
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# photo.png (image/png, 10 bytes) as 'inventory_item' for resource-1
+
+### POST /api/images
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Upload file thành công.",
+  "data": {
+    "secureUrl": "https://cdn.test/clinics/resource-1/inventory-items/<id9>",
+    "publicId": "clinics/resource-1/inventory-items/<id9>",
+    "fileSizeBytes": 10,
+    "format": "png",
+    "width": 1,
+    "height": 1
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# photo.png (image/png, 10 bytes) as 'inventory_item' for no resource
+
+### POST /api/images
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Voi imageType 'inventory_item', resourceId (clinicId) la bat buoc."
+  ],
+  "timestamp": "<utc>"
+}
+
+# photo.png (image/png, 10 bytes) as 'user_avatar' for resource-1
+
+### POST /api/images
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Upload file thành công.",
+  "data": {
+    "secureUrl": "https://cdn.test/users/<id3>/avatar/<id10>",
+    "publicId": "users/<id3>/avatar/<id10>",
+    "fileSizeBytes": 10,
+    "format": "png",
+    "width": 1,
+    "height": 1
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# photo.png (image/png, 10 bytes) as 'user_avatar' for no resource
+
+### POST /api/images
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Upload file thành công.",
+  "data": {
+    "secureUrl": "https://cdn.test/users/<id3>/avatar/<id11>",
+    "publicId": "users/<id3>/avatar/<id11>",
+    "fileSizeBytes": 10,
+    "format": "png",
+    "width": 1,
+    "height": 1
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# photo.png (image/png, 10 bytes) as 'medical_attachment' for resource-1
+
+### POST /api/images
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Upload file thành công.",
+  "data": {
+    "secureUrl": "https://cdn.test/medical-records/resource-1/attachments/<id12>",
+    "publicId": "medical-records/resource-1/attachments/<id12>",
+    "fileSizeBytes": 10,
+    "format": "png",
+    "width": 1,
+    "height": 1
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# photo.png (image/png, 10 bytes) as 'medical_attachment' for no resource
+
+### POST /api/images
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Voi imageType 'medical_attachment', resourceId (petId) la bat buoc."
+  ],
+  "timestamp": "<utc>"
+}
+
+# photo.png (image/png, 10 bytes) as 'PET_AVATAR' for resource-1
+
+### POST /api/images
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Upload file thành công.",
+  "data": {
+    "secureUrl": "https://cdn.test/pets/resource-1/avatar/<id13>",
+    "publicId": "pets/resource-1/avatar/<id13>",
+    "fileSizeBytes": 10,
+    "format": "png",
+    "width": 1,
+    "height": 1
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# photo.png (image/png, 10 bytes) as 'PET_AVATAR' for no resource
+
+### POST /api/images
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Upload file thành công.",
+  "data": {
+    "secureUrl": "https://cdn.test/pets/pending/<id3>/avatar/<id14>",
+    "publicId": "pets/pending/<id3>/avatar/<id14>",
+    "fileSizeBytes": 10,
+    "format": "png",
+    "width": 1,
+    "height": 1
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# What is refused
+
+# photo.png (image/png, 10 bytes) as '' for resource-1
+
+### POST /api/images
+400
+{
+  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "errors": {
+    "ImageType": [
+      "The ImageType field is required."
+    ]
+  },
+  "traceId": "<traceId>"
+}
+
+# photo.png (image/png, 10 bytes) as 'banner' for resource-1
+
+### POST /api/images
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "ImageType không hợp lệ. Các loại được hỗ trợ: pet_photo, pet_avatar, clinic_logo, clinic_license, inventory_item, user_avatar, medical_attachment"
+  ],
+  "timestamp": "<utc>"
+}
+
+# photo.gif (image/png, 10 bytes) as 'pet_photo' for resource-1
+
+### POST /api/images
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Dinh dang file khong duoc ho tro. Chi chap nhan: jpg, jpeg, png, webp."
+  ],
+  "timestamp": "<utc>"
+}
+
+# photo.png (image/gif, 10 bytes) as 'pet_photo' for resource-1
+
+### POST /api/images
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Content-Type khong hop le. Chi chap nhan: image/jpeg, image/png, image/webp."
+  ],
+  "timestamp": "<utc>"
+}
+
+# photo.png (image/png, 0 bytes) as 'pet_photo' for resource-1
+
+### POST /api/images
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "File khong duoc de trong."
+  ],
+  "timestamp": "<utc>"
+}
+
+# photo.png (image/png, 5242881 bytes) as 'pet_photo' for resource-1
+
+### POST /api/images
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Kich thuoc file vuot qua gioi han 5MB. File hien tai: 5.00MB."
+  ],
+  "timestamp": "<utc>"
+}
+
+# photo.png (image/png, 10 bytes) as 'pet_photo' for resource-1
+
+### POST /api/images
+401
+
+# Only a licence may be a PDF
+
+# licence.pdf (application/pdf, 10 bytes) as 'clinic_license' for resource-1
+
+### POST /api/images
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Upload file thành công.",
+  "data": {
+    "secureUrl": "https://cdn.test/clinics/resource-1/license/<id15>",
+    "publicId": "clinics/resource-1/license/<id15>",
+    "fileSizeBytes": 10,
+    "format": "png",
+    "width": 1,
+    "height": 1
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# logo.pdf (application/pdf, 10 bytes) as 'clinic_logo' for resource-1
+
+### POST /api/images
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Dinh dang file khong duoc ho tro. Chi chap nhan: jpg, jpeg, png, webp."
+  ],
+  "timestamp": "<utc>"
+}
+
+# Deleting
+
+### DELETE /api/images
+400
+{
+  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "errors": {
+    "publicId": [
+      "The publicId field is required."
+    ]
+  },
+  "traceId": "<traceId>"
+}
+
+### DELETE /api/images?publicId=pets/resource-1/photos/x
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Xóa file thành công.",
+  "data": null,
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Deleted: pets/resource-1/photos/x

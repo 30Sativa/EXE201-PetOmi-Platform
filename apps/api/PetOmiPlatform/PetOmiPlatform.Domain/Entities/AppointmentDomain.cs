@@ -280,16 +280,6 @@ namespace PetOmiPlatform.Domain.Entities
             UpdatedAt = DateTime.UtcNow;
         }
 
-        /// <summary>Timeout: Pending > 30 phút không xác nhận → Expired (gọi bởi Hangfire)</summary>
-        public void MarkExpired()
-        {
-            if (Status != AppointmentStatus.Pending)
-                throw new DomainException("Chỉ lịch đang chờ mới có thể expire.");
-
-            Status = AppointmentStatus.Expired;
-            UpdatedAt = DateTime.UtcNow;
-        }
-
         /// <summary>Đổi lịch hẹn (chỉ Pending hoặc Confirmed, trước giờ hẹn)</summary>
         public void Reschedule(DateOnly newDate, TimeOnly newStart, TimeOnly newEnd)
         {
@@ -315,11 +305,6 @@ namespace PetOmiPlatform.Domain.Entities
 
             UpdatedAt = DateTime.UtcNow;
         }
-
-        /// <summary>Kiểm tra lịch có expire chưa (dùng cho check-on-read bổ sung)</summary>
-        public bool IsExpiredByTimeout(int timeoutMinutes = 30)
-            => Status == AppointmentStatus.Pending &&
-               DateTime.UtcNow - CreatedAt > TimeSpan.FromMinutes(timeoutMinutes);
 
         /// <summary>Staff đánh dấu chủ pet không đến (Confirmed → NoShow)</summary>
         public void MarkNoShow()

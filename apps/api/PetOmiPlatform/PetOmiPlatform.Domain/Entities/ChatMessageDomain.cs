@@ -1,6 +1,5 @@
 using PetOmiPlatform.Domain.Common;
 using PetOmiPlatform.Domain.Common.Enums;
-using System;
 
 namespace PetOmiPlatform.Domain.Entities;
 
@@ -9,7 +8,7 @@ public class ChatMessageDomain : BaseEntity
     public Guid ConversationId { get; private set; }
     public SenderRole SenderRole { get; private set; }
     public MessageStatus Status { get; private set; }
-    public string Content { get; private set; }
+    public string Content { get; private set; } = string.Empty;
     public string? Intent { get; private set; }
     public string? UrgencyLevel { get; private set; }
     public string? VetRecommendation { get; private set; }
@@ -162,11 +161,6 @@ public class ChatMessageDomain : BaseEntity
         if (!IsActive) return;
         IsActive = false;
         DeletedAt = DateTime.UtcNow;
-    }
-
-    public void MarkProcessing()
-    {
-        Status = MessageStatus.Processing;
     }
 
     public void MarkCompleted()

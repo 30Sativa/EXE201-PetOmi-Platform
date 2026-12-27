@@ -5,9 +5,6 @@ using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Domain.Common.Enums;
 using PetOmiPlatform.Domain.Entities;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
-using System;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace PetOmiPlatform.Infrastructure.BackgroundServices
 {
@@ -62,7 +59,7 @@ namespace PetOmiPlatform.Infrastructure.BackgroundServices
         private async Task ProcessAsync(CancellationToken ct)
         {
             using var scope = _serviceProvider.CreateScope();
-            var subscriptionRepo = scope.ServiceProvider.GetRequiredService<IChatSubscriptionRepository>();
+            var messageRepo = scope.ServiceProvider.GetRequiredService<IChatMessageRepository>();
             var accessService = scope.ServiceProvider.GetRequiredService<IChatSubscriptionAccessService>();
             var reminderRepo = scope.ServiceProvider.GetRequiredService<IReminderRepository>();
             var preferenceRepo = scope.ServiceProvider.GetRequiredService<IReminderPreferenceRepository>();
@@ -73,7 +70,7 @@ namespace PetOmiPlatform.Infrastructure.BackgroundServices
             var cycleStart = new DateTime(now.Year, now.Month, 1, 0, 0, 0, DateTimeKind.Utc);
 
             // Ung vien: nhung user co nhan tin AI trong thang nay (free user het quota chac chan nam trong nhom nay).
-            var candidateUserIds = await subscriptionRepo.GetUserIdsWithMessagesInRangeAsync(cycleStart, cycleStart.AddMonths(1));
+            var candidateUserIds = await messageRepo.GetUserIdsWithMessagesInRangeAsync(cycleStart, cycleStart.AddMonths(1));
             if (candidateUserIds.Count == 0)
                 return;
 

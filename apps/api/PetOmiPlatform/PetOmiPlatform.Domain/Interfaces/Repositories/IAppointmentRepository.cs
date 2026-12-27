@@ -7,6 +7,18 @@ namespace PetOmiPlatform.Domain.Interfaces.Repositories
         Task AddAsync(AppointmentDomain appointment);
         Task<AppointmentDomain?> GetByIdAsync(Guid appointmentId);
 
+        /// <summary>
+        /// Reads an appointment in order to change it. Others who do the same wait until the transaction ends,
+        /// so this has to be the first read of the appointment in a request.
+        /// </summary>
+        Task<AppointmentDomain?> GetByIdForUpdateAsync(Guid appointmentId);
+
+        /// <summary>
+        /// Makes everyone else who calls this for the same doctor wait until the transaction ends, so that
+        /// the calendar cannot change between looking for a free time and using it.
+        /// </summary>
+        Task LockDoctorCalendarAsync(Guid vetProfileId);
+
         /// <summary>Clinic staff xem lịch hẹn của clinic, filter theo ngày và status.</summary>
         Task<IEnumerable<AppointmentDomain>> GetByClinicAsync(
             Guid clinicId,
@@ -32,22 +44,6 @@ namespace PetOmiPlatform.Domain.Interfaces.Repositories
         Task<IEnumerable<AppointmentDomain>> GetByPetIdAsync(Guid petId, int page, int pageSize);
 
         /// <summary>
-        /// Đếm tổng lịch hẹn theo PetId (dùng cho Activity Feed pagination).
-        /// </summary>
-        Task<int> CountByPetIdAsync(Guid petId);
-
-        /// <summary>
-        /// Kiểm tra bác sĩ có bị double booking không.
-        /// Nếu excludeId != null → bỏ qua appointment đó (dùng khi reschedule).
-        /// </summary>
-        Task<bool> HasConflictAsync(
-            Guid vetClinicId,
-            DateOnly date,
-            TimeOnly startTime,
-            TimeOnly endTime,
-            Guid? excludeId = null);
-
-        /// <summary>
         /// Kiểm tra bác sĩ có conflict ở bất kỳ clinic nào trong danh sách VetClinicIds.
         /// Dùng khi bác sĩ làm ở nhiều clinic.
         /// </summary>
@@ -57,9 +53,6 @@ namespace PetOmiPlatform.Domain.Interfaces.Repositories
             TimeOnly startTime,
             TimeOnly endTime,
             Guid? excludeId = null);
-
-        /// <summary>Lấy danh sách Pending quá timeout để Hangfire xử lý expire.</summary>
-        Task<IEnumerable<AppointmentDomain>> GetPendingExpiredAsync(int timeoutMinutes = 30);
 
         Task UpdateAsync(AppointmentDomain appointment);
 

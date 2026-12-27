@@ -1,7 +1,4 @@
 ﻿using PetOmiPlatform.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace PetOmiPlatform.Domain.Interfaces.Repositories
 {
@@ -10,6 +7,5 @@ namespace PetOmiPlatform.Domain.Interfaces.Repositories
         Task AddAsync(VetProfileDomain vetProfile);
         Task<VetProfileDomain?> GetByUserIdAsync(Guid userId);
         Task<VetProfileDomain?> GetByIdAsync(Guid vetProfileId);
-        Task<List<Guid>> GetAllVetClinicIdsAsync(Guid vetProfileId);
     }
 }

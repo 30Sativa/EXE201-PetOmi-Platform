@@ -8,7 +8,7 @@ namespace PetOmiPlatform.Domain.Entities
     {
         public Guid PetId { get; private set; }
         public Guid UserId { get; private set; }
-        public string AccessRole { get; private set; }
+        public string AccessRole { get; private set; } = string.Empty;
         public Guid? GrantedByUserId { get; private set; }
         public DateTime? ExpiresAt { get; private set; }
         public DateTime? RevokedAt { get; private set; }

@@ -1,56 +1,42 @@
 using MediatR;
-using PetOmiPlatform.Application.Exceptions;
 using PetOmiPlatform.Application.Features.Appointment.DTOs.Response;
 using PetOmiPlatform.Application.Features.Appointment.Query;
+using PetOmiPlatform.Application.Features.Appointment.Services;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
 
 namespace PetOmiPlatform.Application.Features.Appointment.Handler
 {
     public class GetAvailableSlotsQueryHandler
-        : IRequestHandler<GetAvailableSlotsQuery, System.Collections.Generic.List<AvailableSlotResponse>>
+        : IRequestHandler<GetAvailableSlotsQuery, List<AvailableSlotResponse>>
     {
         private readonly IDoctorScheduleRepository _scheduleRepository;
         private readonly IAppointmentRepository _appointmentRepository;
-        private readonly IClinicServiceRepository _serviceRepository;
+        private readonly AppointmentScheduling _scheduling;
         private readonly IClinicRepository _clinicRepository;
         private readonly IVetClinicRepository _vetClinicRepository;
 
         public GetAvailableSlotsQueryHandler(
             IDoctorScheduleRepository scheduleRepository,
             IAppointmentRepository appointmentRepository,
-            IClinicServiceRepository serviceRepository,
+            AppointmentScheduling scheduling,
             IClinicRepository clinicRepository,
             IVetClinicRepository vetClinicRepository)
         {
             _scheduleRepository = scheduleRepository;
             _appointmentRepository = appointmentRepository;
-            _serviceRepository = serviceRepository;
+            _scheduling = scheduling;
             _clinicRepository = clinicRepository;
             _vetClinicRepository = vetClinicRepository;
         }
 
-        public async Task<System.Collections.Generic.List<AvailableSlotResponse>> Handle(
+        public async Task<List<AvailableSlotResponse>> Handle(
             GetAvailableSlotsQuery request, CancellationToken cancellationToken)
         {
-            int durationMins = 30;
-            if (request.ServiceId.HasValue)
-            {
-                var service = await _serviceRepository.GetByIdAsync(request.ServiceId.Value)
-                    ?? throw new NotFoundException("ClinicService", request.ServiceId.Value);
-                if (service.ClinicId != request.ClinicId || !service.IsActive)
-                    throw new ValidationException("ServiceId", "Dịch vụ không thuộc phòng khám hoặc đã ngừng hoạt động.");
-
-                durationMins = service.DurationMins;
-            }
+            var service = await _scheduling.GetBookableServiceAsync(request.ClinicId, request.ServiceId);
+            var durationMins = service?.DurationMins ?? AppointmentScheduling.DefaultDurationMins;
 
             if (request.VetClinicId.HasValue)
-            {
-                var vetClinic = await _vetClinicRepository.GetActiveByVetClinicIdAndClinicIdAsync(
-                    request.VetClinicId.Value,
-                    request.ClinicId);
-                if (vetClinic == null)
-                    throw new ValidationException("VetClinicId", "Bác sĩ không thuộc phòng khám hoặc đã ngừng hoạt động.");
-            }
+                await _scheduling.GetActiveDoctorAsync(request.ClinicId, request.VetClinicId.Value);
 
             int bufferMins = await _clinicRepository.GetBufferMinsAsync(request.ClinicId);
             int totalSlotMins = durationMins + bufferMins;
@@ -61,19 +47,18 @@ namespace PetOmiPlatform.Application.Features.Appointment.Handler
                 request.ClinicId, dayOfWeek, request.VetClinicId);
 
             if (!schedules.Any())
-                return new System.Collections.Generic.List<AvailableSlotResponse>();
+                return new List<AvailableSlotResponse>();
 
-            var result = new System.Collections.Generic.List<AvailableSlotResponse>();
+            var result = new List<AvailableSlotResponse>();
 
             foreach (var schedule in schedules)
             {
+                var allVetClinicIds = await _vetClinicRepository.GetAllVetClinicIdsAsync(schedule.VetProfileId);
                 var current = schedule.StartTime;
                 while (current.AddMinutes(totalSlotMins) <= schedule.EndTime)
                 {
                     var slotEnd = current.AddMinutes(totalSlotMins);
                     var conflictEnd = current.AddMinutes(durationMins);
-
-                    var allVetClinicIds = await _vetClinicRepository.GetAllVetClinicIdsAsync(schedule.VetProfileId);
 
                     bool hasConflict = await _appointmentRepository.HasDoctorConflictAcrossClinicsAsync(
                         allVetClinicIds, request.Date, current, conflictEnd);

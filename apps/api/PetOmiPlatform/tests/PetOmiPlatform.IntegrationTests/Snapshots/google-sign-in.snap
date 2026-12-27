@@ -1,0 +1,135 @@
+# New account, then the same device again, then another device
+
+### GoogleLoginCommand
+{
+  "accessToken": "<accessToken>",
+  "refreshToken": "<refreshToken>",
+  "activeRole": "Owner",
+  "roles": [
+    "Owner"
+  ],
+  "userId": "<id1>",
+  "email": "new@petomi.test",
+  "isProfileCompleted": false,
+  "requiresPasswordSetup": true
+}
+
+### GoogleLoginCommand
+{
+  "accessToken": "<accessToken>",
+  "refreshToken": "<refreshToken>",
+  "activeRole": "Owner",
+  "roles": [
+    "Owner"
+  ],
+  "userId": "<id1>",
+  "email": "new@petomi.test",
+  "isProfileCompleted": false,
+  "requiresPasswordSetup": true
+}
+
+### GoogleLoginCommand
+{
+  "accessToken": "<accessToken>",
+  "refreshToken": "<refreshToken>",
+  "activeRole": "Owner",
+  "roles": [
+    "Owner"
+  ],
+  "userId": "<id1>",
+  "email": "new@petomi.test",
+  "isProfileCompleted": false,
+  "requiresPasswordSetup": true
+}
+
+### POST /api/auth/refresh-token
+401
+{
+  "success": false,
+  "statusCode": 401,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Token đã bị thu hồi."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/auth/refresh-token
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "accessToken": "<accessToken>",
+    "refreshToken": "<refreshToken>",
+    "activeRole": "Owner",
+    "roles": [
+      "Owner"
+    ],
+    "isProfileCompleted": false
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Existing accounts are linked, and a pending one is verified
+
+### GoogleLoginCommand
+{
+  "accessToken": "<accessToken>",
+  "refreshToken": "<refreshToken>",
+  "activeRole": "Owner",
+  "roles": [
+    "Owner"
+  ],
+  "userId": "<id2>",
+  "email": "linked@petomi.test",
+  "isProfileCompleted": true,
+  "requiresPasswordSetup": false
+}
+
+### GoogleLoginCommand
+{
+  "accessToken": "<accessToken>",
+  "refreshToken": "<refreshToken>",
+  "activeRole": "Owner",
+  "roles": [
+    "Owner"
+  ],
+  "userId": "<id3>",
+  "email": "pending@petomi.test",
+  "isProfileCompleted": false,
+  "requiresPasswordSetup": false
+}
+
+### POST /api/auth/login
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "accessToken": "<accessToken>",
+    "refreshToken": "<refreshToken>",
+    "activeRole": "Owner",
+    "roles": [
+      "Owner"
+    ],
+    "userId": "<id3>",
+    "email": "pending@petomi.test",
+    "isProfileCompleted": false,
+    "requiresPasswordSetup": false
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Refused
+
+### GoogleLoginCommand
+UnauthorizedException: Google chưa xác minh email của tài khoản này.
+
+### GoogleLoginCommand
+DomainException: Tài khoản đã bị khoá hoặc xoá.

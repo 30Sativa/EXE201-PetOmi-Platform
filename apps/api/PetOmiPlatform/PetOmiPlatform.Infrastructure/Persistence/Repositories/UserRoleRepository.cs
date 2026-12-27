@@ -2,9 +2,6 @@
 using PetOmiPlatform.Domain.Interfaces.Repositories;
 using PetOmiPlatform.Infrastructure.Persistence.Contexts;
 using PetOmiPlatform.Infrastructure.Persistence.Entities;
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 
 namespace PetOmiPlatform.Infrastructure.Persistence.Repositories
 {
@@ -38,7 +35,20 @@ namespace PetOmiPlatform.Infrastructure.Persistence.Repositories
                 .ToListAsync();
         }
 
-        public async Task<bool> HasRoleAsync(Guid userId, Guid roleId)
+        public async Task<Dictionary<Guid, List<string>>> GetRolesByUserIdsAsync(IReadOnlyCollection<Guid> userIds)
+        {
+            var userRoles = await _context.UserRoles
+                .Where(ur => userIds.Contains(ur.UserId))
+                .OrderBy(ur => ur.RoleId)
+                .Select(ur => new { ur.UserId, ur.Role!.RoleName })
+                .ToListAsync();
+
+            return userRoles
+                .GroupBy(ur => ur.UserId)
+                .ToDictionary(group => group.Key, group => group.Select(ur => ur.RoleName).ToList());
+        }
+
+        private async Task<bool> HasRoleAsync(Guid userId, Guid roleId)
         {
             return await _context.UserRoles
                 .AnyAsync(ur => ur.UserId == userId && ur.RoleId == roleId);

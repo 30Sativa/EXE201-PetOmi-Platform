@@ -6,13 +6,13 @@ namespace PetOmiPlatform.Domain.Entities
     public class AuditLogDomain : BaseEntity
     {
         public Guid? UserId { get; private set; }
-        public string Action { get; private set; }
-        public string Category { get; private set; }
+        public string Action { get; private set; } = string.Empty;
+        public string Category { get; private set; } = string.Empty;
         public string? EntityType { get; private set; }
         public Guid? EntityId { get; private set; }
         public string? IpAddress { get; private set; }
         public string? UserAgent { get; private set; }
-        public string Severity { get; private set; }
+        public string Severity { get; private set; } = string.Empty;
         public DateTime CreatedAt { get; private set; }
         public string? UserEmail { get; private set; }
 

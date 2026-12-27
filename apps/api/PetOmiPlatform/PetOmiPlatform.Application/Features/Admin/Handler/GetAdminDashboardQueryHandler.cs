@@ -1,7 +1,8 @@
 using MediatR;
 using PetOmiPlatform.Application.Features.Admin.DTOs.Response;
-using PetOmiPlatform.Application.Features.Admin.Queries;
-using PetOmiPlatform.Application.Interfaces;
+using PetOmiPlatform.Application.Features.Admin.Interfaces;
+using PetOmiPlatform.Application.Features.Admin.Query;
+using PetOmiPlatform.Application.Features.Admin.Services.UserBehavior;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
 
 namespace PetOmiPlatform.Application.Features.Admin.Handler;
@@ -61,9 +62,7 @@ public class GetAdminDashboardQueryHandler : IRequestHandler<GetAdminDashboardQu
         var userDemographics = await _userDemographicsReader.ReadAsync(
             DateOnly.FromDateTime(nowUtc),
             cancellationToken);
-        var ragUsageRate = aiDashboardStats.AiResponsesSince == 0
-            ? 0
-            : Math.Round((decimal)aiDashboardStats.RagResponsesSince / aiDashboardStats.AiResponsesSince * 100, 1);
+        var ragUsageRate = Rate.Percentage(aiDashboardStats.RagResponsesSince, aiDashboardStats.AiResponsesSince);
 
         return new AdminDashboardResponse
         {

@@ -1,5 +1,6 @@
 using ClosedXML.Excel;
-using PetOmiPlatform.Application.Features.ChatSubscription.DTOs;
+using PetOmiPlatform.Application.Features.ChatSubscription.DTOs.Response;
+using PetOmiPlatform.Domain.Models;
 
 namespace PetOmiPlatform.API.Common.Excel;
 
@@ -57,7 +58,7 @@ public static class AdminPremiumPaymentsWorkbookBuilder
 
     private static void BuildSummary(
         IXLWorksheet worksheet,
-        IReadOnlyCollection<AdminPremiumPaymentExportItemResponse> items)
+        IReadOnlyCollection<AdminPremiumPaymentExportItem> items)
     {
         var cards = new[]
         {
@@ -98,7 +99,7 @@ public static class AdminPremiumPaymentsWorkbookBuilder
 
     private static void BuildTable(
         IXLWorksheet worksheet,
-        IReadOnlyList<AdminPremiumPaymentExportItemResponse> items)
+        IReadOnlyList<AdminPremiumPaymentExportItem> items)
     {
         var headers = new[]
         {

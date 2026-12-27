@@ -2,6 +2,7 @@ using MediatR;
 using PetOmiPlatform.Application.Exceptions;
 using PetOmiPlatform.Application.Features.WebsiteFeedback.Command;
 using PetOmiPlatform.Application.Features.WebsiteFeedback.DTOs.Response;
+using PetOmiPlatform.Application.Features.WebsiteFeedback.Mappers;
 using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Domain.Entities;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
@@ -48,19 +49,7 @@ namespace PetOmiPlatform.Application.Features.WebsiteFeedback.Handler
             await _feedbackRepository.AddAsync(feedback);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            return new WebsiteFeedbackResponse
-            {
-                FeedbackId = feedback.Id,
-                UserId = feedback.UserId,
-                Category = feedback.Category,
-                Rating = feedback.Rating,
-                Subject = feedback.Subject,
-                Message = feedback.Message,
-                PageUrl = feedback.PageUrl,
-                BrowserInfo = feedback.BrowserInfo,
-                Status = feedback.Status,
-                CreatedAt = feedback.CreatedAt
-            };
+            return feedback.ToResponse();
         }
     }
 }

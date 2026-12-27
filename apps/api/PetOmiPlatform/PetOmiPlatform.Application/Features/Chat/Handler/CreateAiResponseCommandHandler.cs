@@ -1,15 +1,12 @@
+using System.Text.Json;
 using MediatR;
 using PetOmiPlatform.Application.Features.Chat.Command;
 using PetOmiPlatform.Application.Features.Chat.DTOs.Response;
+using PetOmiPlatform.Application.Features.Chat.Mappers;
 using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Domain.Common.Enums;
 using PetOmiPlatform.Domain.Entities;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
-using System;
-using System.Collections.Generic;
-using System.Text.Json;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace PetOmiPlatform.Application.Features.Chat.Handler
 {
@@ -38,23 +35,23 @@ namespace PetOmiPlatform.Application.Features.Chat.Handler
                 || string.IsNullOrWhiteSpace(command.Response);
 
             if (sourceMessage.Status == MessageStatus.Cancelled)
-                return _mapTerminalSourceMessage(sourceMessage, command.ErrorMessage);
+                return DescribeSettledMessage(sourceMessage, command.ErrorMessage);
 
             if (sourceMessage.Status == MessageStatus.Completed)
-                return _mapTerminalSourceMessage(sourceMessage, null);
+                return DescribeSettledMessage(sourceMessage, null);
 
             if (sourceMessage.Status == MessageStatus.Failed && commandFailed)
-                return _mapTerminalSourceMessage(sourceMessage, command.ErrorMessage);
+                return DescribeSettledMessage(sourceMessage, command.ErrorMessage);
 
             if (commandFailed)
             {
-                return await _handleFailedResponse(command, sourceMessage, ct);
+                return await StoreFailureAsync(command, sourceMessage, ct);
             }
 
-            return await _handleSuccessfulResponse(command, sourceMessage, ct);
+            return await StoreAnswerAsync(command, sourceMessage, ct);
         }
 
-        private async Task<ChatMessageResponse> _handleSuccessfulResponse(
+        private async Task<ChatMessageResponse> StoreAnswerAsync(
             CreateAiResponseCommand command,
             ChatMessageDomain sourceMessage,
             CancellationToken ct)
@@ -62,9 +59,13 @@ namespace PetOmiPlatform.Application.Features.Chat.Handler
             sourceMessage.MarkCompleted();
             await _chatMessageRepository.UpdateAsync(sourceMessage);
 
-            var sourcesJson = command.Sources == null || command.Sources.Count == 0
-                ? null
-                : JsonSerializer.Serialize(command.Sources);
+            var sources = command.Sources?.Select(source => new SourceEntryDto
+            {
+                Url = source.Url ?? "",
+                Title = source.Title ?? "",
+                Snippet = source.Snippet ?? ""
+            }).ToList();
+            var sourcesJson = sources is { Count: > 0 } ? JsonSerializer.Serialize(sources) : null;
 
             var aiMessage = ChatMessageDomain.CreateAiResponse(
                 conversationId: command.ConversationId,
@@ -83,42 +84,10 @@ namespace PetOmiPlatform.Application.Features.Chat.Handler
             await _chatMessageRepository.AddAsync(aiMessage);
             await _unitOfWork.SaveChangesAsync(ct);
 
-            var sources = new List<SourceEntryDto>();
-            if (command.Sources != null)
-            {
-                foreach (var s in command.Sources)
-                {
-                    sources.Add(new SourceEntryDto
-                    {
-                        Url = s.Url ?? "",
-                        Title = s.Title ?? "",
-                        Snippet = s.Snippet ?? ""
-                    });
-                }
-            }
-
-            return new ChatMessageResponse
-            {
-                MessageId = aiMessage.Id,
-                ConversationId = aiMessage.ConversationId,
-                SenderRole = aiMessage.SenderRole.ToString(),
-                Status = aiMessage.Status.ToString(),
-                Content = aiMessage.Content,
-                Intent = aiMessage.Intent,
-                UrgencyLevel = aiMessage.UrgencyLevel,
-                VetRecommendation = aiMessage.VetRecommendation,
-                RagUsed = aiMessage.RagUsed,
-                ChunksUsed = aiMessage.ChunksUsed,
-                Model = aiMessage.Model,
-                TokensInput = aiMessage.TokensInput,
-                TokensOutput = aiMessage.TokensOutput,
-                Sources = sources,
-                IsActive = aiMessage.IsActive,
-                CreatedAt = aiMessage.CreatedAt
-            };
+            return aiMessage.ToResponse();
         }
 
-        private async Task<ChatMessageResponse> _handleFailedResponse(
+        private async Task<ChatMessageResponse> StoreFailureAsync(
             CreateAiResponseCommand command,
             ChatMessageDomain sourceMessage,
             CancellationToken ct)
@@ -137,49 +106,16 @@ namespace PetOmiPlatform.Application.Features.Chat.Handler
             await _chatMessageRepository.AddAsync(aiMessage);
             await _unitOfWork.SaveChangesAsync(ct);
 
-            return new ChatMessageResponse
-            {
-                MessageId = aiMessage.Id,
-                ConversationId = aiMessage.ConversationId,
-                SenderRole = aiMessage.SenderRole.ToString(),
-                Status = aiMessage.Status.ToString(),
-                Content = aiMessage.Content,
-                Intent = aiMessage.Intent,
-                UrgencyLevel = aiMessage.UrgencyLevel,
-                RagUsed = false,
-                ChunksUsed = 0,
-                Model = null,
-                TokensInput = 0,
-                TokensOutput = 0,
-                Sources = new List<SourceEntryDto>(),
-                IsActive = aiMessage.IsActive,
-                CreatedAt = aiMessage.CreatedAt
-            };
+            return aiMessage.ToResponse();
         }
 
-        private static ChatMessageResponse _mapTerminalSourceMessage(
-            ChatMessageDomain sourceMessage,
-            string? errorMessage)
+        /// <summary>The request was already settled; report its state without changing anything.</summary>
+        private static ChatMessageResponse DescribeSettledMessage(ChatMessageDomain sourceMessage, string? errorMessage)
         {
-            return new ChatMessageResponse
-            {
-                MessageId = sourceMessage.Id,
-                ConversationId = sourceMessage.ConversationId,
-                SenderRole = sourceMessage.SenderRole.ToString(),
-                Status = sourceMessage.Status.ToString(),
-                Content = string.IsNullOrWhiteSpace(errorMessage) ? sourceMessage.Content : errorMessage,
-                Intent = sourceMessage.Intent,
-                UrgencyLevel = sourceMessage.UrgencyLevel,
-                VetRecommendation = sourceMessage.VetRecommendation,
-                RagUsed = sourceMessage.RagUsed,
-                ChunksUsed = sourceMessage.ChunksUsed,
-                Model = sourceMessage.Model,
-                TokensInput = sourceMessage.TokensInput,
-                TokensOutput = sourceMessage.TokensOutput,
-                Sources = new List<SourceEntryDto>(),
-                IsActive = sourceMessage.IsActive,
-                CreatedAt = sourceMessage.CreatedAt
-            };
+            var response = sourceMessage.ToResponse();
+            if (!string.IsNullOrWhiteSpace(errorMessage))
+                response.Content = errorMessage;
+            return response;
         }
     }
 }

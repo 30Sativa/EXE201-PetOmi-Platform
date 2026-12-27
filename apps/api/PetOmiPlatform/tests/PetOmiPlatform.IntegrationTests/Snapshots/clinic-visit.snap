@@ -1,0 +1,1991 @@
+# Check-in and examination
+
+### POST /api/appointments/<id1>/checkin?clinicId=<id2>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Check-in thành công.",
+  "data": {
+    "appointmentId": "<id1>",
+    "status": "CheckedIn",
+    "checkedInAt": "<utc>",
+    "checkedInByUserId": "<id3>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/examinations?clinicId=<id2>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Tạo phiếu khám thành công.",
+  "data": {
+    "id": "<id4>",
+    "appointmentId": "<id1>",
+    "petId": "<id5>",
+    "vetClinicId": "<id6>",
+    "chiefComplaint": "Cough",
+    "weightKg": 6.1,
+    "temperatureC": 38.5,
+    "heartRate": 90,
+    "respiratoryRate": null,
+    "examinationNotes": null,
+    "diagnosis": null,
+    "treatmentPlan": null,
+    "status": "InProgress",
+    "createdAt": "<utc>",
+    "completedAt": null
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/examinations?clinicId=<id2>
+409
+{
+  "success": false,
+  "statusCode": 409,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Lịch hẹn này đã có phiếu khám rồi."
+  ],
+  "timestamp": "<utc>"
+}
+
+### PUT /api/examinations/<id4>?clinicId=<id2>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Cập nhật phiếu khám thành công.",
+  "data": {
+    "id": "<id4>",
+    "appointmentId": "<id1>",
+    "petId": "<id5>",
+    "vetClinicId": "<id6>",
+    "chiefComplaint": "Cough",
+    "weightKg": 6.10,
+    "temperatureC": 38.5,
+    "heartRate": 90,
+    "respiratoryRate": null,
+    "examinationNotes": "Mild",
+    "diagnosis": "Bronchitis",
+    "treatmentPlan": "Rest",
+    "status": "InProgress",
+    "createdAt": "<datetime>",
+    "completedAt": null
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Prescription
+
+### POST /api/examinations/<id4>/prescriptions?clinicId=<id2>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Thêm thuốc vào đơn thành công.",
+  "data": {
+    "id": "<id7>",
+    "examinationId": "<id4>",
+    "medicationName": "Amoxicillin",
+    "dosage": "1 viên",
+    "frequency": "2 lần/ngày",
+    "durationDays": 5,
+    "instructions": "After meals",
+    "inventoryItemId": "<id8>",
+    "createdAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### PUT /api/examinations/<id4>/prescriptions/<id7>?clinicId=<id2>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Cập nhật thuốc trong đơn thành công.",
+  "data": {
+    "id": "<id7>",
+    "examinationId": "<id4>",
+    "medicationName": "Amoxicillin",
+    "dosage": "1 viên",
+    "frequency": "2 lần/ngày",
+    "durationDays": 3,
+    "instructions": "After meals",
+    "inventoryItemId": "<id8>",
+    "createdAt": "<datetime>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/examinations/<id4>/prescriptions?clinicId=<id2>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Thêm thuốc vào đơn thành công.",
+  "data": {
+    "id": "<id9>",
+    "examinationId": "<id4>",
+    "medicationName": "Syrup",
+    "dosage": "5ml",
+    "frequency": "1 lần/ngày",
+    "durationDays": 2,
+    "instructions": null,
+    "inventoryItemId": null,
+    "createdAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### DELETE /api/examinations/<id4>/prescriptions/<id9>?clinicId=<id2>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Xóa thuốc khỏi đơn thành công.",
+  "data": true,
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/examinations/<id4>/prescriptions?clinicId=<id2>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [
+    {
+      "id": "<id7>",
+      "examinationId": "<id4>",
+      "medicationName": "Amoxicillin",
+      "dosage": "1 viên",
+      "frequency": "2 lần/ngày",
+      "durationDays": 3,
+      "instructions": "After meals",
+      "inventoryItemId": "<id8>",
+      "createdAt": "<datetime>"
+    }
+  ],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/examinations/<id4>/complete?clinicId=<id2>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Hoàn tất phiếu khám thành công.",
+  "data": {
+    "id": "<id4>",
+    "appointmentId": "<id1>",
+    "petId": "<id5>",
+    "vetClinicId": "<id6>",
+    "chiefComplaint": "Cough",
+    "weightKg": 6.10,
+    "temperatureC": 38.5,
+    "heartRate": 90,
+    "respiratoryRate": null,
+    "examinationNotes": "Mild",
+    "diagnosis": "Bronchitis",
+    "treatmentPlan": "Rest",
+    "status": "Completed",
+    "createdAt": "<datetime>",
+    "completedAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/examinations/by-appointment/<id1>
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Tài khoản chưa được phân quyền tại phòng khám này."
+  ],
+  "timestamp": "<utc>"
+}
+
+### GET /api/examinations/by-appointment/<id1>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "id": "<id4>",
+    "appointmentId": "<id1>",
+    "petId": "<id5>",
+    "vetClinicId": "<id6>",
+    "chiefComplaint": "Cough",
+    "weightKg": 6.10,
+    "temperatureC": 38.5,
+    "heartRate": 90,
+    "respiratoryRate": null,
+    "examinationNotes": "Mild",
+    "diagnosis": "Bronchitis",
+    "treatmentPlan": "Rest",
+    "status": "Completed",
+    "createdAt": "<datetime>",
+    "completedAt": "<datetime>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Order and invoice for the visit, paid in cash
+
+### POST /api/orders
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Tạo đơn hàng thành công.",
+  "data": {
+    "orderId": "<id10>",
+    "clinicId": "<id2>",
+    "customerUserId": "<id11>",
+    "petId": "<id5>",
+    "appointmentId": "<id1>",
+    "orderType": "Prescription",
+    "status": "Confirmed",
+    "totalAmount": 30000.00,
+    "notes": null,
+    "createdAt": "<utc>",
+    "confirmedAt": "<utc>",
+    "paidAt": null,
+    "items": [
+      {
+        "orderItemId": "<id12>",
+        "inventoryItemId": "<id8>",
+        "description": "Amoxicillin",
+        "quantity": 6,
+        "unitPrice": 5000.00,
+        "totalPrice": 30000.00,
+        "sourceType": "Prescription",
+        "prescriptionId": "<id7>"
+      }
+    ]
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/invoices/auto-compose?clinicId=<id2>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Tạo hóa đơn tự động thành công.",
+  "data": {
+    "id": "<id13>",
+    "appointmentId": "<id1>",
+    "orderId": "<id10>",
+    "examinationId": "<id4>",
+    "clinicId": "<id2>",
+    "invoiceSource": "Mixed",
+    "invoiceCode": "<code14>",
+    "totalAmount": 235000.00,
+    "discountAmount": 10000,
+    "finalAmount": 225000.00,
+    "status": "Unpaid",
+    "paymentProvider": "Manual",
+    "paymentReference": null,
+    "qrCodeUrl": null,
+    "bankAccountNo": null,
+    "bankCode": null,
+    "paidAmount": null,
+    "overpaidAmount": 0,
+    "paymentWebhookAt": null,
+    "paymentMethod": null,
+    "cancellationReason": null,
+    "cancelledByUserId": null,
+    "cancelledAt": null,
+    "requiresManualRefund": false,
+    "refundNote": null,
+    "refundConfirmedByUserId": null,
+    "refundConfirmedAt": null,
+    "notes": null,
+    "paidAt": null,
+    "createdAt": "<utc>",
+    "warnings": [],
+    "items": [
+      {
+        "id": "<id15>",
+        "itemType": "Product",
+        "description": "Amoxicillin",
+        "quantity": 6,
+        "unitPrice": 5000.00,
+        "totalPrice": 30000.00,
+        "serviceId": null,
+        "inventoryItemId": "<id8>",
+        "orderItemId": "<id12>",
+        "prescriptionId": "<id7>"
+      },
+      {
+        "id": "<id16>",
+        "itemType": "Medication",
+        "description": "Amoxicillin - 1 viên, 2 lần/ngày, 3 days",
+        "quantity": 1,
+        "unitPrice": 5000.00,
+        "totalPrice": 5000.00,
+        "serviceId": null,
+        "inventoryItemId": "<id8>",
+        "orderItemId": null,
+        "prescriptionId": "<id7>"
+      },
+      {
+        "id": "<id17>",
+        "itemType": "Service",
+        "description": "Checkup",
+        "quantity": 1,
+        "unitPrice": 200000.00,
+        "totalPrice": 200000.00,
+        "serviceId": "<id18>",
+        "inventoryItemId": null,
+        "orderItemId": null,
+        "prescriptionId": null
+      }
+    ]
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/invoices/by-appointment/<id1>?clinicId=<id2>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "id": "<id13>",
+    "appointmentId": "<id1>",
+    "orderId": "<id10>",
+    "examinationId": "<id4>",
+    "clinicId": "<id2>",
+    "invoiceSource": "Mixed",
+    "invoiceCode": "<code14>",
+    "totalAmount": 235000.00,
+    "discountAmount": 10000.00,
+    "finalAmount": 225000.00,
+    "status": "Unpaid",
+    "paymentProvider": "Manual",
+    "paymentReference": null,
+    "qrCodeUrl": null,
+    "bankAccountNo": null,
+    "bankCode": null,
+    "paidAmount": null,
+    "overpaidAmount": 0,
+    "paymentWebhookAt": null,
+    "paymentMethod": null,
+    "cancellationReason": null,
+    "cancelledByUserId": null,
+    "cancelledAt": null,
+    "requiresManualRefund": false,
+    "refundNote": null,
+    "refundConfirmedByUserId": null,
+    "refundConfirmedAt": null,
+    "notes": null,
+    "paidAt": null,
+    "createdAt": "<datetime>",
+    "warnings": [],
+    "items": [
+      {
+        "id": "<id15>",
+        "itemType": "Product",
+        "description": "Amoxicillin",
+        "quantity": 6,
+        "unitPrice": 5000.00,
+        "totalPrice": 30000.00,
+        "serviceId": null,
+        "inventoryItemId": "<id8>",
+        "orderItemId": "<id12>",
+        "prescriptionId": "<id7>"
+      },
+      {
+        "id": "<id16>",
+        "itemType": "Medication",
+        "description": "Amoxicillin - 1 viên, 2 lần/ngày, 3 days",
+        "quantity": 1,
+        "unitPrice": 5000.00,
+        "totalPrice": 5000.00,
+        "serviceId": null,
+        "inventoryItemId": "<id8>",
+        "orderItemId": null,
+        "prescriptionId": "<id7>"
+      },
+      {
+        "id": "<id17>",
+        "itemType": "Service",
+        "description": "Checkup",
+        "quantity": 1,
+        "unitPrice": 200000.00,
+        "totalPrice": 200000.00,
+        "serviceId": "<id18>",
+        "inventoryItemId": null,
+        "orderItemId": null,
+        "prescriptionId": null
+      }
+    ]
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/invoices/<id13>/pay?clinicId=<id2>
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "MVP hien tai chua ho tro thanh toan mot phan. Vui long thu du so tien hoa don."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/invoices/<id13>/pay?clinicId=<id2>
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Tài khoản chưa được phân quyền tại phòng khám này."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/invoices/<id13>/pay?clinicId=<id2>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Thanh toán hóa đơn thành công.",
+  "data": true,
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/invoices/<id13>/pay?clinicId=<id2>
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Chi co the thanh toan hoa don chua thanh toan."
+  ],
+  "timestamp": "<utc>"
+}
+
+# Paying moved the stock, closed the order and completed the appointment
+
+### GET /api/clinic/<id2>/inventory
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [
+    {
+      "itemId": "<id8>",
+      "itemName": "Amoxicillin",
+      "unit": "viên",
+      "quantity": 43,
+      "lowStockThreshold": 10,
+      "isLowStock": false,
+      "unitPrice": 5000.00,
+      "expiryDate": null,
+      "imageUrl": null,
+      "imageCloudinaryPublicId": null,
+      "isExpired": false,
+      "isActive": true
+    }
+  ],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/orders/<id10>?clinicId=<id2>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "orderId": "<id10>",
+    "clinicId": "<id2>",
+    "customerUserId": "<id11>",
+    "petId": "<id5>",
+    "appointmentId": "<id1>",
+    "orderType": "Prescription",
+    "status": "Paid",
+    "totalAmount": 30000.00,
+    "notes": null,
+    "createdAt": "<datetime>",
+    "confirmedAt": "<datetime>",
+    "paidAt": "<datetime>",
+    "items": [
+      {
+        "orderItemId": "<id12>",
+        "inventoryItemId": "<id8>",
+        "description": "Amoxicillin",
+        "quantity": 6,
+        "unitPrice": 5000.00,
+        "totalPrice": 30000.00,
+        "sourceType": "Prescription",
+        "prescriptionId": "<id7>"
+      }
+    ]
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/appointments/owner
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "items": [
+      {
+        "appointmentId": "<id1>",
+        "clinicId": "<id2>",
+        "serviceId": "<id18>",
+        "petId": "<id5>",
+        "vetClinicId": "<id6>",
+        "appointmentDate": "<date>",
+        "startTime": "08:00:00",
+        "endTime": "08:30:00",
+        "appointmentType": "Checkup",
+        "status": "Completed",
+        "isWalkIn": false,
+        "createdAt": "<datetime>"
+      }
+    ],
+    "meta": {
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalRecords": 1,
+      "totalPages": 1,
+      "hasNext": false,
+      "hasPrevious": false
+    }
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Cancelling a paid invoice needs a refund confirmation
+
+### POST /api/invoices/<id13>/cancel?clinicId=<id2>
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Hoa don da thanh toan bat buoc phai co ly do huy de doi soat hoan tien thu cong."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/invoices/<id13>/cancel?clinicId=<id2>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Hủy hóa đơn thành công.",
+  "data": true,
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/invoices/manual-refunds/pending?clinicId=<id2>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [
+    {
+      "invoiceId": "<id13>",
+      "invoiceCode": "<code14>",
+      "appointmentId": "<id1>",
+      "orderId": "<id10>",
+      "invoiceSource": "Mixed",
+      "finalAmount": 225000.00,
+      "paidAmount": 225000.00,
+      "cancelledAt": "<datetime>",
+      "cancellationReason": "Wrong price",
+      "pendingDays": 0
+    }
+  ],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/invoices/<id13>/refund-confirmation?clinicId=<id2>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Xác nhận hoàn tiền thủ công thành công.",
+  "data": true,
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Retail order paid by bank transfer
+
+### POST /api/orders
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Tạo đơn hàng thành công.",
+  "data": {
+    "orderId": "<id19>",
+    "clinicId": "<id2>",
+    "customerUserId": null,
+    "petId": null,
+    "appointmentId": null,
+    "orderType": "Retail",
+    "status": "Confirmed",
+    "totalAmount": 10000.00,
+    "notes": null,
+    "createdAt": "<utc>",
+    "confirmedAt": "<utc>",
+    "paidAt": null,
+    "items": [
+      {
+        "orderItemId": "<id20>",
+        "inventoryItemId": "<id8>",
+        "description": "Amoxicillin",
+        "quantity": 2,
+        "unitPrice": 5000.00,
+        "totalPrice": 10000.00,
+        "sourceType": "Retail",
+        "prescriptionId": null
+      }
+    ]
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/orders
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Quantity: Tồn kho 'Amoxicillin' không đủ. Hiện có: 43."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/invoices/auto-compose?clinicId=<id2>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Tạo hóa đơn tự động thành công.",
+  "data": {
+    "id": "<id21>",
+    "appointmentId": null,
+    "orderId": "<id19>",
+    "examinationId": null,
+    "clinicId": "<id2>",
+    "invoiceSource": "Order",
+    "invoiceCode": "<code22>",
+    "totalAmount": 10000.00,
+    "discountAmount": 0,
+    "finalAmount": 10000.00,
+    "status": "Unpaid",
+    "paymentProvider": "Manual",
+    "paymentReference": null,
+    "qrCodeUrl": null,
+    "bankAccountNo": null,
+    "bankCode": null,
+    "paidAmount": null,
+    "overpaidAmount": 0,
+    "paymentWebhookAt": null,
+    "paymentMethod": null,
+    "cancellationReason": null,
+    "cancelledByUserId": null,
+    "cancelledAt": null,
+    "requiresManualRefund": false,
+    "refundNote": null,
+    "refundConfirmedByUserId": null,
+    "refundConfirmedAt": null,
+    "notes": null,
+    "paidAt": null,
+    "createdAt": "<utc>",
+    "warnings": [],
+    "items": [
+      {
+        "id": "<id23>",
+        "itemType": "Product",
+        "description": "Amoxicillin",
+        "quantity": 2,
+        "unitPrice": 5000.00,
+        "totalPrice": 10000.00,
+        "serviceId": null,
+        "inventoryItemId": "<id8>",
+        "orderItemId": "<id20>",
+        "prescriptionId": null
+      }
+    ]
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/invoices/<id21>/sepay/payment-request?clinicId=<id2>
+409
+{
+  "success": false,
+  "statusCode": 409,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Phòng khám chưa cấu hình tài khoản SePay active."
+  ],
+  "timestamp": "<utc>"
+}
+
+### GET /api/clinic-payments/<id2>/sepay-account
+404
+{
+  "success": false,
+  "statusCode": 404,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Clinic chưa cấu hình tài khoản SePay."
+  ],
+  "timestamp": "<utc>"
+}
+
+### PUT /api/clinic-payments/<id2>/sepay-account
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Cập nhật tài khoản SePay thành công.",
+  "data": {
+    "clinicId": "<id2>",
+    "provider": "SePay",
+    "bankCode": "TPB",
+    "bankName": "TPBank",
+    "accountNumberMasked": "****7766",
+    "accountName": "PETCARE",
+    "isActive": true
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### PUT /api/clinic-payments/<id2>/sepay-account
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Cập nhật tài khoản SePay thành công.",
+  "data": {
+    "clinicId": "<id2>",
+    "provider": "SePay",
+    "bankCode": "VCB",
+    "bankName": null,
+    "accountNumberMasked": "****7766",
+    "accountName": "PETCARE",
+    "isActive": true
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/clinic-payments/<id2>/sepay-account
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "clinicId": "<id2>",
+    "provider": "SePay",
+    "bankCode": "VCB",
+    "bankName": null,
+    "accountNumberMasked": "****7766",
+    "accountName": "PETCARE",
+    "isActive": true
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/invoices/<id21>/sepay/payment-request?clinicId=<id2>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Tạo payment request SePay thành công.",
+  "data": {
+    "invoiceId": "<id21>",
+    "invoiceCode": "<code22>",
+    "paymentReference": "<code24>",
+    "finalAmount": 10000.00,
+    "qrCodeUrl": "https://qr.sepay.vn/img?acc=99887766&bank=VCB&amount=10000&des=<code24>",
+    "bankAccountNo": "99887766",
+    "bankCode": "VCB"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/invoices/<id21>/sepay/payment-status?clinicId=<id2>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "invoiceId": "<id21>",
+    "invoiceCode": "<code22>",
+    "paymentReference": "<code24>",
+    "status": "Pending",
+    "message": "Đang chờ thanh toán.",
+    "isFinal": false,
+    "finalAmount": 10000.00,
+    "paidAmount": null,
+    "receivedAmount": null,
+    "paymentTransactionId": null,
+    "providerTransactionId": null,
+    "transferContent": null,
+    "transactionDate": null
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/invoices/by-order/<id19>?clinicId=<id2>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "id": "<id21>",
+    "appointmentId": null,
+    "orderId": "<id19>",
+    "examinationId": null,
+    "clinicId": "<id2>",
+    "invoiceSource": "Order",
+    "invoiceCode": "<code22>",
+    "totalAmount": 10000.00,
+    "discountAmount": 0.00,
+    "finalAmount": 10000.00,
+    "status": "Unpaid",
+    "paymentProvider": "SePay",
+    "paymentReference": "<code24>",
+    "qrCodeUrl": "https://qr.sepay.vn/img?acc=99887766&bank=VCB&amount=10000&des=<code24>",
+    "bankAccountNo": "99887766",
+    "bankCode": "VCB",
+    "paidAmount": null,
+    "overpaidAmount": 0,
+    "paymentWebhookAt": null,
+    "paymentMethod": null,
+    "cancellationReason": null,
+    "cancelledByUserId": null,
+    "cancelledAt": null,
+    "requiresManualRefund": false,
+    "refundNote": null,
+    "refundConfirmedByUserId": null,
+    "refundConfirmedAt": null,
+    "notes": null,
+    "paidAt": null,
+    "createdAt": "<datetime>",
+    "warnings": [],
+    "items": [
+      {
+        "id": "<id23>",
+        "itemType": "Product",
+        "description": "Amoxicillin",
+        "quantity": 2,
+        "unitPrice": 5000.00,
+        "totalPrice": 10000.00,
+        "serviceId": null,
+        "inventoryItemId": "<id8>",
+        "orderItemId": "<id20>",
+        "prescriptionId": null
+      }
+    ]
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/invoices/<id21>/pay?clinicId=<id2>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Thanh toán hóa đơn thành công.",
+  "data": true,
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/clinic/<id2>/inventory
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [
+    {
+      "itemId": "<id8>",
+      "itemName": "Amoxicillin",
+      "unit": "viên",
+      "quantity": 41,
+      "lowStockThreshold": 10,
+      "isLowStock": false,
+      "unitPrice": 5000.00,
+      "expiryDate": null,
+      "imageUrl": null,
+      "imageCloudinaryPublicId": null,
+      "isExpired": false,
+      "isActive": true
+    }
+  ],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Manual invoice and cancelled order
+
+### POST /api/orders
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Tạo đơn hàng thành công.",
+  "data": {
+    "orderId": "<id25>",
+    "clinicId": "<id2>",
+    "customerUserId": null,
+    "petId": null,
+    "appointmentId": null,
+    "orderType": "Retail",
+    "status": "Draft",
+    "totalAmount": 5000.00,
+    "notes": null,
+    "createdAt": "<utc>",
+    "confirmedAt": null,
+    "paidAt": null,
+    "items": [
+      {
+        "orderItemId": "<id26>",
+        "inventoryItemId": "<id8>",
+        "description": "Amoxicillin",
+        "quantity": 1,
+        "unitPrice": 5000.00,
+        "totalPrice": 5000.00,
+        "sourceType": "Retail",
+        "prescriptionId": null
+      }
+    ]
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/orders/<id25>/confirm?clinicId=<id2>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Xác nhận đơn hàng thành công.",
+  "data": {
+    "orderId": "<id25>",
+    "clinicId": "<id2>",
+    "customerUserId": null,
+    "petId": null,
+    "appointmentId": null,
+    "orderType": "Retail",
+    "status": "Confirmed",
+    "totalAmount": 5000.00,
+    "notes": null,
+    "createdAt": "<datetime>",
+    "confirmedAt": "<utc>",
+    "paidAt": null,
+    "items": [
+      {
+        "orderItemId": "<id26>",
+        "inventoryItemId": "<id8>",
+        "description": "Amoxicillin",
+        "quantity": 1,
+        "unitPrice": 5000.00,
+        "totalPrice": 5000.00,
+        "sourceType": "Retail",
+        "prescriptionId": null
+      }
+    ]
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/orders/<id25>/cancel?clinicId=<id2>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Hủy đơn hàng thành công.",
+  "data": true,
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/invoices?clinicId=<id2>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Tạo hóa đơn thành công.",
+  "data": {
+    "id": "<id27>",
+    "appointmentId": "<id28>",
+    "orderId": null,
+    "examinationId": null,
+    "clinicId": "<id2>",
+    "invoiceSource": "Appointment",
+    "invoiceCode": "<code29>",
+    "totalAmount": 200000,
+    "discountAmount": 0,
+    "finalAmount": 200000,
+    "status": "Unpaid",
+    "paymentProvider": "Manual",
+    "paymentReference": null,
+    "qrCodeUrl": null,
+    "bankAccountNo": null,
+    "bankCode": null,
+    "paidAmount": null,
+    "overpaidAmount": 0,
+    "paymentWebhookAt": null,
+    "paymentMethod": null,
+    "cancellationReason": null,
+    "cancelledByUserId": null,
+    "cancelledAt": null,
+    "requiresManualRefund": false,
+    "refundNote": null,
+    "refundConfirmedByUserId": null,
+    "refundConfirmedAt": null,
+    "notes": null,
+    "paidAt": null,
+    "createdAt": "<utc>",
+    "warnings": [],
+    "items": [
+      {
+        "id": "<id30>",
+        "itemType": "Service",
+        "description": "Checkup",
+        "quantity": 1,
+        "unitPrice": 200000,
+        "totalPrice": 200000,
+        "serviceId": "<id18>",
+        "inventoryItemId": null,
+        "orderItemId": null,
+        "prescriptionId": null
+      }
+    ]
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Billing reports
+
+### GET /api/invoices/unpaid-aging?clinicId=<id2>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [
+    {
+      "invoiceId": "<id27>",
+      "invoiceCode": "<code29>",
+      "appointmentId": "<id28>",
+      "orderId": null,
+      "clinicId": "<id2>",
+      "invoiceSource": "Appointment",
+      "finalAmount": 200000.00,
+      "pendingDays": 0,
+      "paymentProvider": "Manual",
+      "paymentReference": null,
+      "createdAt": "<datetime>"
+    }
+  ],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/invoices/billing-summary?clinicId=<id2>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "unpaidInvoiceCount": 1,
+    "totalUnpaidAmount": 200000.00,
+    "pendingReconciliationCount": 0,
+    "pendingManualRefundCount": 0,
+    "todayVisitCount": 0,
+    "todayPaidRevenue": 10000.00,
+    "lowStockItemCount": 0,
+    "aging0To7Days": {
+      "count": 1,
+      "amount": 200000.00
+    },
+    "aging8To30Days": {
+      "count": 0,
+      "amount": 0.00
+    },
+    "aging31PlusDays": {
+      "count": 0,
+      "amount": 0.00
+    }
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/invoices/sepay/reconciliation?clinicId=<id2>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/invoices/billing-summary?clinicId=<id2>
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Tài khoản chưa được phân quyền tại phòng khám này."
+  ],
+  "timestamp": "<utc>"
+}
+
+# Reviews
+
+### POST /api/clinic-reviews
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Gửi đánh giá thành công.",
+  "data": {
+    "reviewId": "<id31>",
+    "clinicId": "<id2>",
+    "ownerUserId": "<id11>",
+    "appointmentId": "<id1>",
+    "rating": 5,
+    "reviewContent": "Rất tận tâm và chu đáo",
+    "status": "Approved",
+    "createdAt": "<utc>",
+    "updatedAt": null
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/clinic-reviews
+409
+{
+  "success": false,
+  "statusCode": 409,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bạn đã đánh giá phòng khám này rồi."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/clinic-reviews
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Gửi đánh giá thành công.",
+  "data": {
+    "reviewId": "<id32>",
+    "clinicId": "<id2>",
+    "ownerUserId": "<id33>",
+    "appointmentId": null,
+    "rating": 1,
+    "reviewContent": "Chưa từng đến phòng khám",
+    "status": "Approved",
+    "createdAt": "<utc>",
+    "updatedAt": null
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/clinic-reviews/mine
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [
+    {
+      "reviewId": "<id31>",
+      "clinicId": "<id2>",
+      "ownerUserId": "<id11>",
+      "appointmentId": "<id1>",
+      "rating": 5,
+      "reviewContent": "Rất tận tâm và chu đáo",
+      "status": "Approved",
+      "createdAt": "<datetime>",
+      "updatedAt": null
+    }
+  ],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/clinic-reviews/clinic/<id2>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "totalReviews": 2,
+    "averageRating": 3,
+    "reviews": [
+      {
+        "reviewId": "<id32>",
+        "clinicId": "<id2>",
+        "ownerUserId": "<id33>",
+        "appointmentId": null,
+        "rating": 1,
+        "reviewContent": "Chưa từng đến phòng khám",
+        "status": "Approved",
+        "createdAt": "<datetime>",
+        "updatedAt": null
+      },
+      {
+        "reviewId": "<id31>",
+        "clinicId": "<id2>",
+        "ownerUserId": "<id11>",
+        "appointmentId": "<id1>",
+        "rating": 5,
+        "reviewContent": "Rất tận tâm và chu đáo",
+        "status": "Approved",
+        "createdAt": "<datetime>",
+        "updatedAt": null
+      }
+    ]
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Health overview through the clinic relationship and through a share code
+
+### GET /api/clinic/<id2>/pets/<id5>/health-overview
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "pet": {
+      "petId": "<id5>",
+      "publicPetCode": "<code34>",
+      "name": "Milo",
+      "species": "Dog",
+      "breed": "Poodle",
+      "gender": null,
+      "dateOfBirth": null,
+      "ageText": null,
+      "avatarUrl": null
+    },
+    "owner": {
+      "ownerUserId": "<id11>",
+      "fullName": "owner-c Nguyen",
+      "phone": "0901234567",
+      "email": "owner-c@petomi.test"
+    },
+    "healthProfile": null,
+    "alerts": [],
+    "medicalRecords": [],
+    "examinations": [
+      {
+        "examinationId": "<id4>",
+        "appointmentId": "<id1>",
+        "vetClinicId": "<id6>",
+        "chiefComplaint": "Cough",
+        "weightKg": 6.10,
+        "temperatureC": 38.5,
+        "heartRate": 90,
+        "respiratoryRate": null,
+        "examinationNotes": null,
+        "diagnosis": "Bronchitis",
+        "treatmentPlan": null,
+        "status": "Completed",
+        "createdAt": "<datetime>",
+        "completedAt": "<datetime>"
+      }
+    ],
+    "prescriptions": [
+      {
+        "prescriptionId": "<id7>",
+        "examinationId": "<id4>",
+        "medicationName": "Amoxicillin",
+        "dosage": "1 viên",
+        "frequency": "2 lần/ngày",
+        "durationDays": 3,
+        "instructions": null,
+        "inventoryItemId": "<id8>",
+        "createdAt": "<datetime>"
+      }
+    ],
+    "appointments": [
+      {
+        "appointmentId": "<id28>",
+        "clinicId": "<id2>",
+        "vetClinicId": "<id6>",
+        "serviceId": "<id18>",
+        "appointmentDate": "<date>",
+        "startTime": "10:00:00",
+        "endTime": "10:30:00",
+        "appointmentType": "Checkup",
+        "status": "Confirmed",
+        "notes": null,
+        "isWalkIn": false,
+        "createdAt": "<datetime>"
+      },
+      {
+        "appointmentId": "<id1>",
+        "clinicId": "<id2>",
+        "vetClinicId": "<id6>",
+        "serviceId": "<id18>",
+        "appointmentDate": "<date>",
+        "startTime": "08:00:00",
+        "endTime": "08:30:00",
+        "appointmentType": "Checkup",
+        "status": "Completed",
+        "notes": null,
+        "isWalkIn": false,
+        "createdAt": "<datetime>"
+      }
+    ],
+    "access": {
+      "source": "ClinicRelationship",
+      "scope": "ClinicVisit",
+      "expiresAt": null
+    }
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/clinic/<id2>/pets/<id5>/health-overview
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Tài khoản chưa được phân quyền tại phòng khám này."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/clinic/<id2>/pet-health-shares/resolve
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Xác thực mã chia sẻ hồ sơ sức khỏe thành công.",
+  "data": {
+    "petId": "<id5>",
+    "publicPetCode": "<code34>",
+    "petName": "Milo",
+    "scope": "FullHealthProfile",
+    "expiresAt": "<datetime>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/clinic/<id2>/pet-health-shares/resolve
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "ShareCode: Mã chia sẻ hồ sơ sức khỏe đã đạt giới hạn sử dụng."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/clinic/<id2>/pet-health-shares/resolve
+404
+{
+  "success": false,
+  "statusCode": 404,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Mã chia sẻ hồ sơ sức khỏe không tồn tại hoặc đã bị thu hồi."
+  ],
+  "timestamp": "<utc>"
+}
+
+### GET /api/clinic/<id2>/pets/<id5>/health-overview?shareCode=<code35>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "pet": {
+      "petId": "<id5>",
+      "publicPetCode": "<code34>",
+      "name": "Milo",
+      "species": "Dog",
+      "breed": "Poodle",
+      "gender": null,
+      "dateOfBirth": null,
+      "ageText": null,
+      "avatarUrl": null
+    },
+    "owner": {
+      "ownerUserId": "<id11>",
+      "fullName": "owner-c Nguyen",
+      "phone": "0901234567",
+      "email": "owner-c@petomi.test"
+    },
+    "healthProfile": null,
+    "alerts": [],
+    "medicalRecords": [],
+    "examinations": [
+      {
+        "examinationId": "<id4>",
+        "appointmentId": "<id1>",
+        "vetClinicId": "<id6>",
+        "chiefComplaint": "Cough",
+        "weightKg": 6.10,
+        "temperatureC": 38.5,
+        "heartRate": 90,
+        "respiratoryRate": null,
+        "examinationNotes": "Mild",
+        "diagnosis": "Bronchitis",
+        "treatmentPlan": "Rest",
+        "status": "Completed",
+        "createdAt": "<datetime>",
+        "completedAt": "<datetime>"
+      }
+    ],
+    "prescriptions": [
+      {
+        "prescriptionId": "<id7>",
+        "examinationId": "<id4>",
+        "medicationName": "Amoxicillin",
+        "dosage": "1 viên",
+        "frequency": "2 lần/ngày",
+        "durationDays": 3,
+        "instructions": "After meals",
+        "inventoryItemId": "<id8>",
+        "createdAt": "<datetime>"
+      }
+    ],
+    "appointments": [
+      {
+        "appointmentId": "<id28>",
+        "clinicId": "<id2>",
+        "vetClinicId": "<id6>",
+        "serviceId": "<id18>",
+        "appointmentDate": "<date>",
+        "startTime": "10:00:00",
+        "endTime": "10:30:00",
+        "appointmentType": "Checkup",
+        "status": "Confirmed",
+        "notes": "First visit",
+        "isWalkIn": false,
+        "createdAt": "<datetime>"
+      },
+      {
+        "appointmentId": "<id1>",
+        "clinicId": "<id2>",
+        "vetClinicId": "<id6>",
+        "serviceId": "<id18>",
+        "appointmentDate": "<date>",
+        "startTime": "08:00:00",
+        "endTime": "08:30:00",
+        "appointmentType": "Checkup",
+        "status": "Completed",
+        "notes": "First visit",
+        "isWalkIn": false,
+        "createdAt": "<datetime>"
+      }
+    ],
+    "access": {
+      "source": "HealthShareCode",
+      "scope": "FullHealthProfile",
+      "expiresAt": "<datetime>"
+    }
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# What each scope of a share code shows
+
+# EmergencySummary
+
+### GET /api/clinic/<id2>/pets/<id5>/health-overview?shareCode=<code36>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "pet": {
+      "petId": "<id5>",
+      "publicPetCode": "<code34>",
+      "name": "Milo",
+      "species": "Dog",
+      "breed": "Poodle",
+      "gender": null,
+      "dateOfBirth": null,
+      "ageText": null,
+      "avatarUrl": null
+    },
+    "owner": null,
+    "healthProfile": null,
+    "alerts": [
+      {
+        "type": "Allergy",
+        "title": "Dị ứng gà",
+        "severity": "High"
+      }
+    ],
+    "medicalRecords": [],
+    "examinations": [],
+    "prescriptions": [],
+    "appointments": [],
+    "access": {
+      "source": "HealthShareCode",
+      "scope": "EmergencySummary",
+      "expiresAt": "<datetime>"
+    }
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# ClinicVisit
+
+### GET /api/clinic/<id2>/pets/<id5>/health-overview?shareCode=<code37>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "pet": {
+      "petId": "<id5>",
+      "publicPetCode": "<code34>",
+      "name": "Milo",
+      "species": "Dog",
+      "breed": "Poodle",
+      "gender": null,
+      "dateOfBirth": null,
+      "ageText": null,
+      "avatarUrl": null
+    },
+    "owner": {
+      "ownerUserId": "<id11>",
+      "fullName": "owner-c Nguyen",
+      "phone": "0901234567",
+      "email": "owner-c@petomi.test"
+    },
+    "healthProfile": null,
+    "alerts": [
+      {
+        "type": "Allergy",
+        "title": "Dị ứng gà",
+        "severity": "High"
+      }
+    ],
+    "medicalRecords": [
+      {
+        "medicalRecordId": "<id38>",
+        "recordType": "Allergy",
+        "title": "Dị ứng gà",
+        "description": null,
+        "recordDate": "<date>",
+        "vetName": null,
+        "clinicName": null,
+        "medicationName": null,
+        "dosage": null,
+        "startDate": null,
+        "endDate": null,
+        "attachmentUrl": null,
+        "createdAt": "<datetime>"
+      }
+    ],
+    "examinations": [
+      {
+        "examinationId": "<id4>",
+        "appointmentId": "<id1>",
+        "vetClinicId": "<id6>",
+        "chiefComplaint": "Cough",
+        "weightKg": 6.10,
+        "temperatureC": 38.5,
+        "heartRate": 90,
+        "respiratoryRate": null,
+        "examinationNotes": null,
+        "diagnosis": "Bronchitis",
+        "treatmentPlan": null,
+        "status": "Completed",
+        "createdAt": "<datetime>",
+        "completedAt": "<datetime>"
+      }
+    ],
+    "prescriptions": [
+      {
+        "prescriptionId": "<id7>",
+        "examinationId": "<id4>",
+        "medicationName": "Amoxicillin",
+        "dosage": "1 viên",
+        "frequency": "2 lần/ngày",
+        "durationDays": 3,
+        "instructions": null,
+        "inventoryItemId": "<id8>",
+        "createdAt": "<datetime>"
+      }
+    ],
+    "appointments": [
+      {
+        "appointmentId": "<id28>",
+        "clinicId": "<id2>",
+        "vetClinicId": "<id6>",
+        "serviceId": "<id18>",
+        "appointmentDate": "<date>",
+        "startTime": "10:00:00",
+        "endTime": "10:30:00",
+        "appointmentType": "Checkup",
+        "status": "Confirmed",
+        "notes": null,
+        "isWalkIn": false,
+        "createdAt": "<datetime>"
+      },
+      {
+        "appointmentId": "<id1>",
+        "clinicId": "<id2>",
+        "vetClinicId": "<id6>",
+        "serviceId": "<id18>",
+        "appointmentDate": "<date>",
+        "startTime": "08:00:00",
+        "endTime": "08:30:00",
+        "appointmentType": "Checkup",
+        "status": "Completed",
+        "notes": null,
+        "isWalkIn": false,
+        "createdAt": "<datetime>"
+      }
+    ],
+    "access": {
+      "source": "HealthShareCode",
+      "scope": "ClinicVisit",
+      "expiresAt": "<datetime>"
+    }
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# FullHealthProfile
+
+### GET /api/clinic/<id2>/pets/<id5>/health-overview?shareCode=<code39>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "pet": {
+      "petId": "<id5>",
+      "publicPetCode": "<code34>",
+      "name": "Milo",
+      "species": "Dog",
+      "breed": "Poodle",
+      "gender": null,
+      "dateOfBirth": null,
+      "ageText": null,
+      "avatarUrl": null
+    },
+    "owner": {
+      "ownerUserId": "<id11>",
+      "fullName": "owner-c Nguyen",
+      "phone": "0901234567",
+      "email": "owner-c@petomi.test"
+    },
+    "healthProfile": null,
+    "alerts": [
+      {
+        "type": "Allergy",
+        "title": "Dị ứng gà",
+        "severity": "High"
+      }
+    ],
+    "medicalRecords": [
+      {
+        "medicalRecordId": "<id38>",
+        "recordType": "Allergy",
+        "title": "Dị ứng gà",
+        "description": null,
+        "recordDate": "<date>",
+        "vetName": null,
+        "clinicName": null,
+        "medicationName": null,
+        "dosage": null,
+        "startDate": null,
+        "endDate": null,
+        "attachmentUrl": "https://cdn.test/a.pdf",
+        "createdAt": "<datetime>"
+      }
+    ],
+    "examinations": [
+      {
+        "examinationId": "<id4>",
+        "appointmentId": "<id1>",
+        "vetClinicId": "<id6>",
+        "chiefComplaint": "Cough",
+        "weightKg": 6.10,
+        "temperatureC": 38.5,
+        "heartRate": 90,
+        "respiratoryRate": null,
+        "examinationNotes": "Mild",
+        "diagnosis": "Bronchitis",
+        "treatmentPlan": "Rest",
+        "status": "Completed",
+        "createdAt": "<datetime>",
+        "completedAt": "<datetime>"
+      }
+    ],
+    "prescriptions": [
+      {
+        "prescriptionId": "<id7>",
+        "examinationId": "<id4>",
+        "medicationName": "Amoxicillin",
+        "dosage": "1 viên",
+        "frequency": "2 lần/ngày",
+        "durationDays": 3,
+        "instructions": "After meals",
+        "inventoryItemId": "<id8>",
+        "createdAt": "<datetime>"
+      }
+    ],
+    "appointments": [
+      {
+        "appointmentId": "<id28>",
+        "clinicId": "<id2>",
+        "vetClinicId": "<id6>",
+        "serviceId": "<id18>",
+        "appointmentDate": "<date>",
+        "startTime": "10:00:00",
+        "endTime": "10:30:00",
+        "appointmentType": "Checkup",
+        "status": "Confirmed",
+        "notes": "First visit",
+        "isWalkIn": false,
+        "createdAt": "<datetime>"
+      },
+      {
+        "appointmentId": "<id1>",
+        "clinicId": "<id2>",
+        "vetClinicId": "<id6>",
+        "serviceId": "<id18>",
+        "appointmentDate": "<date>",
+        "startTime": "08:00:00",
+        "endTime": "08:30:00",
+        "appointmentType": "Checkup",
+        "status": "Completed",
+        "notes": "First visit",
+        "isWalkIn": false,
+        "createdAt": "<datetime>"
+      }
+    ],
+    "access": {
+      "source": "HealthShareCode",
+      "scope": "FullHealthProfile",
+      "expiresAt": "<datetime>"
+    }
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/clinic/<id2>/pets/<id5>/health-overview?shareCode=<code40>
+404
+{
+  "success": false,
+  "statusCode": 404,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Mã chia sẻ hồ sơ sức khỏe không tồn tại hoặc đã bị thu hồi."
+  ],
+  "timestamp": "<utc>"
+}
+
+### GET /api/clinic/<id2>/pets/<id41>/health-overview?shareCode=<code35>
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Mã chia sẻ không thuộc hồ sơ thú cưng này."
+  ],
+  "timestamp": "<utc>"
+}
+
+### GET /api/clinic/<id2>/pets/<id41>/health-overview
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Hồ sơ sức khỏe yêu cầu HealthShareCode hoặc lịch hẹn hợp lệ với phòng khám."
+  ],
+  "timestamp": "<utc>"
+}
+
+# The visit shows on the timeline of the pet
+
+### GET /api/pets/<id5>/timeline?activityType=Appointment&page=1&pageSize=50
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "activities": [
+      {
+        "activityId": "<id28>",
+        "petId": "<id5>",
+        "activityType": "Appointment",
+        "title": "Lịch hẹn khám: Checkup",
+        "description": "First visit",
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id28>",
+        "icon": "calendar",
+        "color": "#3B82F6",
+        "metadata": "{\"appointmentType\":\"Checkup\",\"status\":\"Confirmed\",\"startTime\":\"10:00\",\"endTime\":\"10:30\",\"isWalkIn\":false}"
+      },
+      {
+        "activityId": "<id1>",
+        "petId": "<id5>",
+        "activityType": "Appointment",
+        "title": "Lịch hẹn khám: Checkup",
+        "description": "First visit",
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id1>",
+        "icon": "calendar",
+        "color": "#3B82F6",
+        "metadata": "{\"appointmentType\":\"Checkup\",\"status\":\"Completed\",\"startTime\":\"08:00\",\"endTime\":\"08:30\",\"isWalkIn\":false}"
+      }
+    ],
+    "totalCount": 2,
+    "page": 1,
+    "pageSize": 50,
+    "hasNextPage": false
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/pets/<id5>/timeline?activityType=clinicexamination&page=1&pageSize=50
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "activities": [
+      {
+        "activityId": "<id4>",
+        "petId": "<id5>",
+        "activityType": "ClinicExamination",
+        "title": "Clinic visit: Bronchitis",
+        "description": "Mild",
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id4>",
+        "icon": "stethoscope",
+        "color": "#0EA5E9",
+        "metadata": "{\"appointmentId\":\"<id1>\",\"vetClinicId\":\"<id6>\",\"chiefComplaint\":\"Cough\",\"weightKg\":6.10,\"temperatureC\":38.5,\"heartRate\":90,\"examinationNotes\":\"Mild\",\"diagnosis\":\"Bronchitis\",\"treatmentPlan\":\"Rest\",\"status\":\"Completed\",\"completedAt\":\"<utc>\"}"
+      }
+    ],
+    "totalCount": 1,
+    "page": 1,
+    "pageSize": 50,
+    "hasNextPage": false
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}

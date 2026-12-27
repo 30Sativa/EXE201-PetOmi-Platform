@@ -1,0 +1,277 @@
+{
+  "datasetLabel": "Người dùng thường",
+  "dataOrigin": "REAL",
+  "fromDate": "2026-01-01",
+  "toDate": "2026-01-10",
+  "generatedAt": "0001-01-01T00:00:00",
+  "summary": {
+    "usersInDataset": 0,
+    "newUsers": 0,
+    "activeUsers": 0,
+    "activatedUsers": 0,
+    "returningUsers": 0,
+    "dormantUsers": 0,
+    "petsCreated": 0,
+    "conversations": 0,
+    "ownerMessages": 0,
+    "aiResponses": 0,
+    "medicalNotes": 0,
+    "remindersCreated": 0,
+    "totalSessions": 0,
+    "averageSessionMinutes": 0,
+    "averageDailyActiveUsers": 0,
+    "engagementRate": 0,
+    "activationRate": 0,
+    "returnRate": 0
+  },
+  "chatAnalytics": {
+    "totalQuestions": 0,
+    "uniqueChatUsers": 0,
+    "questionsPerChatUser": 0,
+    "questionsPerConversation": 0,
+    "topTopics": [],
+    "topQuestions": [],
+    "topUsers": []
+  },
+  "funnel": [
+    {
+      "key": "registered",
+      "label": "Tài khoản chủ nuôi",
+      "description": "Đã đăng ký trước khi kỳ phân tích kết thúc.",
+      "users": 0,
+      "dropOffUsers": 0,
+      "conversionRate": 0
+    },
+    {
+      "key": "pet",
+      "label": "Có hồ sơ thú cưng",
+      "description": "Đã tạo ít nhất một hồ sơ pet.",
+      "users": 0,
+      "dropOffUsers": 0,
+      "conversionRate": 0
+    },
+    {
+      "key": "activated",
+      "label": "Dùng tính năng cốt lõi",
+      "description": "Có pet và đã dùng chat, ghi chú hoặc nhắc lịch trong kỳ.",
+      "users": 0,
+      "dropOffUsers": 0,
+      "conversionRate": 0
+    },
+    {
+      "key": "returning",
+      "label": "Quay lại sử dụng",
+      "description": "Hoạt động từ hai ngày khác nhau trở lên.",
+      "users": 0,
+      "dropOffUsers": 0,
+      "conversionRate": 0
+    }
+  ],
+  "featureAdoption": [
+    {
+      "key": "pet",
+      "label": "Hồ sơ thú cưng",
+      "description": "Người dùng đang có ít nhất một pet.",
+      "users": 0,
+      "events": 0,
+      "adoptionRate": 0
+    },
+    {
+      "key": "chat",
+      "label": "Chat AI",
+      "description": "Người dùng đã gửi câu hỏi cho trợ lý AI.",
+      "users": 0,
+      "events": 0,
+      "adoptionRate": 0
+    },
+    {
+      "key": "medical",
+      "label": "Ghi chú sức khỏe",
+      "description": "Người dùng đã tạo ghi chú y tế cho pet.",
+      "users": 0,
+      "events": 0,
+      "adoptionRate": 0
+    },
+    {
+      "key": "reminder",
+      "label": "Nhắc lịch",
+      "description": "Người dùng đã tạo lịch nhắc chăm sóc.",
+      "users": 0,
+      "events": 0,
+      "adoptionRate": 0
+    }
+  ],
+  "segments": [
+    {
+      "key": "champion",
+      "label": "Gắn bó cao",
+      "description": "Dùng nhiều tính năng và hoạt động ít nhất 5 ngày.",
+      "users": 0,
+      "percentage": 0
+    },
+    {
+      "key": "returning",
+      "label": "Đang quay lại",
+      "description": "Có hoạt động từ 2 ngày khác nhau.",
+      "users": 0,
+      "percentage": 0
+    },
+    {
+      "key": "activated",
+      "label": "Vừa kích hoạt",
+      "description": "Đã có pet và dùng tính năng cốt lõi.",
+      "users": 0,
+      "percentage": 0
+    },
+    {
+      "key": "exploring",
+      "label": "Đang khám phá",
+      "description": "Có hoạt động nhưng chưa hình thành thói quen.",
+      "users": 0,
+      "percentage": 0
+    },
+    {
+      "key": "dormant",
+      "label": "Chưa hoạt động",
+      "description": "Không có hành vi trong kỳ phân tích.",
+      "users": 0,
+      "percentage": 0
+    }
+  ],
+  "insights": [
+    {
+      "severity": "warning",
+      "title": "Onboarding đang mất người dùng trước điểm kích hoạt",
+      "description": "Chỉ 0% tài khoản vừa có pet vừa dùng một tính năng cốt lõi trong kỳ.",
+      "recommendedAction": "Rút ngắn luồng tạo pet và đặt nút gợi ý chat AI / nhắc lịch ngay sau khi hoàn tất hồ sơ.",
+      "metric": "0/0 đã kích hoạt"
+    },
+    {
+      "severity": "warning",
+      "title": "Chat AI là tính năng có tỷ lệ dùng thấp nhất",
+      "description": "0 người dùng, tương đương 0% người dùng hoạt động, đã sử dụng tính năng này.",
+      "recommendedAction": "Đưa chat ai vào gợi ý hành động sau khi tạo pet và phỏng vấn nhóm chưa sử dụng để tìm điểm vướng.",
+      "metric": "0 lượt sử dụng"
+    },
+    {
+      "severity": "warning",
+      "title": "Tỷ lệ quay lại cần được ưu tiên",
+      "description": "0% người dùng hoạt động quay lại ở một ngày khác trong kỳ.",
+      "recommendedAction": "Tạo reminder mẫu, thông báo có giá trị và nội dung follow-up sau lần dùng đầu tiên.",
+      "metric": "0/1 quay lại"
+    }
+  ],
+  "dailyActivity": [
+    {
+      "date": "2026-01-01",
+      "activeUsers": 0,
+      "sessions": 0,
+      "conversations": 0,
+      "petsCreated": 0,
+      "ownerMessages": 0,
+      "aiResponses": 0,
+      "medicalNotes": 0,
+      "remindersCreated": 0
+    },
+    {
+      "date": "2026-01-02",
+      "activeUsers": 0,
+      "sessions": 0,
+      "conversations": 0,
+      "petsCreated": 0,
+      "ownerMessages": 0,
+      "aiResponses": 0,
+      "medicalNotes": 0,
+      "remindersCreated": 0
+    },
+    {
+      "date": "2026-01-03",
+      "activeUsers": 0,
+      "sessions": 0,
+      "conversations": 0,
+      "petsCreated": 0,
+      "ownerMessages": 0,
+      "aiResponses": 0,
+      "medicalNotes": 0,
+      "remindersCreated": 0
+    },
+    {
+      "date": "2026-01-04",
+      "activeUsers": 0,
+      "sessions": 0,
+      "conversations": 0,
+      "petsCreated": 0,
+      "ownerMessages": 0,
+      "aiResponses": 0,
+      "medicalNotes": 0,
+      "remindersCreated": 0
+    },
+    {
+      "date": "2026-01-05",
+      "activeUsers": 0,
+      "sessions": 0,
+      "conversations": 0,
+      "petsCreated": 0,
+      "ownerMessages": 0,
+      "aiResponses": 0,
+      "medicalNotes": 0,
+      "remindersCreated": 0
+    },
+    {
+      "date": "2026-01-06",
+      "activeUsers": 0,
+      "sessions": 0,
+      "conversations": 0,
+      "petsCreated": 0,
+      "ownerMessages": 0,
+      "aiResponses": 0,
+      "medicalNotes": 0,
+      "remindersCreated": 0
+    },
+    {
+      "date": "2026-01-07",
+      "activeUsers": 0,
+      "sessions": 0,
+      "conversations": 0,
+      "petsCreated": 0,
+      "ownerMessages": 0,
+      "aiResponses": 0,
+      "medicalNotes": 0,
+      "remindersCreated": 0
+    },
+    {
+      "date": "2026-01-08",
+      "activeUsers": 0,
+      "sessions": 0,
+      "conversations": 0,
+      "petsCreated": 0,
+      "ownerMessages": 0,
+      "aiResponses": 0,
+      "medicalNotes": 0,
+      "remindersCreated": 0
+    },
+    {
+      "date": "2026-01-09",
+      "activeUsers": 0,
+      "sessions": 0,
+      "conversations": 0,
+      "petsCreated": 0,
+      "ownerMessages": 0,
+      "aiResponses": 0,
+      "medicalNotes": 0,
+      "remindersCreated": 0
+    },
+    {
+      "date": "2026-01-10",
+      "activeUsers": 0,
+      "sessions": 0,
+      "conversations": 0,
+      "petsCreated": 0,
+      "ownerMessages": 0,
+      "aiResponses": 0,
+      "medicalNotes": 0,
+      "remindersCreated": 0
+    }
+  ],
+  "users": []
+}

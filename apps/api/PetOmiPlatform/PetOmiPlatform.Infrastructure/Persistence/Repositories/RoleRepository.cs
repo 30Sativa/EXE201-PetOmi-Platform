@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
+using PetOmiPlatform.Domain.Models;
 using PetOmiPlatform.Infrastructure.Persistence.Contexts;
 
 namespace PetOmiPlatform.Infrastructure.Persistence.Repositories;

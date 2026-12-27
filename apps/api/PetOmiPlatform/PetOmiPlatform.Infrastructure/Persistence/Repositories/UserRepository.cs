@@ -1,12 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using PetOmiPlatform.Domain.Common;
 using PetOmiPlatform.Domain.Entities;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
 using PetOmiPlatform.Domain.ValueObjects;
 using PetOmiPlatform.Infrastructure.Mappers;
 using PetOmiPlatform.Infrastructure.Persistence.Contexts;
-using System;
-using System.Collections.Generic;
 
 namespace PetOmiPlatform.Infrastructure.Persistence.Repositories
 {
@@ -39,6 +36,14 @@ namespace PetOmiPlatform.Infrastructure.Persistence.Repositories
             return entity?.ToDomain();
         }
 
+        public async Task<Dictionary<Guid, UserDomain>> GetByIdsAsync(IReadOnlyCollection<Guid> userIds)
+        {
+            return await _context.Users
+                .AsNoTracking()
+                .Where(u => userIds.Contains(u.UserId))
+                .ToDictionaryAsync(u => u.UserId, u => u.ToDomain());
+        }
+
         public async Task<UserDomain?> GetByNormalizedEmail(string normalizedEmail)
         {
             var entity = await _context.Users.FirstOrDefaultAsync(e => e.NormalizedEmail == normalizedEmail);
@@ -53,34 +58,6 @@ namespace PetOmiPlatform.Infrastructure.Persistence.Repositories
             var updated = user.ToEntity();
             _context.Entry(entity).CurrentValues.SetValues(updated);
             entity.NormalizedEmail = user.Email.NormalizedValue;
-        }
-
-        public async Task<(List<UserDomain> Items, int TotalCount)> GetPagedAsync(
-            string? search, bool? isActive, int page, int pageSize)
-        {
-            var query = _context.Users.AsNoTracking().AsQueryable();
-
-            if (!string.IsNullOrWhiteSpace(search))
-            {
-                var term = search.Trim().ToLower();
-                query = query.Where(u =>
-                    u.Email.ToLower().Contains(term) ||
-                    (u.UserProfile != null && u.UserProfile.FullName != null && u.UserProfile.FullName.ToLower().Contains(term)));
-            }
-
-            if (isActive.HasValue)
-                query = query.Where(u => u.IsActive == isActive.Value);
-
-            var total = await query.CountAsync();
-
-            var items = await query
-                .OrderByDescending(u => u.CreatedAt)
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .Select(u => u.ToDomain())
-                .ToListAsync();
-
-            return (items, total);
         }
 
         public async Task<int> CountAllAsync()
@@ -126,21 +103,6 @@ namespace PetOmiPlatform.Infrastructure.Persistence.Repositories
         public async Task<int> CountByEmailVerifiedAsync(bool emailVerified)
         {
             return await _context.Users.CountAsync(u => !u.IsSynthetic && u.EmailVerified == emailVerified);
-        }
-
-        public async Task<List<Guid>> GetAllUserIdsAsync()
-        {
-            return await _context.Users
-                .Select(u => u.UserId)
-                .ToListAsync();
-        }
-
-        public async Task<List<Guid>> GetUserIdsByRoleAsync(string roleName)
-        {
-            return await _context.UserRoles
-                .Where(ur => ur.Role!.RoleName == roleName)
-                .Select(ur => ur.UserId)
-                .ToListAsync();
         }
 
         public async Task<(List<UserDomain> Items, int TotalCount)> GetAdminPagedAsync(

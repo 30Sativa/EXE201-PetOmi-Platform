@@ -6,7 +6,7 @@ using PetOmiPlatform.Application.Common.Models;
 using PetOmiPlatform.Application.Features.Clinic.Command;
 using PetOmiPlatform.Application.Features.Clinic.DTOs.Request;
 using PetOmiPlatform.Application.Features.Clinic.DTOs.Response;
-using System.Security.Claims;
+using PetOmiPlatform.Application.Features.Clinic.Query;
 
 namespace PetOmiPlatform.API.Controllers
 {
@@ -41,8 +41,7 @@ namespace PetOmiPlatform.API.Controllers
         [HttpPost]
         public async Task<IActionResult> AddItem(Guid clinicId, [FromBody] AddInventoryItemRequest request)
         {
-            var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            var result = await Mediator.Send(new AddInventoryItemCommand(userId, clinicId, request));
+            var result = await Mediator.Send(new AddInventoryItemCommand(CurrentUserId, clinicId, request));
             return Ok(BaseResponse<InventoryItemResponse>.Ok(result, "Thêm mặt hàng thành công."));
         }
 
@@ -51,8 +50,7 @@ namespace PetOmiPlatform.API.Controllers
         public async Task<IActionResult> StockIn(
             Guid clinicId, Guid itemId, [FromBody] StockAdjustRequest request)
         {
-            var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            var result = await Mediator.Send(new StockInCommand(userId, clinicId, itemId, request));
+            var result = await Mediator.Send(new StockInCommand(CurrentUserId, clinicId, itemId, request));
             return Ok(BaseResponse<InventoryItemResponse>.Ok(result, $"Đã nhập {request.Amount} vào kho."));
         }
 
@@ -61,8 +59,7 @@ namespace PetOmiPlatform.API.Controllers
         public async Task<IActionResult> StockOut(
             Guid clinicId, Guid itemId, [FromBody] StockAdjustRequest request)
         {
-            var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            var result = await Mediator.Send(new StockOutCommand(userId, clinicId, itemId, request));
+            var result = await Mediator.Send(new StockOutCommand(CurrentUserId, clinicId, itemId, request));
             return Ok(BaseResponse<InventoryItemResponse>.Ok(result, $"Đã xuất {request.Amount} khỏi kho."));
         }
 
@@ -70,8 +67,7 @@ namespace PetOmiPlatform.API.Controllers
         [HttpDelete("{itemId:guid}")]
         public async Task<IActionResult> DeleteItem(Guid clinicId, Guid itemId)
         {
-            var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            await Mediator.Send(new DeleteInventoryItemCommand(userId, clinicId, itemId));
+            await Mediator.Send(new DeleteInventoryItemCommand(CurrentUserId, clinicId, itemId));
             return Ok(BaseResponse<object>.Ok(null, "Đã xóa mặt hàng."));
         }
     }

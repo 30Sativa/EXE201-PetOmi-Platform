@@ -1,0 +1,371 @@
+# Sending
+
+### POST /api/chat/messages
+500
+{
+  "success": false,
+  "statusCode": 500,
+  "message": null,
+  "data": null,
+  "errors": [
+    "An unexpected error occurred"
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/chat/messages
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "messageId": "<id1>",
+    "conversationId": "<id2>",
+    "status": "Pending",
+    "createdAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/chat/messages
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bạn không có quyền xem thông tin này."
+  ],
+  "timestamp": "<utc>"
+}
+
+### GET /api/chat/conversations
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [
+    {
+      "conversationId": "<id2>",
+      "userId": "<id3>",
+      "petId": "<id4>",
+      "title": "Mèo bỏ ăn",
+      "isActive": true,
+      "createdAt": "<datetime>",
+      "updatedAt": "<datetime>"
+    }
+  ],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/chat/conversations/<id2>/messages
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [
+    {
+      "messageId": "<id1>",
+      "conversationId": "<id2>",
+      "senderRole": "User",
+      "status": "Pending",
+      "content": "Mèo bỏ ăn",
+      "intent": null,
+      "urgencyLevel": null,
+      "vetRecommendation": null,
+      "ragUsed": false,
+      "chunksUsed": 0,
+      "model": null,
+      "tokensInput": 0,
+      "tokensOutput": 0,
+      "sources": [],
+      "isActive": true,
+      "createdAt": "<datetime>"
+    }
+  ],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/chat/conversations/<id2>/messages
+500
+{
+  "success": false,
+  "statusCode": 500,
+  "message": null,
+  "data": null,
+  "errors": [
+    "An unexpected error occurred"
+  ],
+  "timestamp": "<utc>"
+}
+
+# The AI service answers through the webhook
+
+### POST /api/chat/webhook/ai-response
+401
+{
+  "error": "Invalid webhook secret."
+}
+
+### POST /api/chat/webhook/ai-response
+400
+{
+  "error": "An error occurred while saving the entity changes. See the inner exception for details."
+}
+
+### GET /api/chat/conversations/<id2>/messages
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [
+    {
+      "messageId": "<id1>",
+      "conversationId": "<id2>",
+      "senderRole": "User",
+      "status": "Pending",
+      "content": "Mèo bỏ ăn",
+      "intent": null,
+      "urgencyLevel": null,
+      "vetRecommendation": null,
+      "ragUsed": false,
+      "chunksUsed": 0,
+      "model": null,
+      "tokensInput": 0,
+      "tokensOutput": 0,
+      "sources": [],
+      "isActive": true,
+      "createdAt": "<datetime>"
+    }
+  ],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /internal/ai/conversations/<id2>/recent-messages
+200
+{
+  "conversationId": "<id2>",
+  "userId": "<id3>",
+  "petId": "<id4>",
+  "title": "Mèo bỏ ăn",
+  "messages": [
+    {
+      "messageId": "<id1>",
+      "senderRole": "user",
+      "content": "Mèo bỏ ăn",
+      "intent": null,
+      "urgencyLevel": null,
+      "ragUsed": false,
+      "chunksUsed": 0,
+      "model": null,
+      "tokensInput": 0,
+      "tokensOutput": 0,
+      "createdAt": "<datetime>"
+    }
+  ],
+  "totalCount": 1
+}
+
+# Cancelling
+
+### POST /api/chat/messages
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "messageId": "<id5>",
+    "conversationId": "<id2>",
+    "status": "Pending",
+    "createdAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/chat/messages/<id5>/cancel
+500
+{
+  "success": false,
+  "statusCode": 500,
+  "message": null,
+  "data": null,
+  "errors": [
+    "An unexpected error occurred"
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/chat/messages/<id5>/cancel
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": true,
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/chat/subscription/status
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "currentPlanCode": "free",
+    "currentPlanName": "Free",
+    "selectedPetId": null,
+    "subscriptionId": null,
+    "isPremium": false,
+    "subscriptionExpiresAt": null,
+    "canSend": true,
+    "blockReason": null,
+    "usage": {
+      "usedMessages": 2,
+      "remainingMessages": 18,
+      "monthlyMessageQuota": 20,
+      "monthlyTokenQuota": 100000,
+      "usedTokens": 0,
+      "resetAt": "<utc>"
+    },
+    "capabilities": {
+      "priorityLevel": 0,
+      "deepRagEnabled": false,
+      "imageUploadEnabled": false,
+      "maxImageUploadsPerMonth": 0
+    },
+    "plans": [
+      {
+        "planId": "<id6>",
+        "code": "free",
+        "name": "Free",
+        "description": "Trò chuyện cùng PetOmi AI miễn phí, có giới hạn lượt nhắn mỗi tháng.",
+        "priceMonthly": 0.00,
+        "billingCycleDays": 30,
+        "monthlyMessageQuota": 20,
+        "monthlyTokenQuota": 100000,
+        "priorityLevel": 0,
+        "deepRagEnabled": false,
+        "imageUploadEnabled": false,
+        "maxImageUploadsPerMonth": 0,
+        "isActive": true,
+        "sortOrder": 1
+      },
+      {
+        "planId": "<id7>",
+        "code": "premium",
+        "name": "Premium",
+        "description": "Một gói dùng chung cho tất cả thú cưng của bạn: nhiều lượt nhắn hơn, phản hồi nhanh hơn, tư vấn sâu theo hồ sơ và gửi được ảnh cho AI xem.",
+        "priceMonthly": 99000.00,
+        "billingCycleDays": 30,
+        "monthlyMessageQuota": 500,
+        "monthlyTokenQuota": 1000000,
+        "priorityLevel": 10,
+        "deepRagEnabled": true,
+        "imageUploadEnabled": true,
+        "maxImageUploadsPerMonth": 30,
+        "isActive": true,
+        "sortOrder": 2
+      }
+    ],
+    "ownerPetSubscriptions": []
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# The free quota is a hard limit
+
+### POST /api/chat/messages
+409
+{
+  "success": false,
+  "statusCode": 409,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Ban da dung het quota Free thang nay. Hay nang cap Premium de tiep tuc dung PetOmi AI."
+  ],
+  "timestamp": "<utc>"
+}
+
+### GET /api/chat/subscription/status
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "currentPlanCode": "free",
+    "currentPlanName": "Free",
+    "selectedPetId": null,
+    "subscriptionId": null,
+    "isPremium": false,
+    "subscriptionExpiresAt": null,
+    "canSend": false,
+    "blockReason": "Ban da dung het quota Free thang nay. Hay nang cap Premium de tiep tuc dung PetOmi AI.",
+    "usage": {
+      "usedMessages": 20,
+      "remainingMessages": 0,
+      "monthlyMessageQuota": 20,
+      "monthlyTokenQuota": 100000,
+      "usedTokens": 0,
+      "resetAt": "<utc>"
+    },
+    "capabilities": {
+      "priorityLevel": 0,
+      "deepRagEnabled": false,
+      "imageUploadEnabled": false,
+      "maxImageUploadsPerMonth": 0
+    },
+    "plans": [
+      {
+        "planId": "<id6>",
+        "code": "free",
+        "name": "Free",
+        "description": "Trò chuyện cùng PetOmi AI miễn phí, có giới hạn lượt nhắn mỗi tháng.",
+        "priceMonthly": 0.00,
+        "billingCycleDays": 30,
+        "monthlyMessageQuota": 20,
+        "monthlyTokenQuota": 100000,
+        "priorityLevel": 0,
+        "deepRagEnabled": false,
+        "imageUploadEnabled": false,
+        "maxImageUploadsPerMonth": 0,
+        "isActive": true,
+        "sortOrder": 1
+      },
+      {
+        "planId": "<id7>",
+        "code": "premium",
+        "name": "Premium",
+        "description": "Một gói dùng chung cho tất cả thú cưng của bạn: nhiều lượt nhắn hơn, phản hồi nhanh hơn, tư vấn sâu theo hồ sơ và gửi được ảnh cho AI xem.",
+        "priceMonthly": 99000.00,
+        "billingCycleDays": 30,
+        "monthlyMessageQuota": 500,
+        "monthlyTokenQuota": 1000000,
+        "priorityLevel": 10,
+        "deepRagEnabled": true,
+        "imageUploadEnabled": true,
+        "maxImageUploadsPerMonth": 30,
+        "isActive": true,
+        "sortOrder": 2
+      }
+    ],
+    "ownerPetSubscriptions": []
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}

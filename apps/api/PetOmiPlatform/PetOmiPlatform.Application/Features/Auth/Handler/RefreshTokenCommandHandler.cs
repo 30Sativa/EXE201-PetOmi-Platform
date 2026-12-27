@@ -1,14 +1,11 @@
 ﻿using MediatR;
 using PetOmiPlatform.Application.Exceptions;
-using PetOmiPlatform.Application.Features.Auth;
 using PetOmiPlatform.Application.Features.Auth.Command;
 using PetOmiPlatform.Application.Features.Auth.DTOs.Response;
+using PetOmiPlatform.Application.Features.Auth.Services;
 using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Domain.Entities;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace PetOmiPlatform.Application.Features.Auth.Handler
 {
@@ -84,7 +81,7 @@ namespace PetOmiPlatform.Application.Features.Auth.Handler
             var newTokenRaw = _tokenGenerator.GenerateRefreshToken();
             var newTokenHash = _tokenGenerator.HashToken(newTokenRaw);
 
-            var newToken = RefreshTokensDomain.Create(userId: token.UserId, tokenHash: newTokenHash, deviceId: token.DeviceId);
+            var newToken = RefreshTokenDomain.Create(userId: token.UserId, tokenHash: newTokenHash, deviceId: token.DeviceId);
 
             await _refreshTokenRepository.AddAsync(newToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken); // save để có Id cho ReplaceBy

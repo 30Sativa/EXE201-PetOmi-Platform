@@ -1,9 +1,4 @@
-﻿using Org.BouncyCastle.Crypto.Generators;
-using BCrypt.Net;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using PetOmiPlatform.Domain.Interfaces.Services;
+﻿using PetOmiPlatform.Domain.Interfaces.Services;
 
 namespace PetOmiPlatform.Infrastructure.Security.PasswordHasher
 {

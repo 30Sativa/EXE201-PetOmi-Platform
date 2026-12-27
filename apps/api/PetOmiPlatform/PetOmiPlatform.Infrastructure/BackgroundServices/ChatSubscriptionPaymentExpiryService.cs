@@ -28,13 +28,13 @@ public class ChatSubscriptionPaymentExpiryService : BackgroundService
             try
             {
                 using var scope = _serviceProvider.CreateScope();
-                var repository = scope.ServiceProvider.GetRequiredService<IChatSubscriptionRepository>();
+                var repository = scope.ServiceProvider.GetRequiredService<IChatSubscriptionPaymentRepository>();
                 var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
                 await unitOfWork.BeginTransactionAsync();
                 try
                 {
-                    var expiredCount = await repository.ExpirePendingPaymentsAsync(DateTime.UtcNow);
+                    var expiredCount = await repository.ExpirePendingAsync(DateTime.UtcNow);
                     if (expiredCount > 0)
                     {
                         await unitOfWork.SaveChangesAsync(stoppingToken);

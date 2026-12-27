@@ -1,0 +1,982 @@
+# Booking
+
+### GET /api/appointments/owner/doctors?clinicId=<id1>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [
+    {
+      "vetClinicId": "<id2>",
+      "vetProfileId": "<id3>",
+      "userId": "<id4>",
+      "fullName": "clinic-b Nguyen",
+      "avatarUrl": null,
+      "specialization": null,
+      "roleName": "ClinicOwner"
+    },
+    {
+      "vetClinicId": "<id5>",
+      "vetProfileId": "<id6>",
+      "userId": "<id7>",
+      "fullName": "vet-b Nguyen",
+      "avatarUrl": null,
+      "specialization": "Surgery",
+      "roleName": "PrimaryVet"
+    }
+  ],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/appointments/owner/available-slots?clinicId=<id1>&date=<date>&serviceId=<id8>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [
+    {
+      "vetClinicId": "<id5>",
+      "doctorName": "vet-b Nguyen",
+      "startTime": "08:00:00",
+      "endTime": "08:30:00",
+      "isAvailable": true
+    },
+    {
+      "vetClinicId": "<id5>",
+      "doctorName": "vet-b Nguyen",
+      "startTime": "08:30:00",
+      "endTime": "09:00:00",
+      "isAvailable": true
+    },
+    {
+      "vetClinicId": "<id5>",
+      "doctorName": "vet-b Nguyen",
+      "startTime": "09:00:00",
+      "endTime": "09:30:00",
+      "isAvailable": true
+    },
+    {
+      "vetClinicId": "<id5>",
+      "doctorName": "vet-b Nguyen",
+      "startTime": "09:30:00",
+      "endTime": "10:00:00",
+      "isAvailable": true
+    }
+  ],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/owner/book
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "appointmentId": "<id9>",
+    "clinicId": "<id1>",
+    "vetClinicId": "<id5>",
+    "serviceId": "<id8>",
+    "petId": "<id10>",
+    "bookedByUserId": "<id11>",
+    "appointmentDate": "<date>",
+    "startTime": "08:00:00",
+    "endTime": "08:30:00",
+    "appointmentType": "Checkup",
+    "status": "Pending",
+    "notes": "First visit",
+    "cancellationReason": null,
+    "isWalkIn": false,
+    "isLateCancellation": false,
+    "confirmedAt": null,
+    "cancelledAt": null,
+    "createdAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/owner/book
+409
+{
+  "success": false,
+  "statusCode": 409,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bác sĩ đã có lịch hẹn trong khung giờ này tại một phòng khám khác."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/owner/book
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bạn không có quyền thực hiện thao tác này."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/owner/book
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "VetClinicId: Vui lòng chọn bác sĩ để đặt lịch."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/owner/book
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Không thể đặt lịch trong quá khứ."
+  ],
+  "timestamp": "<utc>"
+}
+
+### GET /api/appointments/owner/available-slots?clinicId=<id1>&date=<date>&serviceId=<id8>&vetClinicId=<id5>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [
+    {
+      "vetClinicId": "<id5>",
+      "doctorName": "vet-b Nguyen",
+      "startTime": "08:00:00",
+      "endTime": "08:30:00",
+      "isAvailable": false
+    },
+    {
+      "vetClinicId": "<id5>",
+      "doctorName": "vet-b Nguyen",
+      "startTime": "08:30:00",
+      "endTime": "09:00:00",
+      "isAvailable": true
+    },
+    {
+      "vetClinicId": "<id5>",
+      "doctorName": "vet-b Nguyen",
+      "startTime": "09:00:00",
+      "endTime": "09:30:00",
+      "isAvailable": true
+    },
+    {
+      "vetClinicId": "<id5>",
+      "doctorName": "vet-b Nguyen",
+      "startTime": "09:30:00",
+      "endTime": "10:00:00",
+      "isAvailable": true
+    }
+  ],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Rescheduling and cancelling by the owner
+
+### POST /api/appointments/owner/<id9>/reschedule
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "appointmentId": "<id9>",
+    "clinicId": "<id1>",
+    "vetClinicId": "<id5>",
+    "serviceId": "<id8>",
+    "petId": "<id10>",
+    "bookedByUserId": "<id11>",
+    "appointmentDate": "<date>",
+    "startTime": "09:00:00",
+    "endTime": "09:30:00",
+    "appointmentType": "Checkup",
+    "status": "Pending",
+    "notes": "First visit",
+    "cancellationReason": null,
+    "isWalkIn": false,
+    "isLateCancellation": false,
+    "confirmedAt": null,
+    "cancelledAt": null,
+    "createdAt": "<datetime>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/owner/<id9>/reschedule
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bạn không có quyền đổi lịch hẹn này."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/owner/<id9>/cancel
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "appointmentId": "<id9>",
+    "clinicId": "<id1>",
+    "vetClinicId": "<id5>",
+    "serviceId": "<id8>",
+    "petId": "<id10>",
+    "bookedByUserId": "<id11>",
+    "appointmentDate": "<date>",
+    "startTime": "09:00:00",
+    "endTime": "09:30:00",
+    "appointmentType": "Checkup",
+    "status": "Cancelled",
+    "notes": "First visit",
+    "cancellationReason": "Busy",
+    "isWalkIn": false,
+    "isLateCancellation": false,
+    "confirmedAt": null,
+    "cancelledAt": "<utc>",
+    "createdAt": "<datetime>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/owner/<id9>/cancel
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Lịch này đã được hủy rồi."
+  ],
+  "timestamp": "<utc>"
+}
+
+# Decisions by the clinic
+
+### POST /api/appointments/owner/book
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "appointmentId": "<id12>",
+    "clinicId": "<id1>",
+    "vetClinicId": "<id5>",
+    "serviceId": null,
+    "petId": "<id10>",
+    "bookedByUserId": "<id11>",
+    "appointmentDate": "<date>",
+    "startTime": "10:00:00",
+    "endTime": "10:30:00",
+    "appointmentType": "Checkup",
+    "status": "Pending",
+    "notes": "First visit",
+    "cancellationReason": null,
+    "isWalkIn": false,
+    "isLateCancellation": false,
+    "confirmedAt": null,
+    "cancelledAt": null,
+    "createdAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/<id12>/reject
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "appointmentId": "<id12>",
+    "clinicId": "<id1>",
+    "vetClinicId": "<id5>",
+    "serviceId": null,
+    "petId": "<id10>",
+    "bookedByUserId": "<id11>",
+    "appointmentDate": "<date>",
+    "startTime": "10:00:00",
+    "endTime": "10:30:00",
+    "appointmentType": "Checkup",
+    "status": "Rejected",
+    "notes": "First visit",
+    "cancellationReason": "Fully booked",
+    "isWalkIn": false,
+    "isLateCancellation": false,
+    "confirmedAt": null,
+    "cancelledAt": null,
+    "createdAt": "<datetime>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/owner/book
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "appointmentId": "<id13>",
+    "clinicId": "<id1>",
+    "vetClinicId": "<id5>",
+    "serviceId": null,
+    "petId": "<id10>",
+    "bookedByUserId": "<id11>",
+    "appointmentDate": "<date>",
+    "startTime": "13:00:00",
+    "endTime": "13:30:00",
+    "appointmentType": "Checkup",
+    "status": "Pending",
+    "notes": "First visit",
+    "cancellationReason": null,
+    "isWalkIn": false,
+    "isLateCancellation": false,
+    "confirmedAt": null,
+    "cancelledAt": null,
+    "createdAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/<id13>/confirm
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Tài khoản chưa được phân quyền tại phòng khám này."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/<id13>/confirm
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "appointmentId": "<id13>",
+    "clinicId": "<id1>",
+    "vetClinicId": "<id5>",
+    "serviceId": null,
+    "petId": "<id10>",
+    "bookedByUserId": "<id11>",
+    "appointmentDate": "<date>",
+    "startTime": "13:00:00",
+    "endTime": "13:30:00",
+    "appointmentType": "Checkup",
+    "status": "Confirmed",
+    "notes": "First visit",
+    "cancellationReason": null,
+    "isWalkIn": false,
+    "isLateCancellation": false,
+    "confirmedAt": "<utc>",
+    "cancelledAt": null,
+    "createdAt": "<datetime>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/<id13>/no-show
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "appointmentId": "<id13>",
+    "clinicId": "<id1>",
+    "vetClinicId": "<id5>",
+    "serviceId": null,
+    "petId": "<id10>",
+    "bookedByUserId": "<id11>",
+    "appointmentDate": "<date>",
+    "startTime": "13:00:00",
+    "endTime": "13:30:00",
+    "appointmentType": "Checkup",
+    "status": "NoShow",
+    "notes": "First visit",
+    "cancellationReason": null,
+    "isWalkIn": false,
+    "isLateCancellation": false,
+    "confirmedAt": "<datetime>",
+    "cancelledAt": null,
+    "createdAt": "<datetime>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/owner/book
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "appointmentId": "<id14>",
+    "clinicId": "<id1>",
+    "vetClinicId": "<id5>",
+    "serviceId": null,
+    "petId": "<id10>",
+    "bookedByUserId": "<id11>",
+    "appointmentDate": "<date>",
+    "startTime": "14:00:00",
+    "endTime": "14:30:00",
+    "appointmentType": "Checkup",
+    "status": "Pending",
+    "notes": "First visit",
+    "cancellationReason": null,
+    "isWalkIn": false,
+    "isLateCancellation": false,
+    "confirmedAt": null,
+    "cancelledAt": null,
+    "createdAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/<id14>/cancel
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "appointmentId": "<id14>",
+    "clinicId": "<id1>",
+    "vetClinicId": "<id5>",
+    "serviceId": null,
+    "petId": "<id10>",
+    "bookedByUserId": "<id11>",
+    "appointmentDate": "<date>",
+    "startTime": "14:00:00",
+    "endTime": "14:30:00",
+    "appointmentType": "Checkup",
+    "status": "Cancelled",
+    "notes": "First visit",
+    "cancellationReason": "Vet is ill",
+    "isWalkIn": false,
+    "isLateCancellation": false,
+    "confirmedAt": null,
+    "cancelledAt": "<utc>",
+    "createdAt": "<datetime>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Walk-in, emergency and guests
+
+### POST /api/appointments/walk-in
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "appointmentId": "<id15>",
+    "clinicId": "<id1>",
+    "vetClinicId": "<id5>",
+    "serviceId": null,
+    "petId": "<id10>",
+    "bookedByUserId": "<id7>",
+    "appointmentDate": "<date>",
+    "startTime": "15:00:00",
+    "endTime": "15:30:00",
+    "appointmentType": "Checkup",
+    "status": "Confirmed",
+    "notes": null,
+    "cancellationReason": null,
+    "isWalkIn": true,
+    "isLateCancellation": false,
+    "confirmedAt": "<utc>",
+    "cancelledAt": null,
+    "createdAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/walk-in
+409
+{
+  "success": false,
+  "statusCode": 409,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bác sĩ đã có lịch trong khung giờ này."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/walk-in
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Tài khoản chưa được phân quyền tại phòng khám này."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/emergency
+409
+{
+  "success": false,
+  "statusCode": 409,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bác sĩ đã có lịch trong khung giờ này. Nếu vẫn muốn tạo lịch cấp cứu, hãy đặt ForceConflictOverride = true."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/emergency
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "appointmentId": "<id16>",
+    "clinicId": "<id1>",
+    "vetClinicId": "<id5>",
+    "serviceId": null,
+    "petId": "<id10>",
+    "bookedByUserId": "<id7>",
+    "appointmentDate": "<date>",
+    "startTime": "15:05:00",
+    "endTime": "15:35:00",
+    "appointmentType": "Emergency",
+    "status": "CheckedIn",
+    "notes": null,
+    "cancellationReason": null,
+    "isWalkIn": false,
+    "isLateCancellation": false,
+    "confirmedAt": "<utc>",
+    "cancelledAt": null,
+    "createdAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/walk-in/guest-intake
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "temporaryOwnerUserId": "<id17>",
+    "temporaryOwnerEmail": "<id18>",
+    "petId": "<id19>",
+    "appointmentId": "<id20>",
+    "appointment": {
+      "appointmentId": "<id20>",
+      "clinicId": "<id1>",
+      "vetClinicId": "<id5>",
+      "serviceId": null,
+      "petId": "<id19>",
+      "bookedByUserId": "<id7>",
+      "appointmentDate": "<date>",
+      "startTime": "16:00:00",
+      "endTime": "16:30:00",
+      "appointmentType": "Checkup",
+      "status": "Confirmed",
+      "notes": "No account",
+      "cancellationReason": null,
+      "isWalkIn": true,
+      "isLateCancellation": false,
+      "confirmedAt": "<utc>",
+      "cancelledAt": null,
+      "createdAt": "<utc>"
+    }
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/walk-in/guest-intake
+409
+{
+  "success": false,
+  "statusCode": 409,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bác sĩ đã có lịch trong khung giờ này."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/emergency/guest-intake
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "temporaryOwnerUserId": "<id21>",
+    "temporaryOwnerEmail": "<id22>",
+    "petId": "<id23>",
+    "appointmentId": "<id24>",
+    "appointment": {
+      "appointmentId": "<id24>",
+      "clinicId": "<id1>",
+      "vetClinicId": "<id5>",
+      "serviceId": null,
+      "petId": "<id23>",
+      "bookedByUserId": "<id7>",
+      "appointmentDate": "<date>",
+      "startTime": "16:10:00",
+      "endTime": "16:40:00",
+      "appointmentType": "Emergency",
+      "status": "CheckedIn",
+      "notes": "No account",
+      "cancellationReason": null,
+      "isWalkIn": false,
+      "isLateCancellation": false,
+      "confirmedAt": "<utc>",
+      "cancelledAt": null,
+      "createdAt": "<utc>"
+    }
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/emergency/guest-intake
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Tài khoản chưa được phân quyền tại phòng khám này."
+  ],
+  "timestamp": "<utc>"
+}
+
+# Lists
+
+### GET /api/appointments/owner?page=1&pageSize=20
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "items": [
+      {
+        "appointmentId": "<id14>",
+        "clinicId": "<id1>",
+        "serviceId": null,
+        "petId": "<id10>",
+        "vetClinicId": "<id5>",
+        "appointmentDate": "<date>",
+        "startTime": "14:00:00",
+        "endTime": "14:30:00",
+        "appointmentType": "Checkup",
+        "status": "Cancelled",
+        "isWalkIn": false,
+        "createdAt": "<datetime>"
+      },
+      {
+        "appointmentId": "<id13>",
+        "clinicId": "<id1>",
+        "serviceId": null,
+        "petId": "<id10>",
+        "vetClinicId": "<id5>",
+        "appointmentDate": "<date>",
+        "startTime": "13:00:00",
+        "endTime": "13:30:00",
+        "appointmentType": "Checkup",
+        "status": "NoShow",
+        "isWalkIn": false,
+        "createdAt": "<datetime>"
+      },
+      {
+        "appointmentId": "<id12>",
+        "clinicId": "<id1>",
+        "serviceId": null,
+        "petId": "<id10>",
+        "vetClinicId": "<id5>",
+        "appointmentDate": "<date>",
+        "startTime": "10:00:00",
+        "endTime": "10:30:00",
+        "appointmentType": "Checkup",
+        "status": "Rejected",
+        "isWalkIn": false,
+        "createdAt": "<datetime>"
+      },
+      {
+        "appointmentId": "<id9>",
+        "clinicId": "<id1>",
+        "serviceId": "<id8>",
+        "petId": "<id10>",
+        "vetClinicId": "<id5>",
+        "appointmentDate": "<date>",
+        "startTime": "09:00:00",
+        "endTime": "09:30:00",
+        "appointmentType": "Checkup",
+        "status": "Cancelled",
+        "isWalkIn": false,
+        "createdAt": "<datetime>"
+      }
+    ],
+    "meta": {
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalRecords": 4,
+      "totalPages": 1,
+      "hasNext": false,
+      "hasPrevious": false
+    }
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/appointments?clinicId=<id1>&page=1&pageSize=50
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "items": [
+      {
+        "appointmentId": "<id9>",
+        "clinicId": "<id1>",
+        "serviceId": "<id8>",
+        "petId": "<id10>",
+        "vetClinicId": "<id5>",
+        "appointmentDate": "<date>",
+        "startTime": "09:00:00",
+        "endTime": "09:30:00",
+        "appointmentType": "Checkup",
+        "status": "Cancelled",
+        "isWalkIn": false,
+        "createdAt": "<datetime>"
+      },
+      {
+        "appointmentId": "<id12>",
+        "clinicId": "<id1>",
+        "serviceId": null,
+        "petId": "<id10>",
+        "vetClinicId": "<id5>",
+        "appointmentDate": "<date>",
+        "startTime": "10:00:00",
+        "endTime": "10:30:00",
+        "appointmentType": "Checkup",
+        "status": "Rejected",
+        "isWalkIn": false,
+        "createdAt": "<datetime>"
+      },
+      {
+        "appointmentId": "<id13>",
+        "clinicId": "<id1>",
+        "serviceId": null,
+        "petId": "<id10>",
+        "vetClinicId": "<id5>",
+        "appointmentDate": "<date>",
+        "startTime": "13:00:00",
+        "endTime": "13:30:00",
+        "appointmentType": "Checkup",
+        "status": "NoShow",
+        "isWalkIn": false,
+        "createdAt": "<datetime>"
+      },
+      {
+        "appointmentId": "<id14>",
+        "clinicId": "<id1>",
+        "serviceId": null,
+        "petId": "<id10>",
+        "vetClinicId": "<id5>",
+        "appointmentDate": "<date>",
+        "startTime": "14:00:00",
+        "endTime": "14:30:00",
+        "appointmentType": "Checkup",
+        "status": "Cancelled",
+        "isWalkIn": false,
+        "createdAt": "<datetime>"
+      },
+      {
+        "appointmentId": "<id15>",
+        "clinicId": "<id1>",
+        "serviceId": null,
+        "petId": "<id10>",
+        "vetClinicId": "<id5>",
+        "appointmentDate": "<date>",
+        "startTime": "15:00:00",
+        "endTime": "15:30:00",
+        "appointmentType": "Checkup",
+        "status": "Confirmed",
+        "isWalkIn": true,
+        "createdAt": "<datetime>"
+      },
+      {
+        "appointmentId": "<id16>",
+        "clinicId": "<id1>",
+        "serviceId": null,
+        "petId": "<id10>",
+        "vetClinicId": "<id5>",
+        "appointmentDate": "<date>",
+        "startTime": "15:05:00",
+        "endTime": "15:35:00",
+        "appointmentType": "Emergency",
+        "status": "CheckedIn",
+        "isWalkIn": false,
+        "createdAt": "<datetime>"
+      },
+      {
+        "appointmentId": "<id20>",
+        "clinicId": "<id1>",
+        "serviceId": null,
+        "petId": "<id19>",
+        "vetClinicId": "<id5>",
+        "appointmentDate": "<date>",
+        "startTime": "16:00:00",
+        "endTime": "16:30:00",
+        "appointmentType": "Checkup",
+        "status": "Confirmed",
+        "isWalkIn": true,
+        "createdAt": "<datetime>"
+      },
+      {
+        "appointmentId": "<id24>",
+        "clinicId": "<id1>",
+        "serviceId": null,
+        "petId": "<id23>",
+        "vetClinicId": "<id5>",
+        "appointmentDate": "<date>",
+        "startTime": "16:10:00",
+        "endTime": "16:40:00",
+        "appointmentType": "Emergency",
+        "status": "CheckedIn",
+        "isWalkIn": false,
+        "createdAt": "<datetime>"
+      }
+    ],
+    "meta": {
+      "pageNumber": 1,
+      "pageSize": 50,
+      "totalRecords": 8,
+      "totalPages": 1,
+      "hasNext": false,
+      "hasPrevious": false
+    }
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/appointments?clinicId=<id1>&date=<date>&status=NoShow
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "items": [
+      {
+        "appointmentId": "<id13>",
+        "clinicId": "<id1>",
+        "serviceId": null,
+        "petId": "<id10>",
+        "vetClinicId": "<id5>",
+        "appointmentDate": "<date>",
+        "startTime": "13:00:00",
+        "endTime": "13:30:00",
+        "appointmentType": "Checkup",
+        "status": "NoShow",
+        "isWalkIn": false,
+        "createdAt": "<datetime>"
+      }
+    ],
+    "meta": {
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalRecords": 1,
+      "totalPages": 1,
+      "hasNext": false,
+      "hasPrevious": false
+    }
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/clinic/<id1>/pets/search?search=Milo
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [
+    {
+      "petId": "<id10>",
+      "ownerUserId": "<id11>",
+      "publicPetCode": "<code25>",
+      "petName": "Milo",
+      "species": "Dog",
+      "breed": "Poodle",
+      "gender": null,
+      "avatarUrl": null,
+      "ownerEmail": "owner-b@petomi.test",
+      "ownerFullName": "owner-b Nguyen",
+      "ownerPhone": "0901234567",
+      "lastAppointmentDate": "<date>",
+      "lastAppointmentStatus": "CheckedIn"
+    }
+  ],
+  "errors": null,
+  "timestamp": "<utc>"
+}

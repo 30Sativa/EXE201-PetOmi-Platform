@@ -4,10 +4,6 @@ using PetOmiPlatform.Domain.Entities;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
 using PetOmiPlatform.Infrastructure.Mappers;
 using PetOmiPlatform.Infrastructure.Persistence.Contexts;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace PetOmiPlatform.Infrastructure.Persistence.Repositories
 {
@@ -44,15 +40,6 @@ namespace PetOmiPlatform.Infrastructure.Persistence.Repositories
                 .Where(r => r.Status == pendingStatus && r.IsEnabled && r.RemindAt <= now && r.DismissedAt == null)
                 .OrderBy(r => r.RemindAt)
                 .Take(take)
-                .ToListAsync();
-            return entities.Select(e => e.ToDomain()).ToList();
-        }
-
-        public async Task<List<ReminderDomain>> GetByEntityAsync(Guid entityId, string entityType)
-        {
-            var entities = await _context.Reminders
-                .Where(r => r.EntityId == entityId && r.EntityType == entityType)
-                .OrderByDescending(r => r.RemindAt)
                 .ToListAsync();
             return entities.Select(e => e.ToDomain()).ToList();
         }

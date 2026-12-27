@@ -1,4 +1,3 @@
-using System;
 using PetOmiPlatform.Domain.Common;
 using PetOmiPlatform.Domain.Exceptions;
 
@@ -73,16 +72,6 @@ namespace PetOmiPlatform.Domain.Entities
                 DeletedAt = deletedAt,
                 IsActive = isActive
             };
-        }
-
-        public void UpdateContent(int rating, string reviewContent)
-        {
-            ValidateRating(rating);
-            ValidateContent(reviewContent);
-
-            Rating = rating;
-            ReviewContent = reviewContent.Trim();
-            UpdatedAt = DateTime.UtcNow;
         }
 
         public void Reject(string reason)

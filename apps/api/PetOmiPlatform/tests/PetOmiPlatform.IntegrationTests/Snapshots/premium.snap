@@ -1,0 +1,1744 @@
+# Free plan and offers
+
+### GET /api/chat/subscription/status
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "currentPlanCode": "free",
+    "currentPlanName": "Free",
+    "selectedPetId": null,
+    "subscriptionId": null,
+    "isPremium": false,
+    "subscriptionExpiresAt": null,
+    "canSend": true,
+    "blockReason": null,
+    "usage": {
+      "usedMessages": 0,
+      "remainingMessages": 20,
+      "monthlyMessageQuota": 20,
+      "monthlyTokenQuota": 100000,
+      "usedTokens": 0,
+      "resetAt": "<utc>"
+    },
+    "capabilities": {
+      "priorityLevel": 0,
+      "deepRagEnabled": false,
+      "imageUploadEnabled": false,
+      "maxImageUploadsPerMonth": 0
+    },
+    "plans": [
+      {
+        "planId": "<id1>",
+        "code": "free",
+        "name": "Free",
+        "description": "Trò chuyện cùng PetOmi AI miễn phí, có giới hạn lượt nhắn mỗi tháng.",
+        "priceMonthly": 0.00,
+        "billingCycleDays": 30,
+        "monthlyMessageQuota": 20,
+        "monthlyTokenQuota": 100000,
+        "priorityLevel": 0,
+        "deepRagEnabled": false,
+        "imageUploadEnabled": false,
+        "maxImageUploadsPerMonth": 0,
+        "isActive": true,
+        "sortOrder": 1
+      },
+      {
+        "planId": "<id2>",
+        "code": "premium",
+        "name": "Premium",
+        "description": "Một gói dùng chung cho tất cả thú cưng của bạn: nhiều lượt nhắn hơn, phản hồi nhanh hơn, tư vấn sâu theo hồ sơ và gửi được ảnh cho AI xem.",
+        "priceMonthly": 99000.00,
+        "billingCycleDays": 30,
+        "monthlyMessageQuota": 500,
+        "monthlyTokenQuota": 1000000,
+        "priorityLevel": 10,
+        "deepRagEnabled": true,
+        "imageUploadEnabled": true,
+        "maxImageUploadsPerMonth": 30,
+        "isActive": true,
+        "sortOrder": 2
+      }
+    ],
+    "ownerPetSubscriptions": []
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/chat/subscription/status?petId=<id3>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "currentPlanCode": "free",
+    "currentPlanName": "Free",
+    "selectedPetId": "<id3>",
+    "subscriptionId": null,
+    "isPremium": false,
+    "subscriptionExpiresAt": null,
+    "canSend": true,
+    "blockReason": null,
+    "usage": {
+      "usedMessages": 0,
+      "remainingMessages": 20,
+      "monthlyMessageQuota": 20,
+      "monthlyTokenQuota": 100000,
+      "usedTokens": 0,
+      "resetAt": "<utc>"
+    },
+    "capabilities": {
+      "priorityLevel": 0,
+      "deepRagEnabled": false,
+      "imageUploadEnabled": false,
+      "maxImageUploadsPerMonth": 0
+    },
+    "plans": [
+      {
+        "planId": "<id1>",
+        "code": "free",
+        "name": "Free",
+        "description": "Trò chuyện cùng PetOmi AI miễn phí, có giới hạn lượt nhắn mỗi tháng.",
+        "priceMonthly": 0.00,
+        "billingCycleDays": 30,
+        "monthlyMessageQuota": 20,
+        "monthlyTokenQuota": 100000,
+        "priorityLevel": 0,
+        "deepRagEnabled": false,
+        "imageUploadEnabled": false,
+        "maxImageUploadsPerMonth": 0,
+        "isActive": true,
+        "sortOrder": 1
+      },
+      {
+        "planId": "<id2>",
+        "code": "premium",
+        "name": "Premium",
+        "description": "Một gói dùng chung cho tất cả thú cưng của bạn: nhiều lượt nhắn hơn, phản hồi nhanh hơn, tư vấn sâu theo hồ sơ và gửi được ảnh cho AI xem.",
+        "priceMonthly": 99000.00,
+        "billingCycleDays": 30,
+        "monthlyMessageQuota": 500,
+        "monthlyTokenQuota": 1000000,
+        "priorityLevel": 10,
+        "deepRagEnabled": true,
+        "imageUploadEnabled": true,
+        "maxImageUploadsPerMonth": 30,
+        "isActive": true,
+        "sortOrder": 2
+      }
+    ],
+    "ownerPetSubscriptions": []
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/chat/subscription/status?petId=<id3>
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bạn không có quyền thao tác với hồ sơ thú cưng này."
+  ],
+  "timestamp": "<utc>"
+}
+
+### GET /api/promotions/offers
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "trialEnabled": true,
+    "trialDays": 7,
+    "trialAlreadyUsed": false,
+    "trialEligible": true,
+    "earlyBirdEnabled": true,
+    "earlyBirdDiscountPercent": 30,
+    "earlyBirdCycles": 3,
+    "earlyBirdEligible": true,
+    "referralEnabled": true,
+    "referralBonusMessages": 20,
+    "referralCode": "<referralCode>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/promotions/referral
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "referralCode": "<referralCode>",
+    "successfulReferrals": 0,
+    "totalBonusMessages": 0,
+    "bonusPerReferral": 20,
+    "referralEnabled": true
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Asking twice returns the same open payment; changing the order replaces it
+
+### POST /api/chat/subscription/payments
+409
+{
+  "success": false,
+  "statusCode": 409,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Goi Free khong can tao thanh toan."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/chat/subscription/payments
+404
+{
+  "success": false,
+  "statusCode": 404,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Khong tim thay goi chat AI."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/chat/subscription/payments
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Da tao yeu cau thanh toan subscription.",
+  "data": {
+    "paymentId": "<id4>",
+    "petId": null,
+    "petName": null,
+    "planCode": "premium",
+    "planName": "Premium",
+    "status": "Pending",
+    "amount": 69300.00,
+    "originalAmount": 99000.00,
+    "discountPercent": 30,
+    "discountAmount": 29700,
+    "voucherCode": null,
+    "discountLabel": "Early-bird 30%",
+    "currency": "VND",
+    "provider": "SePay",
+    "paymentReference": "<code5>",
+    "qrCodeUrl": "https://qr.sepay.vn/img?acc=0011223344&bank=TPB&amount=69300&des=<code5>",
+    "bankAccountNo": "0011223344",
+    "bankCode": "TPB",
+    "expiresAt": "<utc>",
+    "paidAt": null,
+    "subscriptionId": null
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/chat/subscription/payments
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Da tao yeu cau thanh toan subscription.",
+  "data": {
+    "paymentId": "<id4>",
+    "petId": null,
+    "petName": null,
+    "planCode": "premium",
+    "planName": "Premium",
+    "status": "Pending",
+    "amount": 69300.00,
+    "originalAmount": 99000.00,
+    "discountPercent": 30,
+    "discountAmount": 29700.00,
+    "voucherCode": null,
+    "discountLabel": "Early-bird 30%",
+    "currency": "VND",
+    "provider": "SePay",
+    "paymentReference": "<code5>",
+    "qrCodeUrl": "https://qr.sepay.vn/img?acc=0011223344&bank=TPB&amount=69300&des=<code5>",
+    "bankAccountNo": "0011223344",
+    "bankCode": "TPB",
+    "expiresAt": "<utc>",
+    "paidAt": null,
+    "subscriptionId": null
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/chat/subscription/payments
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Da tao yeu cau thanh toan subscription.",
+  "data": {
+    "paymentId": "<id6>",
+    "petId": "<id3>",
+    "petName": "Milo",
+    "planCode": "premium",
+    "planName": "Premium",
+    "status": "Pending",
+    "amount": 69300.00,
+    "originalAmount": 99000.00,
+    "discountPercent": 30,
+    "discountAmount": 29700,
+    "voucherCode": null,
+    "discountLabel": "Early-bird 30%",
+    "currency": "VND",
+    "provider": "SePay",
+    "paymentReference": "<code7>",
+    "qrCodeUrl": "https://qr.sepay.vn/img?acc=0011223344&bank=TPB&amount=69300&des=<code7>",
+    "bankAccountNo": "0011223344",
+    "bankCode": "TPB",
+    "expiresAt": "<utc>",
+    "paidAt": null,
+    "subscriptionId": null
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/chat/subscription/payments/<id4>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "paymentId": "<id4>",
+    "petId": null,
+    "petName": null,
+    "planCode": "premium",
+    "planName": "Premium",
+    "status": "Cancelled",
+    "amount": 69300.00,
+    "originalAmount": 99000.00,
+    "discountPercent": 0,
+    "discountAmount": 29700.00,
+    "voucherCode": null,
+    "discountLabel": "Ưu đãi",
+    "currency": "VND",
+    "provider": "SePay",
+    "paymentReference": "<code5>",
+    "qrCodeUrl": "https://qr.sepay.vn/img?acc=0011223344&bank=TPB&amount=69300&des=<code5>",
+    "bankAccountNo": "0011223344",
+    "bankCode": "TPB",
+    "expiresAt": "<utc>",
+    "paidAt": null,
+    "subscriptionId": null
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/chat/subscription/payments/<id6>
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Khong co quyen xem thanh toan subscription nay."
+  ],
+  "timestamp": "<utc>"
+}
+
+# Transfers that must not activate Premium
+
+### POST /api/webhooks/sepay
+401
+{
+  "success": false
+}
+
+### POST /api/webhooks/sepay
+401
+{
+  "success": false
+}
+
+### POST /api/webhooks/sepay
+200
+{
+  "success": true
+}
+
+### POST /api/webhooks/sepay
+200
+{
+  "success": true
+}
+
+### POST /api/webhooks/sepay
+200
+{
+  "success": true
+}
+
+### POST /api/webhooks/sepay
+200
+{
+  "success": true
+}
+
+### GET /api/chat/subscription/payments/<id6>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "paymentId": "<id6>",
+    "petId": "<id3>",
+    "petName": "Milo",
+    "planCode": "premium",
+    "planName": "Premium",
+    "status": "Pending",
+    "amount": 69300.00,
+    "originalAmount": 99000.00,
+    "discountPercent": 0,
+    "discountAmount": 29700.00,
+    "voucherCode": null,
+    "discountLabel": "Ưu đãi",
+    "currency": "VND",
+    "provider": "SePay",
+    "paymentReference": "<code7>",
+    "qrCodeUrl": "https://qr.sepay.vn/img?acc=0011223344&bank=TPB&amount=69300&des=<code7>",
+    "bankAccountNo": "0011223344",
+    "bankCode": "TPB",
+    "expiresAt": "<utc>",
+    "paidAt": null,
+    "subscriptionId": null
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# The matching transfer activates it once, even when the webhook is repeated
+
+### POST /api/webhooks/sepay
+200
+{
+  "success": true
+}
+
+### POST /api/webhooks/sepay
+200
+{
+  "success": true
+}
+
+### GET /api/chat/subscription/payments/<id6>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "paymentId": "<id6>",
+    "petId": "<id3>",
+    "petName": "Milo",
+    "planCode": "premium",
+    "planName": "Premium",
+    "status": "Paid",
+    "amount": 69300.00,
+    "originalAmount": 99000.00,
+    "discountPercent": 0,
+    "discountAmount": 29700.00,
+    "voucherCode": null,
+    "discountLabel": "Ưu đãi",
+    "currency": "VND",
+    "provider": "SePay",
+    "paymentReference": "<code7>",
+    "qrCodeUrl": "https://qr.sepay.vn/img?acc=0011223344&bank=TPB&amount=69300&des=<code7>",
+    "bankAccountNo": "0011223344",
+    "bankCode": "TPB",
+    "expiresAt": "<utc>",
+    "paidAt": "<utc>",
+    "subscriptionId": "<id8>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/chat/subscription/status
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "currentPlanCode": "premium",
+    "currentPlanName": "Premium",
+    "selectedPetId": null,
+    "subscriptionId": "<id8>",
+    "isPremium": true,
+    "subscriptionExpiresAt": "<datetime>",
+    "canSend": true,
+    "blockReason": null,
+    "usage": {
+      "usedMessages": 0,
+      "remainingMessages": 500,
+      "monthlyMessageQuota": 500,
+      "monthlyTokenQuota": 1000000,
+      "usedTokens": 0,
+      "resetAt": "<datetime>"
+    },
+    "capabilities": {
+      "priorityLevel": 10,
+      "deepRagEnabled": true,
+      "imageUploadEnabled": true,
+      "maxImageUploadsPerMonth": 30
+    },
+    "plans": [
+      {
+        "planId": "<id1>",
+        "code": "free",
+        "name": "Free",
+        "description": "Trò chuyện cùng PetOmi AI miễn phí, có giới hạn lượt nhắn mỗi tháng.",
+        "priceMonthly": 0.00,
+        "billingCycleDays": 30,
+        "monthlyMessageQuota": 20,
+        "monthlyTokenQuota": 100000,
+        "priorityLevel": 0,
+        "deepRagEnabled": false,
+        "imageUploadEnabled": false,
+        "maxImageUploadsPerMonth": 0,
+        "isActive": true,
+        "sortOrder": 1
+      },
+      {
+        "planId": "<id2>",
+        "code": "premium",
+        "name": "Premium",
+        "description": "Một gói dùng chung cho tất cả thú cưng của bạn: nhiều lượt nhắn hơn, phản hồi nhanh hơn, tư vấn sâu theo hồ sơ và gửi được ảnh cho AI xem.",
+        "priceMonthly": 99000.00,
+        "billingCycleDays": 30,
+        "monthlyMessageQuota": 500,
+        "monthlyTokenQuota": 1000000,
+        "priorityLevel": 10,
+        "deepRagEnabled": true,
+        "imageUploadEnabled": true,
+        "maxImageUploadsPerMonth": 30,
+        "isActive": true,
+        "sortOrder": 2
+      }
+    ],
+    "ownerPetSubscriptions": [
+      {
+        "subscriptionId": "<id8>",
+        "petId": null,
+        "petName": null,
+        "planCode": "premium",
+        "planName": "Premium",
+        "status": "Active",
+        "startsAt": "<datetime>",
+        "expiresAt": "<datetime>",
+        "isUsable": true
+      }
+    ]
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Vouchers
+
+### POST /api/admin/chat-subscriptions/vouchers
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Da tao voucher chat AI.",
+  "data": {
+    "voucherId": "<id9>",
+    "code": "SAVE20",
+    "name": "Voucher SAVE20",
+    "description": "Test",
+    "discountType": "Percent",
+    "discountValue": 20,
+    "maxDiscountAmount": null,
+    "minOrderAmount": 0,
+    "usageLimit": 1,
+    "usedCount": 0,
+    "reservedCount": 0,
+    "startsAt": null,
+    "expiresAt": null,
+    "isActive": true,
+    "createdByAdminId": "<id10>",
+    "createdAt": "<utc>",
+    "updatedAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/admin/chat-subscriptions/vouchers
+409
+{
+  "success": false,
+  "statusCode": 409,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Ma voucher da ton tai."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/admin/chat-subscriptions/vouchers
+409
+{
+  "success": false,
+  "statusCode": 409,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Loai giam gia voucher khong hop le."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/admin/chat-subscriptions/vouchers
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Da tao voucher chat AI.",
+  "data": {
+    "voucherId": "<id11>",
+    "code": "FREE100",
+    "name": "Voucher FREE100",
+    "description": "Test",
+    "discountType": "FixedAmount",
+    "discountValue": 10000000,
+    "maxDiscountAmount": null,
+    "minOrderAmount": 0,
+    "usageLimit": null,
+    "usedCount": 0,
+    "reservedCount": 0,
+    "startsAt": null,
+    "expiresAt": null,
+    "isActive": true,
+    "createdByAdminId": "<id10>",
+    "createdAt": "<utc>",
+    "updatedAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/admin/chat-subscriptions/vouchers
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Da tao voucher chat AI.",
+  "data": {
+    "voucherId": "<id12>",
+    "code": "MINUS10K",
+    "name": "Voucher MINUS10K",
+    "description": "Test",
+    "discountType": "FixedAmount",
+    "discountValue": 10000,
+    "maxDiscountAmount": null,
+    "minOrderAmount": 0,
+    "usageLimit": null,
+    "usedCount": 0,
+    "reservedCount": 0,
+    "startsAt": null,
+    "expiresAt": null,
+    "isActive": true,
+    "createdByAdminId": "<id10>",
+    "createdAt": "<utc>",
+    "updatedAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### PUT /api/admin/chat-subscriptions/vouchers/<id12>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Da cap nhat voucher chat AI.",
+  "data": {
+    "voucherId": "<id12>",
+    "code": "MINUS15K",
+    "name": "Voucher MINUS15K",
+    "description": "Test",
+    "discountType": "FixedAmount",
+    "discountValue": 15000,
+    "maxDiscountAmount": null,
+    "minOrderAmount": 0,
+    "usageLimit": null,
+    "usedCount": 0,
+    "reservedCount": 0,
+    "startsAt": null,
+    "expiresAt": null,
+    "isActive": true,
+    "createdByAdminId": "<id10>",
+    "createdAt": "<datetime>",
+    "updatedAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/admin/chat-subscriptions/vouchers/<id12>/toggle
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Da tat voucher.",
+  "data": {
+    "voucherId": "<id12>",
+    "code": "MINUS15K",
+    "name": "Voucher MINUS15K",
+    "description": "Test",
+    "discountType": "FixedAmount",
+    "discountValue": 15000.00,
+    "maxDiscountAmount": null,
+    "minOrderAmount": 0.00,
+    "usageLimit": null,
+    "usedCount": 0,
+    "reservedCount": 0,
+    "startsAt": null,
+    "expiresAt": null,
+    "isActive": false,
+    "createdByAdminId": "<id10>",
+    "createdAt": "<datetime>",
+    "updatedAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/chat/subscription/payments
+409
+{
+  "success": false,
+  "statusCode": 409,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Voucher khong kha dung hoac da het han."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/chat/subscription/payments
+404
+{
+  "success": false,
+  "statusCode": 404,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Khong tim thay voucher."
+  ],
+  "timestamp": "<utc>"
+}
+
+# A reserved voucher is released when its payment is replaced and used when it is paid
+
+### POST /api/chat/subscription/payments
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Da tao yeu cau thanh toan subscription.",
+  "data": {
+    "paymentId": "<id13>",
+    "petId": null,
+    "petName": null,
+    "planCode": "premium",
+    "planName": "Premium",
+    "status": "Pending",
+    "amount": 49500.00,
+    "originalAmount": 99000.00,
+    "discountPercent": 30,
+    "discountAmount": 49500,
+    "voucherCode": "SAVE20",
+    "discountLabel": "Early-bird 30% + Voucher SAVE20",
+    "currency": "VND",
+    "provider": "SePay",
+    "paymentReference": "<code14>",
+    "qrCodeUrl": "https://qr.sepay.vn/img?acc=0011223344&bank=TPB&amount=49500&des=<code14>",
+    "bankAccountNo": "0011223344",
+    "bankCode": "TPB",
+    "expiresAt": "<utc>",
+    "paidAt": null,
+    "subscriptionId": null
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/chat/subscription/payments
+409
+{
+  "success": false,
+  "statusCode": 409,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Voucher da het luot dung hoac khong con kha dung."
+  ],
+  "timestamp": "<utc>"
+}
+
+### GET /api/admin/chat-subscriptions/vouchers
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [
+    {
+      "voucherId": "<id12>",
+      "code": "MINUS15K",
+      "name": "Voucher MINUS15K",
+      "description": "Test",
+      "discountType": "FixedAmount",
+      "discountValue": 15000.00,
+      "maxDiscountAmount": null,
+      "minOrderAmount": 0.00,
+      "usageLimit": null,
+      "usedCount": 0,
+      "reservedCount": 0,
+      "startsAt": null,
+      "expiresAt": null,
+      "isActive": false,
+      "createdByAdminId": "<id10>",
+      "createdAt": "<datetime>",
+      "updatedAt": "<datetime>"
+    },
+    {
+      "voucherId": "<id11>",
+      "code": "FREE100",
+      "name": "Voucher FREE100",
+      "description": "Test",
+      "discountType": "FixedAmount",
+      "discountValue": 10000000.00,
+      "maxDiscountAmount": null,
+      "minOrderAmount": 0.00,
+      "usageLimit": null,
+      "usedCount": 0,
+      "reservedCount": 0,
+      "startsAt": null,
+      "expiresAt": null,
+      "isActive": true,
+      "createdByAdminId": "<id10>",
+      "createdAt": "<datetime>",
+      "updatedAt": "<datetime>"
+    },
+    {
+      "voucherId": "<id9>",
+      "code": "SAVE20",
+      "name": "Voucher SAVE20",
+      "description": "Test",
+      "discountType": "Percent",
+      "discountValue": 20.00,
+      "maxDiscountAmount": null,
+      "minOrderAmount": 0.00,
+      "usageLimit": 1,
+      "usedCount": 0,
+      "reservedCount": 1,
+      "startsAt": null,
+      "expiresAt": null,
+      "isActive": true,
+      "createdByAdminId": "<id10>",
+      "createdAt": "<datetime>",
+      "updatedAt": "<datetime>"
+    }
+  ],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/chat/subscription/payments
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Da tao yeu cau thanh toan subscription.",
+  "data": {
+    "paymentId": "<id15>",
+    "petId": null,
+    "petName": null,
+    "planCode": "premium",
+    "planName": "Premium",
+    "status": "Pending",
+    "amount": 69300.00,
+    "originalAmount": 99000.00,
+    "discountPercent": 30,
+    "discountAmount": 29700,
+    "voucherCode": null,
+    "discountLabel": "Early-bird 30%",
+    "currency": "VND",
+    "provider": "SePay",
+    "paymentReference": "<code16>",
+    "qrCodeUrl": "https://qr.sepay.vn/img?acc=0011223344&bank=TPB&amount=69300&des=<code16>",
+    "bankAccountNo": "0011223344",
+    "bankCode": "TPB",
+    "expiresAt": "<utc>",
+    "paidAt": null,
+    "subscriptionId": null
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/admin/chat-subscriptions/vouchers
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [
+    {
+      "voucherId": "<id12>",
+      "code": "MINUS15K",
+      "name": "Voucher MINUS15K",
+      "description": "Test",
+      "discountType": "FixedAmount",
+      "discountValue": 15000.00,
+      "maxDiscountAmount": null,
+      "minOrderAmount": 0.00,
+      "usageLimit": null,
+      "usedCount": 0,
+      "reservedCount": 0,
+      "startsAt": null,
+      "expiresAt": null,
+      "isActive": false,
+      "createdByAdminId": "<id10>",
+      "createdAt": "<datetime>",
+      "updatedAt": "<datetime>"
+    },
+    {
+      "voucherId": "<id11>",
+      "code": "FREE100",
+      "name": "Voucher FREE100",
+      "description": "Test",
+      "discountType": "FixedAmount",
+      "discountValue": 10000000.00,
+      "maxDiscountAmount": null,
+      "minOrderAmount": 0.00,
+      "usageLimit": null,
+      "usedCount": 0,
+      "reservedCount": 0,
+      "startsAt": null,
+      "expiresAt": null,
+      "isActive": true,
+      "createdByAdminId": "<id10>",
+      "createdAt": "<datetime>",
+      "updatedAt": "<datetime>"
+    },
+    {
+      "voucherId": "<id9>",
+      "code": "SAVE20",
+      "name": "Voucher SAVE20",
+      "description": "Test",
+      "discountType": "Percent",
+      "discountValue": 20.00,
+      "maxDiscountAmount": null,
+      "minOrderAmount": 0.00,
+      "usageLimit": 1,
+      "usedCount": 0,
+      "reservedCount": 0,
+      "startsAt": null,
+      "expiresAt": null,
+      "isActive": true,
+      "createdByAdminId": "<id10>",
+      "createdAt": "<datetime>",
+      "updatedAt": "<datetime>"
+    }
+  ],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/chat/subscription/payments
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Da tao yeu cau thanh toan subscription.",
+  "data": {
+    "paymentId": "<id17>",
+    "petId": null,
+    "petName": null,
+    "planCode": "premium",
+    "planName": "Premium",
+    "status": "Pending",
+    "amount": 49500.00,
+    "originalAmount": 99000.00,
+    "discountPercent": 30,
+    "discountAmount": 49500,
+    "voucherCode": "SAVE20",
+    "discountLabel": "Early-bird 30% + Voucher SAVE20",
+    "currency": "VND",
+    "provider": "SePay",
+    "paymentReference": "<code18>",
+    "qrCodeUrl": "https://qr.sepay.vn/img?acc=0011223344&bank=TPB&amount=49500&des=<code18>",
+    "bankAccountNo": "0011223344",
+    "bankCode": "TPB",
+    "expiresAt": "<utc>",
+    "paidAt": null,
+    "subscriptionId": null
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/webhooks/sepay
+200
+{
+  "success": true
+}
+
+### GET /api/chat/subscription/status
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "currentPlanCode": "premium",
+    "currentPlanName": "Premium",
+    "selectedPetId": null,
+    "subscriptionId": "<id8>",
+    "isPremium": true,
+    "subscriptionExpiresAt": "<datetime>",
+    "canSend": true,
+    "blockReason": null,
+    "usage": {
+      "usedMessages": 0,
+      "remainingMessages": 500,
+      "monthlyMessageQuota": 500,
+      "monthlyTokenQuota": 1000000,
+      "usedTokens": 0,
+      "resetAt": "<datetime>"
+    },
+    "capabilities": {
+      "priorityLevel": 10,
+      "deepRagEnabled": true,
+      "imageUploadEnabled": true,
+      "maxImageUploadsPerMonth": 30
+    },
+    "plans": [
+      {
+        "planId": "<id1>",
+        "code": "free",
+        "name": "Free",
+        "description": "Trò chuyện cùng PetOmi AI miễn phí, có giới hạn lượt nhắn mỗi tháng.",
+        "priceMonthly": 0.00,
+        "billingCycleDays": 30,
+        "monthlyMessageQuota": 20,
+        "monthlyTokenQuota": 100000,
+        "priorityLevel": 0,
+        "deepRagEnabled": false,
+        "imageUploadEnabled": false,
+        "maxImageUploadsPerMonth": 0,
+        "isActive": true,
+        "sortOrder": 1
+      },
+      {
+        "planId": "<id2>",
+        "code": "premium",
+        "name": "Premium",
+        "description": "Một gói dùng chung cho tất cả thú cưng của bạn: nhiều lượt nhắn hơn, phản hồi nhanh hơn, tư vấn sâu theo hồ sơ và gửi được ảnh cho AI xem.",
+        "priceMonthly": 99000.00,
+        "billingCycleDays": 30,
+        "monthlyMessageQuota": 500,
+        "monthlyTokenQuota": 1000000,
+        "priorityLevel": 10,
+        "deepRagEnabled": true,
+        "imageUploadEnabled": true,
+        "maxImageUploadsPerMonth": 30,
+        "isActive": true,
+        "sortOrder": 2
+      }
+    ],
+    "ownerPetSubscriptions": [
+      {
+        "subscriptionId": "<id8>",
+        "petId": null,
+        "petName": null,
+        "planCode": "premium",
+        "planName": "Premium",
+        "status": "Active",
+        "startsAt": "<datetime>",
+        "expiresAt": "<datetime>",
+        "isUsable": true
+      }
+    ]
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/chat/subscription/payments
+409
+{
+  "success": false,
+  "statusCode": 409,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Voucher khong kha dung hoac da het han."
+  ],
+  "timestamp": "<utc>"
+}
+
+# An expired payment releases its voucher and can no longer be paid
+
+### POST /api/chat/subscription/payments
+409
+{
+  "success": false,
+  "statusCode": 409,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Voucher khong kha dung hoac da het han."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/admin/chat-subscriptions/vouchers/<id12>/toggle
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Da bat voucher.",
+  "data": {
+    "voucherId": "<id12>",
+    "code": "MINUS15K",
+    "name": "Voucher MINUS15K",
+    "description": "Test",
+    "discountType": "FixedAmount",
+    "discountValue": 15000.00,
+    "maxDiscountAmount": null,
+    "minOrderAmount": 0.00,
+    "usageLimit": null,
+    "usedCount": 0,
+    "reservedCount": 0,
+    "startsAt": null,
+    "expiresAt": null,
+    "isActive": true,
+    "createdByAdminId": "<id10>",
+    "createdAt": "<datetime>",
+    "updatedAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/chat/subscription/payments
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Da tao yeu cau thanh toan subscription.",
+  "data": {
+    "paymentId": "<id19>",
+    "petId": null,
+    "petName": null,
+    "planCode": "premium",
+    "planName": "Premium",
+    "status": "Pending",
+    "amount": 54300.00,
+    "originalAmount": 99000.00,
+    "discountPercent": 30,
+    "discountAmount": 44700.00,
+    "voucherCode": "MINUS15K",
+    "discountLabel": "Early-bird 30% + Voucher MINUS15K",
+    "currency": "VND",
+    "provider": "SePay",
+    "paymentReference": "<code20>",
+    "qrCodeUrl": "https://qr.sepay.vn/img?acc=0011223344&bank=TPB&amount=54300&des=<code20>",
+    "bankAccountNo": "0011223344",
+    "bankCode": "TPB",
+    "expiresAt": "<utc>",
+    "paidAt": null,
+    "subscriptionId": null
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/webhooks/sepay
+200
+{
+  "success": true
+}
+
+### GET /api/chat/subscription/payments/<id19>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "paymentId": "<id19>",
+    "petId": null,
+    "petName": null,
+    "planCode": "premium",
+    "planName": "Premium",
+    "status": "Expired",
+    "amount": 54300.00,
+    "originalAmount": 99000.00,
+    "discountPercent": 0,
+    "discountAmount": 44700.00,
+    "voucherCode": "MINUS15K",
+    "discountLabel": "Voucher MINUS15K",
+    "currency": "VND",
+    "provider": "SePay",
+    "paymentReference": "<code20>",
+    "qrCodeUrl": "https://qr.sepay.vn/img?acc=0011223344&bank=TPB&amount=54300&des=<code20>",
+    "bankAccountNo": "0011223344",
+    "bankCode": "TPB",
+    "expiresAt": "<utc>",
+    "paidAt": null,
+    "subscriptionId": null
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# A trial is given once, and only before the first purchase
+
+### POST /api/promotions/trial/activate
+409
+{
+  "success": false,
+  "statusCode": 409,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Ban dang co goi Premium dang hoat dong."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/promotions/trial/activate
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Da kich hoat dung thu Premium.",
+  "data": {
+    "subscriptionId": "<id21>",
+    "expiresAt": "<utc>",
+    "trialDays": 7
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/promotions/trial/activate
+409
+{
+  "success": false,
+  "statusCode": 409,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Ban da su dung uu dai dung thu truoc do."
+  ],
+  "timestamp": "<utc>"
+}
+
+### GET /api/promotions/offers
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "trialEnabled": true,
+    "trialDays": 7,
+    "trialAlreadyUsed": true,
+    "trialEligible": false,
+    "earlyBirdEnabled": true,
+    "earlyBirdDiscountPercent": 30,
+    "earlyBirdCycles": 3,
+    "earlyBirdEligible": true,
+    "referralEnabled": true,
+    "referralBonusMessages": 20,
+    "referralCode": "<referralCode>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# A full discount needs no transfer and extends the subscription
+
+### POST /api/chat/subscription/payments
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Da tao yeu cau thanh toan subscription.",
+  "data": {
+    "paymentId": "<id22>",
+    "petId": null,
+    "petName": null,
+    "planCode": "premium",
+    "planName": "Premium",
+    "status": "Paid",
+    "amount": 0,
+    "originalAmount": 99000.00,
+    "discountPercent": 30,
+    "discountAmount": 99000.00,
+    "voucherCode": "FREE100",
+    "discountLabel": "Early-bird 30% + Voucher FREE100",
+    "currency": "VND",
+    "provider": "Manual",
+    "paymentReference": "<code23>",
+    "qrCodeUrl": "",
+    "bankAccountNo": "",
+    "bankCode": "",
+    "expiresAt": "<utc>",
+    "paidAt": "<utc>",
+    "subscriptionId": "<id21>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/chat/subscription/status
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "currentPlanCode": "premium",
+    "currentPlanName": "Premium",
+    "selectedPetId": null,
+    "subscriptionId": "<id21>",
+    "isPremium": true,
+    "subscriptionExpiresAt": "<datetime>",
+    "canSend": true,
+    "blockReason": null,
+    "usage": {
+      "usedMessages": 0,
+      "remainingMessages": 500,
+      "monthlyMessageQuota": 500,
+      "monthlyTokenQuota": 1000000,
+      "usedTokens": 0,
+      "resetAt": "<datetime>"
+    },
+    "capabilities": {
+      "priorityLevel": 10,
+      "deepRagEnabled": true,
+      "imageUploadEnabled": true,
+      "maxImageUploadsPerMonth": 30
+    },
+    "plans": [
+      {
+        "planId": "<id1>",
+        "code": "free",
+        "name": "Free",
+        "description": "Trò chuyện cùng PetOmi AI miễn phí, có giới hạn lượt nhắn mỗi tháng.",
+        "priceMonthly": 0.00,
+        "billingCycleDays": 30,
+        "monthlyMessageQuota": 20,
+        "monthlyTokenQuota": 100000,
+        "priorityLevel": 0,
+        "deepRagEnabled": false,
+        "imageUploadEnabled": false,
+        "maxImageUploadsPerMonth": 0,
+        "isActive": true,
+        "sortOrder": 1
+      },
+      {
+        "planId": "<id2>",
+        "code": "premium",
+        "name": "Premium",
+        "description": "Một gói dùng chung cho tất cả thú cưng của bạn: nhiều lượt nhắn hơn, phản hồi nhanh hơn, tư vấn sâu theo hồ sơ và gửi được ảnh cho AI xem.",
+        "priceMonthly": 99000.00,
+        "billingCycleDays": 30,
+        "monthlyMessageQuota": 500,
+        "monthlyTokenQuota": 1000000,
+        "priorityLevel": 10,
+        "deepRagEnabled": true,
+        "imageUploadEnabled": true,
+        "maxImageUploadsPerMonth": 30,
+        "isActive": true,
+        "sortOrder": 2
+      }
+    ],
+    "ownerPetSubscriptions": [
+      {
+        "subscriptionId": "<id21>",
+        "petId": null,
+        "petName": null,
+        "planCode": "premium",
+        "planName": "Premium",
+        "status": "Active",
+        "startsAt": "<datetime>",
+        "expiresAt": "<datetime>",
+        "isUsable": true
+      }
+    ]
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Administration
+
+### DELETE /api/admin/chat-subscriptions/vouchers/<id11>
+409
+{
+  "success": false,
+  "statusCode": 409,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Voucher da co giao dich, chi co the tat de luu lich su thanh toan."
+  ],
+  "timestamp": "<utc>"
+}
+
+### GET /api/admin/chat-subscriptions?take=20
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "plans": [
+      {
+        "planId": "<id1>",
+        "code": "free",
+        "name": "Free",
+        "description": "Trò chuyện cùng PetOmi AI miễn phí, có giới hạn lượt nhắn mỗi tháng.",
+        "priceMonthly": 0.00,
+        "billingCycleDays": 30,
+        "monthlyMessageQuota": 20,
+        "monthlyTokenQuota": 100000,
+        "priorityLevel": 0,
+        "deepRagEnabled": false,
+        "imageUploadEnabled": false,
+        "maxImageUploadsPerMonth": 0,
+        "isActive": true,
+        "sortOrder": 1
+      },
+      {
+        "planId": "<id2>",
+        "code": "premium",
+        "name": "Premium",
+        "description": "Một gói dùng chung cho tất cả thú cưng của bạn: nhiều lượt nhắn hơn, phản hồi nhanh hơn, tư vấn sâu theo hồ sơ và gửi được ảnh cho AI xem.",
+        "priceMonthly": 99000.00,
+        "billingCycleDays": 30,
+        "monthlyMessageQuota": 500,
+        "monthlyTokenQuota": 1000000,
+        "priorityLevel": 10,
+        "deepRagEnabled": true,
+        "imageUploadEnabled": true,
+        "maxImageUploadsPerMonth": 30,
+        "isActive": true,
+        "sortOrder": 2
+      }
+    ],
+    "subscriptions": [
+      {
+        "subscriptionId": "<id21>",
+        "scopeType": "OwnerPet",
+        "ownerUserId": "<id24>",
+        "ownerName": "other Nguyen",
+        "ownerEmail": "other@petomi.test",
+        "petId": null,
+        "petName": null,
+        "clinicId": null,
+        "clinicName": null,
+        "planCode": "premium",
+        "planName": "Premium",
+        "status": "Active",
+        "startsAt": "<datetime>",
+        "expiresAt": "<datetime>",
+        "isActive": true,
+        "createdAt": "<datetime>"
+      },
+      {
+        "subscriptionId": "<id8>",
+        "scopeType": "OwnerPet",
+        "ownerUserId": "<id25>",
+        "ownerName": "buyer Nguyen",
+        "ownerEmail": "buyer@petomi.test",
+        "petId": null,
+        "petName": null,
+        "clinicId": null,
+        "clinicName": null,
+        "planCode": "premium",
+        "planName": "Premium",
+        "status": "Active",
+        "startsAt": "<datetime>",
+        "expiresAt": "<datetime>",
+        "isActive": true,
+        "createdAt": "<datetime>"
+      }
+    ],
+    "payments": [
+      {
+        "paymentId": "<id22>",
+        "ownerUserId": "<id24>",
+        "ownerName": "other Nguyen",
+        "ownerEmail": "other@petomi.test",
+        "petId": null,
+        "petName": null,
+        "planCode": "premium",
+        "planName": "Premium",
+        "status": "Paid",
+        "amount": 0.00,
+        "originalAmount": 99000.00,
+        "discountAmount": 99000.00,
+        "voucherCode": "FREE100",
+        "currency": "VND",
+        "provider": "Manual",
+        "paymentReference": "<code23>",
+        "providerTransactionId": null,
+        "paidAt": "<datetime>",
+        "expiresAt": "<datetime>",
+        "createdAt": "<datetime>"
+      },
+      {
+        "paymentId": "<id17>",
+        "ownerUserId": "<id25>",
+        "ownerName": "buyer Nguyen",
+        "ownerEmail": "buyer@petomi.test",
+        "petId": null,
+        "petName": null,
+        "planCode": "premium",
+        "planName": "Premium",
+        "status": "Paid",
+        "amount": 49500.00,
+        "originalAmount": 99000.00,
+        "discountAmount": 49500.00,
+        "voucherCode": "SAVE20",
+        "currency": "VND",
+        "provider": "SePay",
+        "paymentReference": "<code18>",
+        "providerTransactionId": "1007",
+        "paidAt": "<datetime>",
+        "expiresAt": "<datetime>",
+        "createdAt": "<datetime>"
+      },
+      {
+        "paymentId": "<id15>",
+        "ownerUserId": "<id25>",
+        "ownerName": "buyer Nguyen",
+        "ownerEmail": "buyer@petomi.test",
+        "petId": null,
+        "petName": null,
+        "planCode": "premium",
+        "planName": "Premium",
+        "status": "Cancelled",
+        "amount": 69300.00,
+        "originalAmount": 99000.00,
+        "discountAmount": 29700.00,
+        "voucherCode": null,
+        "currency": "VND",
+        "provider": "SePay",
+        "paymentReference": "<code16>",
+        "providerTransactionId": null,
+        "paidAt": null,
+        "expiresAt": "<datetime>",
+        "createdAt": "<datetime>"
+      },
+      {
+        "paymentId": "<id13>",
+        "ownerUserId": "<id25>",
+        "ownerName": "buyer Nguyen",
+        "ownerEmail": "buyer@petomi.test",
+        "petId": null,
+        "petName": null,
+        "planCode": "premium",
+        "planName": "Premium",
+        "status": "Cancelled",
+        "amount": 49500.00,
+        "originalAmount": 99000.00,
+        "discountAmount": 49500.00,
+        "voucherCode": "SAVE20",
+        "currency": "VND",
+        "provider": "SePay",
+        "paymentReference": "<code14>",
+        "providerTransactionId": null,
+        "paidAt": null,
+        "expiresAt": "<datetime>",
+        "createdAt": "<datetime>"
+      },
+      {
+        "paymentId": "<id6>",
+        "ownerUserId": "<id25>",
+        "ownerName": "buyer Nguyen",
+        "ownerEmail": "buyer@petomi.test",
+        "petId": "<id3>",
+        "petName": "Milo",
+        "planCode": "premium",
+        "planName": "Premium",
+        "status": "Paid",
+        "amount": 69300.00,
+        "originalAmount": 99000.00,
+        "discountAmount": 29700.00,
+        "voucherCode": null,
+        "currency": "VND",
+        "provider": "SePay",
+        "paymentReference": "<code7>",
+        "providerTransactionId": "1006",
+        "paidAt": "<datetime>",
+        "expiresAt": "<datetime>",
+        "createdAt": "<datetime>"
+      },
+      {
+        "paymentId": "<id4>",
+        "ownerUserId": "<id25>",
+        "ownerName": "buyer Nguyen",
+        "ownerEmail": "buyer@petomi.test",
+        "petId": null,
+        "petName": null,
+        "planCode": "premium",
+        "planName": "Premium",
+        "status": "Cancelled",
+        "amount": 69300.00,
+        "originalAmount": 99000.00,
+        "discountAmount": 29700.00,
+        "voucherCode": null,
+        "currency": "VND",
+        "provider": "SePay",
+        "paymentReference": "<code5>",
+        "providerTransactionId": null,
+        "paidAt": null,
+        "expiresAt": "<datetime>",
+        "createdAt": "<datetime>"
+      },
+      {
+        "paymentId": "<id19>",
+        "ownerUserId": "<id24>",
+        "ownerName": "other Nguyen",
+        "ownerEmail": "other@petomi.test",
+        "petId": null,
+        "petName": null,
+        "planCode": "premium",
+        "planName": "Premium",
+        "status": "Expired",
+        "amount": 54300.00,
+        "originalAmount": 99000.00,
+        "discountAmount": 44700.00,
+        "voucherCode": "MINUS15K",
+        "currency": "VND",
+        "provider": "SePay",
+        "paymentReference": "<code20>",
+        "providerTransactionId": null,
+        "paidAt": null,
+        "expiresAt": "<datetime>",
+        "createdAt": "<datetime>"
+      }
+    ],
+    "vouchers": [
+      {
+        "voucherId": "<id12>",
+        "code": "MINUS15K",
+        "name": "Voucher MINUS15K",
+        "description": "Test",
+        "discountType": "FixedAmount",
+        "discountValue": 15000.00,
+        "maxDiscountAmount": null,
+        "minOrderAmount": 0.00,
+        "usageLimit": null,
+        "usedCount": 0,
+        "reservedCount": 0,
+        "startsAt": null,
+        "expiresAt": null,
+        "isActive": true,
+        "createdByAdminId": "<id10>",
+        "createdAt": "<datetime>",
+        "updatedAt": "<datetime>"
+      },
+      {
+        "voucherId": "<id11>",
+        "code": "FREE100",
+        "name": "Voucher FREE100",
+        "description": "Test",
+        "discountType": "FixedAmount",
+        "discountValue": 10000000.00,
+        "maxDiscountAmount": null,
+        "minOrderAmount": 0.00,
+        "usageLimit": null,
+        "usedCount": 1,
+        "reservedCount": 0,
+        "startsAt": null,
+        "expiresAt": null,
+        "isActive": true,
+        "createdByAdminId": "<id10>",
+        "createdAt": "<datetime>",
+        "updatedAt": "<datetime>"
+      },
+      {
+        "voucherId": "<id9>",
+        "code": "SAVE20",
+        "name": "Voucher SAVE20",
+        "description": "Test",
+        "discountType": "Percent",
+        "discountValue": 20.00,
+        "maxDiscountAmount": null,
+        "minOrderAmount": 0.00,
+        "usageLimit": 1,
+        "usedCount": 1,
+        "reservedCount": 0,
+        "startsAt": null,
+        "expiresAt": null,
+        "isActive": true,
+        "createdByAdminId": "<id10>",
+        "createdAt": "<datetime>",
+        "updatedAt": "<datetime>"
+      }
+    ]
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/admin/chat-subscriptions/export
+200
+<application/vnd.openxmlformats-officedocument.spreadsheetml.sheet>
+
+### GET /api/admin/chat-subscriptions/export?fromDate=<date>&toDate=<date>
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Ngày kết thúc phải bằng hoặc sau ngày bắt đầu."
+  ],
+  "timestamp": "<utc>"
+}

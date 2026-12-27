@@ -1,0 +1,13 @@
+<Project>
+
+  <!--
+    Shared by every project. Keep TargetFramework and package references in the .csproj files:
+    the Dockerfile restores from the .csproj files alone, before this file is copied.
+  -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <WarningsAsErrors>$(WarningsAsErrors);nullable</WarningsAsErrors>
+  </PropertyGroup>
+
+</Project>

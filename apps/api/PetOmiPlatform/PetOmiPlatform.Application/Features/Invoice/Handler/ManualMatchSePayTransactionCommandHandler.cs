@@ -42,7 +42,7 @@ namespace PetOmiPlatform.Application.Features.Invoice.Handler
             if (transaction.IsMatched)
                 throw new ConflictException("Giao dịch SePay này đã được xử lý.");
 
-            var invoice = await _invoiceRepository.GetByIdAsync(request.InvoiceId);
+            var invoice = await _invoiceRepository.GetByIdForUpdateAsync(request.InvoiceId);
             if (invoice == null)
                 throw new NotFoundException($"Không tìm thấy hóa đơn ID {request.InvoiceId}");
 

@@ -3,9 +3,6 @@ using PetOmiPlatform.Domain.Entities;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
 using PetOmiPlatform.Infrastructure.Mappers;
 using PetOmiPlatform.Infrastructure.Persistence.Contexts;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace PetOmiPlatform.Infrastructure.Persistence.Repositories
 {
@@ -24,21 +21,6 @@ namespace PetOmiPlatform.Infrastructure.Persistence.Repositories
                     d.DeviceFingerprint == fingerprint);
 
             return entity?.ToDomain();
-        }
-
-        public async Task<UserDeviceDomain?> GetByIdAsync(Guid deviceId)
-        {
-            var entity = await _context.UserDevices.FindAsync(deviceId);
-            return entity?.ToDomain();
-        }
-
-        public async Task<List<UserDeviceDomain>> GetByUserIdAsync(Guid userId)
-        {
-            var entities = await _context.UserDevices
-                .Where(d => d.UserId == userId)
-                .ToListAsync();
-
-            return entities.Select(e => e.ToDomain()).ToList();
         }
 
         public async Task AddAsync(UserDeviceDomain device)

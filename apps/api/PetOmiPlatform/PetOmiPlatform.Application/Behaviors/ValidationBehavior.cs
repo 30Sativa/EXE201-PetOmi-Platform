@@ -1,8 +1,5 @@
 ﻿using FluentValidation;
 using MediatR;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace PetOmiPlatform.Application.Behaviors
 {
@@ -34,12 +31,6 @@ namespace PetOmiPlatform.Application.Behaviors
 
             if (failures.Count > 0)
             {
-                foreach (var failure in failures)
-                {
-                    Console.WriteLine(
-                        $"Property: {failure.PropertyName}, Error: {failure.ErrorMessage}");
-                }
-
                 throw new Exceptions.ValidationException(failures);
             }
 

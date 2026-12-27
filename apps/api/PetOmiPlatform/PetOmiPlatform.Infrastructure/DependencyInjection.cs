@@ -1,64 +1,110 @@
 
 
 
+using System.Text;
 using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Hosting;
-
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
-using PetOmiPlatform.Application.Interfaces;
+using PetOmiPlatform.Application.Features.Admin.Interfaces;
 using PetOmiPlatform.Application.Features.PetAi.Interfaces;
-using PetOmiPlatform.Domain.Interfaces;
+using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
 using PetOmiPlatform.Domain.Interfaces.Services;
+using PetOmiPlatform.Infrastructure.BackgroundServices;
 using PetOmiPlatform.Infrastructure.Common.Settings;
-using PetOmiPlatform.Infrastructure.External;
 using PetOmiPlatform.Infrastructure.Persistence.Contexts;
 using PetOmiPlatform.Infrastructure.Persistence.Repositories;
-using PetOmiPlatform.Infrastructure.Persistence.UnitOfWork;
 using PetOmiPlatform.Infrastructure.Persistence.Repositories.PetAi;
+using PetOmiPlatform.Infrastructure.Persistence.UnitOfWork;
 using PetOmiPlatform.Infrastructure.Security.Jwt;
 using PetOmiPlatform.Infrastructure.Security.PasswordHasher;
 using PetOmiPlatform.Infrastructure.Security.Token;
 using PetOmiPlatform.Infrastructure.Services;
 using Resend;
-using System.Text;
 
 namespace PetOmiPlatform.Infrastructure
 {
     public static class DependencyInjection
     {
-        private const string GoogleExternalCookieScheme = "GoogleExternal";
-
         public static IServiceCollection AddInfrastructure(
             this IServiceCollection services,
             IConfiguration configuration,
             IWebHostEnvironment environment)
         {
-            // DbContext
+            services.AddPersistence(configuration);
+            services.AddSignIn(configuration, environment);
+            services.AddExternalServices(configuration);
+            services.AddBackgroundWork(configuration);
+
+            return services;
+        }
+
+        private static void AddPersistence(this IServiceCollection services, IConfiguration configuration)
+        {
             services.AddDbContext<PetOmniDbContext>(options =>
                 options.UseSqlServer(
                     configuration.GetConnectionString("DefaultConnection")));
+            services.AddScoped<IUnitOfWork, UnitOfWork>();
 
+            services.AddScoped<IAppointmentRepository, AppointmentRepository>();
+            services.AddScoped<IAuditLogRepository, AuditLogRepository>();
+            services.AddScoped<IChatMessageRepository, ChatMessageRepository>();
+            services.AddScoped<IChatSubscriptionPaymentRepository, ChatSubscriptionPaymentRepository>();
+            services.AddScoped<IChatSubscriptionPlanRepository, ChatSubscriptionPlanRepository>();
+            services.AddScoped<IChatSubscriptionReportRepository, ChatSubscriptionReportRepository>();
+            services.AddScoped<IChatSubscriptionRepository, ChatSubscriptionRepository>();
+            services.AddScoped<IChatSubscriptionVoucherRepository, ChatSubscriptionVoucherRepository>();
+            services.AddScoped<IClinicPaymentAccountRepository, ClinicPaymentAccountRepository>();
+            services.AddScoped<IClinicRepository, ClinicRepository>();
+            services.AddScoped<IClinicReviewRepository, ClinicReviewRepository>();
+            services.AddScoped<IClinicServiceRepository, ClinicServiceRepository>();
+            services.AddScoped<IConversationRepository, ConversationRepository>();
+            services.AddScoped<IDoctorScheduleRepository, DoctorScheduleRepository>();
+            services.AddScoped<IEmailVerificationTokenRepository, EmailVerificationTokenRepository>();
+            services.AddScoped<IExternalLoginRepository, ExternalLoginRepository>();
+            services.AddScoped<IInventoryRepository, InventoryRepository>();
+            services.AddScoped<IInvoiceRepository, InvoiceRepository>();
+            services.AddScoped<IMedicalExaminationRepository, MedicalExaminationRepository>();
+            services.AddScoped<IOrderRepository, OrderRepository>();
+            services.AddScoped<IPasswordResetTokenRepository, PasswordResetTokenRepository>();
+            services.AddScoped<IPaymentTransactionRepository, PaymentTransactionRepository>();
+            services.AddScoped<IPetAiRepository, PetAiRepository>();
+            services.AddScoped<IPetHealthProfileRepository, PetHealthProfileRepository>();
+            services.AddScoped<IPetHealthShareAccessLogRepository, PetHealthShareAccessLogRepository>();
+            services.AddScoped<IPetHealthShareTokenRepository, PetHealthShareTokenRepository>();
+            services.AddScoped<IPetMedicalRecordRepository, PetMedicalRecordRepository>();
+            services.AddScoped<IPetPhotoRepository, PetPhotoRepository>();
+            services.AddScoped<IPetRepository, PetRepository>();
+            services.AddScoped<IPetUserAccessRepository, PetUserAccessRepository>();
+            services.AddScoped<IPetWeightLogRepository, PetWeightLogRepository>();
+            services.AddScoped<IPrescriptionRepository, PrescriptionRepository>();
+            services.AddScoped<IReferralRepository, ReferralRepository>();
+            services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+            services.AddScoped<IReminderPreferenceRepository, ReminderPreferenceRepository>();
+            services.AddScoped<IReminderRepository, ReminderRepository>();
+            services.AddScoped<IRoleRepository, RoleRepository>();
+            services.AddScoped<ISystemSettingRepository, SystemSettingRepository>();
+            services.AddScoped<IUserDeviceRepository, UserDeviceRepository>();
+            services.AddScoped<IUserProfileRepository, UserProfileRepository>();
+            services.AddScoped<IUserRepository, UserRepository>();
+            services.AddScoped<IUserRoleRepository, UserRoleRepository>();
+            services.AddScoped<IUserSessionRepository, UserSessionRepository>();
+            services.AddScoped<IVetClinicRepository, VetClinicRepository>();
+            services.AddScoped<IVetProfileRepository, VetProfileRepository>();
+            services.AddScoped<IWebsiteFeedbackRepository, WebsiteFeedbackRepository>();
 
-            // Jwt Settings
-            services.Configure<JwtSettings>(
-                configuration.GetSection("JwtSettings"));
+            services.AddScoped<IAdminUserBehaviorReader, AdminUserBehaviorReader>();
+            services.AddScoped<IAdminUserDemographicsReader, AdminUserDemographicsReader>();
+        }
 
-            // Cloudinary Settings
-            services.Configure<CloudinarySettings>(
-                configuration.GetSection("Cloudinary"));
-
-            // SePay settings
-            services.Configure<SePaySettings>(
-                configuration.GetSection("SePay"));
-
-            // Jwt
+        private static void AddSignIn(this IServiceCollection services, IConfiguration configuration, IWebHostEnvironment environment)
+        {
             var jwtSection = configuration.GetSection("JwtSettings");
             services.Configure<JwtSettings>(jwtSection);
             var googleSection = configuration.GetSection("Authentication:Google");
@@ -98,7 +144,7 @@ namespace PetOmiPlatform.Infrastructure
                             Encoding.UTF8.GetBytes(jwtSettings.Secret))
                     };
                 })
-                .AddCookie(GoogleExternalCookieScheme, options =>
+                .AddCookie(GoogleAuthSettings.ExternalCookieScheme, options =>
                 {
                     options.Cookie.Name = "PetOmi.Google.External";
                     options.ExpireTimeSpan = TimeSpan.FromMinutes(5);
@@ -114,7 +160,7 @@ namespace PetOmiPlatform.Infrastructure
                     options.ClientId = googleSettings.ClientId ?? string.Empty;
                     options.ClientSecret = googleSettings.ClientSecret ?? string.Empty;
                     options.CallbackPath = "/api/auth/google/signin";
-                    options.SignInScheme = GoogleExternalCookieScheme;
+                    options.SignInScheme = GoogleAuthSettings.ExternalCookieScheme;
                     options.SaveTokens = true;
                     options.CorrelationCookie.SameSite = SameSiteMode.Lax;
                     options.CorrelationCookie.SecurePolicy = environment.IsProduction()
@@ -122,118 +168,49 @@ namespace PetOmiPlatform.Infrastructure
                         : CookieSecurePolicy.SameAsRequest;
                 });
 
+            services.AddHttpContextAccessor();
+            services.AddScoped<ICurrentUserService, CurrentUserService>();
+            services.AddScoped<IJwtService, JwtService>();
+            services.AddScoped<IPasswordHasher, BcryptPasswordHasher>();
+            services.AddScoped<ITokenGenerator, TokenGenerator>();
+            services.AddHttpClient<IGoogleAuthService, GoogleAuthService>();
+        }
 
+        private static void AddExternalServices(this IServiceCollection services, IConfiguration configuration)
+        {
+            services.Configure<CloudinarySettings>(configuration.GetSection("Cloudinary"));
+            services.AddScoped<ICloudinaryService, CloudinaryService>();
 
+            services.Configure<SePaySettings>(configuration.GetSection("SePay"));
+            services.AddScoped<ISePayService, SePayService>();
 
-            // Resend
             services.Configure<ResendClientOptions>(options =>
             {
-                options.ApiToken = configuration["Resend:ApiKey"];
+                options.ApiToken = configuration["Resend:ApiKey"] ?? string.Empty;
             });
             services.AddHttpClient();
             services.AddTransient<ResendClient>();
-
-            // Repositories
-            services.AddScoped<IUserRepository, UserRepository>();
-            services.AddScoped<IAdminUserBehaviorReader, AdminUserBehaviorReader>();
-            services.AddScoped<IAdminUserDemographicsReader, AdminUserDemographicsReader>();
-            services.AddScoped<IPasswordHasher, BcryptPasswordHasher>();
-            services.AddScoped<IUnitOfWork, UnitOfWork>();
-            services.AddScoped<IJwtService, JwtService>();
-            services.AddScoped<ITokenGenerator, TokenGenerator>();
-            services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
-            services.AddScoped<IUserSessionRepository, UserSessionRepository>();
-            services.AddScoped<IUserDeviceRepository, UserDeviceRepository>();
-            services.AddScoped<IEmailVerificationTokenRepository, EmailVerificationTokenRepository>();
-            services.AddScoped<IPasswordResetTokenRepository, PasswordResetTokenRepository>();
-            services.AddScoped<IUserRoleRepository, UserRoleRepository>();
-            services.AddScoped<IRoleRepository, RoleRepository>();
-            services.AddScoped<IUserProfileRepository, UserProfileRepository>();
-            services.AddScoped<IVetProfileRepository, VetProfileRepository>();
-            services.AddScoped<IClinicRepository, ClinicRepository>();
-            services.AddScoped<IClinicReviewRepository, ClinicReviewRepository>();
-            services.AddScoped<IWebsiteFeedbackRepository, WebsiteFeedbackRepository>();
-            services.AddScoped<IClinicServiceRepository, ClinicServiceRepository>();
-            services.AddScoped<IDoctorScheduleRepository, DoctorScheduleRepository>();
-            services.AddScoped<IInventoryRepository, InventoryRepository>();
-            services.AddScoped<IVetClinicRepository, VetClinicRepository>();
-            services.AddScoped<IAppointmentRepository, AppointmentRepository>();
-            services.AddScoped<IAuditLogRepository, AuditLogRepository>();
-            services.AddScoped<ISystemSettingRepository, SystemSettingRepository>();
-            services.AddScoped<IPromotionSettingsService, Services.PromotionSettingsService>();
-            services.AddScoped<IReferralRepository, ReferralRepository>();
-            services.AddScoped<IPetRepository, PetRepository>();
-            services.AddScoped<IPetHealthProfileRepository, PetHealthProfileRepository>();
-            services.AddScoped<IPetWeightLogRepository, PetWeightLogRepository>();
-            services.AddScoped<IPetPhotoRepository, PetPhotoRepository>();
-            services.AddScoped<IPetMedicalRecordRepository, PetMedicalRecordRepository>();
-            services.AddScoped<IPetUserAccessRepository, PetUserAccessRepository>();
-            services.AddScoped<IPetHealthShareTokenRepository, PetHealthShareTokenRepository>();
-            services.AddScoped<IPetHealthShareAccessLogRepository, PetHealthShareAccessLogRepository>();
-            
-            // Sprint 5 - Clinic Visit Flow
-            services.AddScoped<IMedicalExaminationRepository, MedicalExaminationRepository>();
-            services.AddScoped<IPrescriptionRepository, PrescriptionRepository>();
-            services.AddScoped<IInvoiceRepository, InvoiceRepository>();
-            services.AddScoped<IOrderRepository, OrderRepository>();
-            services.AddScoped<IClinicPaymentAccountRepository, ClinicPaymentAccountRepository>();
-            services.AddScoped<IPaymentTransactionRepository, PaymentTransactionRepository>();
-            services.AddScoped<ISePayService, SePayService>();
-            
-            services.AddHttpContextAccessor();
-            services.AddScoped<ICurrentUserService, CurrentUserService>();
-            services.AddScoped<IExternalLoginRepository, ExternalLoginRepository>();
-            services.AddHttpClient<IGoogleAuthService, GoogleAuthService>();
-            // Services
             services.AddScoped<IEmailService, EmailService>();
-            services.AddScoped<ICloudinaryService, CloudinaryService>();
+
             services.AddScoped<IPetAvatarService, PetAvatarService>();
             services.AddScoped<IPetCodeGenerator, PetCodeGenerator>();
             services.AddScoped<IShareCodeHasher, ShareCodeHasher>();
+        }
 
-
-            // Reminders
-            services.AddScoped<IReminderRepository, ReminderRepository>();
-            services.AddScoped<IReminderPreferenceRepository, ReminderPreferenceRepository>();
-            services.AddScoped<IReminderAutoCreator, ReminderAutoCreator>();
-            services.AddScoped<INotificationDispatcher, NotificationDispatcher>();
-
-            // Background services
-            var enableReminderProcessor = string.Equals(
-                configuration["ReminderProcessor:Enabled"],
-                "true",
-                StringComparison.OrdinalIgnoreCase);
-
-            if (enableReminderProcessor)
+        private static void AddBackgroundWork(this IServiceCollection services, IConfiguration configuration)
+        {
+            // One switch for both services that contact users on their own.
+            if (string.Equals(configuration["ReminderProcessor:Enabled"], "true", StringComparison.OrdinalIgnoreCase))
             {
-                services.AddHostedService<BackgroundServices.ReminderProcessorService>();
+                services.AddHostedService<ReminderProcessorService>();
+                services.AddHostedService<AbandonedUpgradeReminderService>();
             }
 
-            // Abandoned-upgrade nudge: nhac user Free het quota chua nang cap Premium.
-            // Dung chung cong tac bat/tat voi ReminderProcessor (mac dinh bat).
-            if (enableReminderProcessor)
-            {
-                services.AddHostedService<BackgroundServices.AbandonedUpgradeReminderService>();
-            }
-
-            // AI background worker
-            services.AddSingleton<IAiTaskQueue, BackgroundServices.AiTaskQueue>();
-            services.AddHostedService<BackgroundServices.AiBackgroundService>();
-
-            // AI Service client
+            services.AddSingleton<IAiTaskQueue, AiTaskQueue>();
             services.AddHttpClient("AiService");
-            services.AddScoped<IAiServiceClient, AiServiceClient>();
+            services.AddHostedService<AiBackgroundService>();
 
-            // Chat repositories
-            services.AddScoped<IConversationRepository, ConversationRepository>();
-            services.AddScoped<IChatMessageRepository, ChatMessageRepository>();
-            services.AddScoped<IChatSubscriptionRepository, ChatSubscriptionRepository>();
-            services.AddHostedService<BackgroundServices.ChatSubscriptionPaymentExpiryService>();
-
-            // Pet AI internal endpoints (for Python AI Service)
-            services.AddScoped<IPetAiRepository, PetAiRepository>();
-
-            return services;
+            services.AddHostedService<ChatSubscriptionPaymentExpiryService>();
         }
     }
 }

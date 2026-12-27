@@ -1,5 +1,4 @@
 using MediatR;
-using Microsoft.Extensions.Logging;
 using PetOmiPlatform.Application.Common.Interfaces;
 using PetOmiPlatform.Application.Interfaces;
 
@@ -9,12 +8,10 @@ namespace PetOmiPlatform.Application.Behaviors
         where TRequest : notnull
     {
         private readonly IUnitOfWork _uow;
-        private readonly ILogger<TransactionBehavior<TRequest, TResponse>> _logger;
 
-        public TransactionBehavior(IUnitOfWork uow, ILogger<TransactionBehavior<TRequest, TResponse>> logger)
+        public TransactionBehavior(IUnitOfWork uow)
         {
             _uow = uow;
-            _logger = logger;
         }
 
         public async Task<TResponse> Handle(
@@ -38,10 +35,8 @@ namespace PetOmiPlatform.Application.Behaviors
 
                 return response;
             }
-            catch (Exception ex)
+            catch
             {
-                _logger.LogError(ex, "Transaction failed for {Request}", typeof(TRequest).Name);
-
                 await _uow.RollbackTransactionAsync();
 
                 throw;

@@ -1,13 +1,9 @@
 using MediatR;
 using PetOmiPlatform.Application.Features.Pet.DTOs.Response;
+using PetOmiPlatform.Application.Features.Pet.Mappers;
 using PetOmiPlatform.Application.Features.Pet.Query;
 using PetOmiPlatform.Domain.Entities;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace PetOmiPlatform.Application.Features.Pet.Handler
 {
@@ -44,22 +40,7 @@ namespace PetOmiPlatform.Application.Features.Pet.Handler
 
             var allPets = ownedPets.Concat(sharedPets).DistinctBy(p => p.Id).ToList();
 
-            return allPets.Select(p => new PetResponse
-            {
-                PetId = p.Id,
-                OwnerUserId = p.OwnerUserId,
-                PublicPetCode = p.PublicPetCode,
-                Name = p.Name,
-                Species = p.Species,
-                Breed = p.Breed,
-                Gender = p.Gender,
-                DateOfBirth = p.DateOfBirth,
-                IsBirthDateEstimated = p.IsBirthDateEstimated,
-                AvatarUrl = p.AvatarUrl,
-                AvatarCloudinaryPublicId = p.AvatarCloudinaryPublicId,
-                CreatedAt = p.CreatedAt,
-                UpdatedAt = p.UpdatedAt
-            }).ToList();
+            return allPets.Select(p => p.ToResponse()).ToList();
         }
     }
 }

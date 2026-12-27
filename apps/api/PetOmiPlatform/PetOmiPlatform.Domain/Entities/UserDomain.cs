@@ -28,8 +28,10 @@ namespace PetOmiPlatform.Domain.Entities
         public bool IsSynthetic { get; private set; }
 
         // === Constructors ===
-        // Private constructor for EF Core and reconstitution
-        private UserDomain() { }
+        private UserDomain(Email email)
+        {
+            Email = email;
+        }
 
 
         // Factory method for creating a new user
@@ -60,10 +62,9 @@ namespace PetOmiPlatform.Domain.Entities
             bool isActive,
             bool isSynthetic)
         {
-            var user = new UserDomain
+            var user = new UserDomain(new Email(email))
             {
                 Id = id,
-                Email = new Email(email),
                 PasswordHash = passwordHash != null ? new PasswordHash(passwordHash) : null,
                 EmailVerified = emailVerified,
                 FailedLoginAttempts = failedLoginAttempts,
@@ -87,10 +88,9 @@ namespace PetOmiPlatform.Domain.Entities
 
         public static UserDomain CreateWithoutPassword(Email email)
         {
-            return new UserDomain
+            return new UserDomain(email)
             {
                 Id = Guid.NewGuid(),
-                Email = email,
                 PasswordHash = null,
                 EmailVerified = true,
                 CreatedAt = DateTime.UtcNow,
@@ -157,7 +157,7 @@ namespace PetOmiPlatform.Domain.Entities
             if (!EmailVerified)
                 throw new DomainException("Vui lòng xác minh email trước khi đăng nhập.");
             if (IsLocked())
-                throw new DomainException($"Tài khoản đang bị khoá đến {LockoutUntil.Value}.");
+                throw new DomainException($"Tài khoản đang bị khoá đến {LockoutUntil}.");
         }   
 
         public void ChangePassword(PasswordHash newPasswordHash)

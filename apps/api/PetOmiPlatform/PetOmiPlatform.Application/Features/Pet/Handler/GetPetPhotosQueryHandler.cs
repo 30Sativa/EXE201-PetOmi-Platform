@@ -1,14 +1,10 @@
 using MediatR;
 using PetOmiPlatform.Application.Exceptions;
 using PetOmiPlatform.Application.Features.Pet.DTOs.Response;
+using PetOmiPlatform.Application.Features.Pet.Mappers;
 using PetOmiPlatform.Application.Features.Pet.Query;
 using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace PetOmiPlatform.Application.Features.Pet.Handler
 {
@@ -37,17 +33,7 @@ namespace PetOmiPlatform.Application.Features.Pet.Handler
 
             var photos = await _photoRepository.GetByPetIdAsync(query.PetId);
 
-            return photos.Select(p => new PetPhotoResponse
-            {
-                PhotoId = p.Id,
-                PetId = p.PetId,
-                ImageUrl = p.ImageUrl,
-                CloudinaryPublicId = p.CloudinaryPublicId,
-                Caption = p.Caption,
-                IsAvatar = p.IsAvatar,
-                TakenAt = p.TakenAt,
-                CreatedAt = p.CreatedAt
-            }).ToList();
+            return photos.Select(p => p.ToResponse()).ToList();
         }
     }
 }

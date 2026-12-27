@@ -1,13 +1,11 @@
 using MediatR;
 using PetOmiPlatform.Application.Exceptions;
+using PetOmiPlatform.Application.Features.Clinic.Authorization;
 using PetOmiPlatform.Application.Features.Clinic.Command;
 using PetOmiPlatform.Application.Features.Clinic.DTOs.Response;
+using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Domain.Entities;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
-using PetOmiPlatform.Application.Interfaces;
-using System;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace PetOmiPlatform.Application.Features.Clinic.Handler
 {
@@ -34,10 +32,8 @@ namespace PetOmiPlatform.Application.Features.Clinic.Handler
         public async Task<DoctorScheduleResponse> Handle(
             SetDoctorScheduleCommand command, CancellationToken cancellationToken)
         {
-            var clinic = await _clinicRepo.GetByOwnerUserIdAsync(command.UserId)
-                ?? throw new NotFoundException("Không tìm thấy phòng khám.");
-            if (clinic.Id != command.ClinicId)
-                throw new ForbiddenException("Bạn không có quyền thao tác với phòng khám này.");
+            var ownClinic = await _clinicRepo.GetByOwnerUserIdAsync(command.UserId);
+            var clinic = ClinicRoleGuard.RequireOwnClinic(ownClinic, command.ClinicId);
             clinic.EnsureApproved();
 
             var vetClinic = await _vetClinicRepo.GetActiveByVetClinicIdAndClinicIdAsync(

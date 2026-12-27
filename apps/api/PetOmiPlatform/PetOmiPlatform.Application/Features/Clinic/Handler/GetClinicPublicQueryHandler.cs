@@ -1,7 +1,8 @@
 using MediatR;
 using PetOmiPlatform.Application.Exceptions;
-using PetOmiPlatform.Application.Features.Clinic.Command;
 using PetOmiPlatform.Application.Features.Clinic.DTOs.Response;
+using PetOmiPlatform.Application.Features.Clinic.Mappers;
+using PetOmiPlatform.Application.Features.Clinic.Query;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
 
 namespace PetOmiPlatform.Application.Features.Clinic.Handler
@@ -40,15 +41,7 @@ namespace PetOmiPlatform.Application.Features.Clinic.Handler
                 LogoUrl = clinic.LogoUrl,
                 Description = clinic.Description,
                 OpeningHours = clinic.OpeningHours,
-                Services = services.Select(s => new ClinicServiceResponse
-                {
-                    ServiceId = s.Id,
-                    ServiceName = s.ServiceName,
-                    Description = s.Description,
-                    Price = s.Price,
-                    DurationMins = s.DurationMins,
-                    IsActive = s.IsActive
-                }).ToList()
+                Services = services.Select(s => s.ToResponse()).ToList()
             };
         }
     }

@@ -8,6 +8,13 @@ namespace PetOmiPlatform.Domain.Interfaces.Repositories
         Task AddAsync(InvoiceDomain invoice);
         Task AddItemsAsync(IEnumerable<InvoiceItemDomain> items);
         Task<InvoiceDomain?> GetByIdAsync(Guid invoiceId);
+
+        /// <summary>
+        /// Reads an invoice in order to pay or cancel it. Others who do the same wait until the transaction ends
+        /// and then see the result.
+        /// </summary>
+        Task<InvoiceDomain?> GetByIdForUpdateAsync(Guid invoiceId);
+
         Task<InvoiceDomain?> GetByInvoiceCodeAsync(string invoiceCode);
         Task<InvoiceDomain?> GetByAppointmentIdAsync(Guid appointmentId);
         Task<InvoiceDomain?> GetByOrderIdAsync(Guid orderId);

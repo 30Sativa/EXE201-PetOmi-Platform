@@ -2,11 +2,10 @@ using MediatR;
 using PetOmiPlatform.Application.Exceptions;
 using PetOmiPlatform.Application.Features.Pet.Command;
 using PetOmiPlatform.Application.Features.Pet.DTOs.Response;
+using PetOmiPlatform.Application.Features.Pet.Mappers;
 using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Domain.Entities;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace PetOmiPlatform.Application.Features.Pet.Handler
 {
@@ -99,22 +98,7 @@ namespace PetOmiPlatform.Application.Features.Pet.Handler
                 await _cloudinaryService.DeleteAsync(oldAvatarPublicId, cancellationToken);
             }
 
-            return new PetResponse
-            {
-                PetId = pet.Id,
-                OwnerUserId = pet.OwnerUserId,
-                PublicPetCode = pet.PublicPetCode,
-                Name = pet.Name,
-                Species = pet.Species,
-                Breed = pet.Breed,
-                Gender = pet.Gender,
-                DateOfBirth = pet.DateOfBirth,
-                IsBirthDateEstimated = pet.IsBirthDateEstimated,
-                AvatarUrl = pet.AvatarUrl,
-                AvatarCloudinaryPublicId = pet.AvatarCloudinaryPublicId,
-                CreatedAt = pet.CreatedAt,
-                UpdatedAt = pet.UpdatedAt
-            };
+            return pet.ToResponse();
         }
     }
 }

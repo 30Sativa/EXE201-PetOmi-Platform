@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using PetOmiPlatform.API.Common;
+using PetOmiPlatform.API.Extensions;
 using PetOmiPlatform.Application.Common.Models;
 using PetOmiPlatform.Application.Features.PetHealthShare.DTOs.Request;
 using PetOmiPlatform.Application.Features.PetHealthShare.DTOs.Response;
@@ -33,7 +34,7 @@ namespace PetOmiPlatform.API.Controllers
         }
 
         [HttpPost("resolve")]
-        [EnableRateLimiting("HealthShareResolve")]
+        [EnableRateLimiting(RateLimitingExtensions.HealthShareResolve)]
         public async Task<IActionResult> ResolveHealthShare(
             Guid clinicId,
             [FromBody] ResolvePetHealthShareRequest request)

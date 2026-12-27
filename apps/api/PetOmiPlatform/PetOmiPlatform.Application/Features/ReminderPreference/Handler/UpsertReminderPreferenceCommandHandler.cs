@@ -1,13 +1,11 @@
 using MediatR;
 using PetOmiPlatform.Application.Features.ReminderPreference.Command;
 using PetOmiPlatform.Application.Features.ReminderPreference.DTOs.Response;
+using PetOmiPlatform.Application.Features.ReminderPreference.Mappers;
+using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Domain.Common.Enums;
 using PetOmiPlatform.Domain.Entities;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
-using PetOmiPlatform.Application.Interfaces;
-using System;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace PetOmiPlatform.Application.Features.ReminderPreference.Handler
 {
@@ -58,17 +56,7 @@ namespace PetOmiPlatform.Application.Features.ReminderPreference.Handler
 
             await _unitOfWork.SaveChangesAsync(ct);
 
-            return new ReminderPreferenceResponse
-            {
-                PreferenceId = pref.Id,
-                UserId = pref.UserId,
-                ReminderType = pref.ReminderType.ToString(),
-                IsEnabled = pref.IsEnabled,
-                RemindBeforeMinutes = pref.RemindBeforeMinutes,
-                Channel = pref.Channel,
-                CreatedAt = pref.CreatedAt,
-                UpdatedAt = pref.UpdatedAt
-            };
+            return pref.ToResponse();
         }
     }
 }

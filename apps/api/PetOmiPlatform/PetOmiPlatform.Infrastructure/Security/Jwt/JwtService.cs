@@ -1,14 +1,12 @@
-﻿using Microsoft.Extensions.Options;
+﻿using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Domain.Common.Constants;
 using PetOmiPlatform.Domain.Entities;
 using PetOmiPlatform.Infrastructure.Common.Settings;
-using System;
-using System.Collections.Generic;
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
-using System.Text;
 
 namespace PetOmiPlatform.Infrastructure.Security.Jwt
 {
@@ -18,10 +16,6 @@ namespace PetOmiPlatform.Infrastructure.Security.Jwt
 
         public JwtService(IOptions<JwtSettings> settings)
             => _settings = settings.Value;
-        public string GenerateToken(UserDomain user)
-        {
-            return GenerateTokenWithRole(user, RoleConstants.Owner);
-        }
 
         public string GenerateTokenWithRole(UserDomain user, string activeRole, Guid? activeClinicId = null)
         {

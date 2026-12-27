@@ -1,5 +1,5 @@
 using MediatR;
-using PetOmiPlatform.Application.Exceptions;
+using PetOmiPlatform.Application.Features.Clinic.Authorization;
 using PetOmiPlatform.Application.Features.Clinic.Command;
 using PetOmiPlatform.Application.Features.Clinic.DTOs.Response;
 using PetOmiPlatform.Application.Features.Clinic.Mappers;
@@ -29,10 +29,8 @@ namespace PetOmiPlatform.Application.Features.Clinic.Handler
         public async Task<InventoryItemResponse> Handle(
             AddInventoryItemCommand command, CancellationToken cancellationToken)
         {
-            var clinic = await _clinicRepo.GetByOwnerUserIdAsync(command.UserId)
-                ?? throw new NotFoundException("Không tìm thấy phòng khám.");
-            if (clinic.Id != command.ClinicId)
-                throw new ForbiddenException("Bạn không có quyền thao tác với phòng khám này.");
+            var ownClinic = await _clinicRepo.GetByOwnerUserIdAsync(command.UserId);
+            var clinic = ClinicRoleGuard.RequireOwnClinic(ownClinic, command.ClinicId);
             clinic.EnsureApproved();
 
             var item = InventoryItemDomain.Create(

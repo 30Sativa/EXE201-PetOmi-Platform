@@ -4,6 +4,7 @@ using PetOmiPlatform.Application.Features.Clinic.Authorization;
 using PetOmiPlatform.Application.Features.Invoice.Command;
 using PetOmiPlatform.Application.Features.Invoice.DTOs.Response;
 using PetOmiPlatform.Application.Features.Invoice.Mappers;
+using PetOmiPlatform.Application.Features.Invoice.Services;
 using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Domain.Common.Enums;
 using PetOmiPlatform.Domain.Entities;
@@ -13,22 +14,22 @@ namespace PetOmiPlatform.Application.Features.Invoice.Handler
 {
     public class CreateInvoiceCommandHandler : IRequestHandler<CreateInvoiceCommand, InvoiceResponse>
     {
-        private readonly IAppointmentRepository _appointmentRepository;
         private readonly IInvoiceRepository _invoiceRepository;
         private readonly IOrderRepository _orderRepository;
+        private readonly InvoiceSourceLoader _sourceLoader;
         private readonly IVetClinicRepository _vetClinicRepository;
         private readonly IUnitOfWork _unitOfWork;
 
         public CreateInvoiceCommandHandler(
-            IAppointmentRepository appointmentRepository,
             IInvoiceRepository invoiceRepository,
             IOrderRepository orderRepository,
+            InvoiceSourceLoader sourceLoader,
             IVetClinicRepository vetClinicRepository,
             IUnitOfWork unitOfWork)
         {
-            _appointmentRepository = appointmentRepository;
             _invoiceRepository = invoiceRepository;
             _orderRepository = orderRepository;
+            _sourceLoader = sourceLoader;
             _vetClinicRepository = vetClinicRepository;
             _unitOfWork = unitOfWork;
         }
@@ -38,35 +39,9 @@ namespace PetOmiPlatform.Application.Features.Invoice.Handler
             var staff = await _vetClinicRepository.GetByUserIdAndClinicIdAsync(request.StaffUserId, request.ClinicId);
             ClinicRoleGuard.RequireInvoiceWriter(staff);
 
-            Guid? appointmentId = null;
-            if (request.Payload.AppointmentId.HasValue)
-            {
-                var appointment = await _appointmentRepository.GetByIdAsync(request.Payload.AppointmentId.Value)
-                    ?? throw new NotFoundException("Appointment", request.Payload.AppointmentId.Value);
-
-                if (appointment.ClinicId != request.ClinicId)
-                    throw new ForbiddenException("Không có quyền tạo hóa đơn cho lịch hẹn này.");
-
-                if (await _invoiceRepository.HasActiveInvoiceAsync(appointment.Id))
-                    throw new ConflictException("Lịch hẹn này đã có hóa đơn active.");
-
-                appointmentId = appointment.Id;
-            }
-
-            OrderDomain? order = null;
-            if (request.Payload.OrderId.HasValue)
-            {
-                order = await _orderRepository.GetByIdAsync(request.Payload.OrderId.Value)
-                    ?? throw new NotFoundException("Order", request.Payload.OrderId.Value);
-
-                if (order.ClinicId != request.ClinicId)
-                    throw new ForbiddenException("Không có quyền tạo hóa đơn cho đơn hàng này.");
-
-                if (await _invoiceRepository.HasActiveOrderInvoiceAsync(order.Id))
-                    throw new ConflictException("Đơn hàng này đã có hóa đơn active.");
-            }
-
-            if (!appointmentId.HasValue && order == null)
+            var appointment = await _sourceLoader.LoadAppointmentAsync(request.ClinicId, request.Payload.AppointmentId);
+            var order = await _sourceLoader.LoadOrderAsync(request.ClinicId, request.Payload.OrderId);
+            if (appointment == null && order == null)
                 throw new ValidationException("InvoiceSource", "Hóa đơn phải có AppointmentId, OrderId hoặc cả hai.");
 
             InvoiceSource? source = null;
@@ -78,7 +53,7 @@ namespace PetOmiPlatform.Application.Features.Invoice.Handler
             }
 
             var invoice = InvoiceDomain.Create(
-                appointmentId: appointmentId,
+                appointmentId: appointment?.Id,
                 clinicId: request.ClinicId,
                 totalAmount: request.Payload.TotalAmount,
                 discountAmount: request.Payload.DiscountAmount,

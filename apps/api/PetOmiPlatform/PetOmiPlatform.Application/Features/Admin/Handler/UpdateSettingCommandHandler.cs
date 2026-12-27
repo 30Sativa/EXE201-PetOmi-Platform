@@ -1,9 +1,9 @@
 using MediatR;
 using PetOmiPlatform.Application.Exceptions;
-using PetOmiPlatform.Application.Features.Admin.Commands;
+using PetOmiPlatform.Application.Features.Admin.Command;
 using PetOmiPlatform.Application.Features.Admin.DTOs.Response;
+using PetOmiPlatform.Application.Features.Admin.Mappers;
 using PetOmiPlatform.Application.Interfaces;
-using PetOmiPlatform.Domain.Entities;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
 
 namespace PetOmiPlatform.Application.Features.Admin.Handler;
@@ -33,13 +33,6 @@ public class UpdateSettingCommandHandler : IRequestHandler<UpdateSettingCommand,
         await _settingRepository.UpsertAsync(existing);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new SystemSettingResponse
-        {
-            SettingKey = existing.SettingKey,
-            SettingValue = existing.SettingValue,
-            Category = existing.Category,
-            Description = existing.Description,
-            UpdatedAt = existing.UpdatedAt.ToString("o"),
-        };
+        return existing.ToResponse();
     }
 }

@@ -96,11 +96,6 @@ namespace PetOmiPlatform.Domain.Entities
             return DateTime.UtcNow >= ExpiresAt;
         }
 
-        public bool IsValid()
-        {
-            return !IsUsed && !IsExpired();
-        }
-
         public void MarkAsUsed()
         {
             EnsureValid();

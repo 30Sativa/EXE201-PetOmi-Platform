@@ -1,19 +1,16 @@
 using MediatR;
 using PetOmiPlatform.Application.Exceptions;
-using PetOmiPlatform.Application.Features.UserProfile.Query;
 using PetOmiPlatform.Application.Features.UserProfile.DTOs.Response;
+using PetOmiPlatform.Application.Features.UserProfile.Query;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
-using System;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace PetOmiPlatform.Application.Features.UserProfile.Handler
 {
-    public class GetUserProfileHandler : IRequestHandler<GetUserProfileQuery, UserProfileResponse>
+    public class GetUserProfileQueryHandler : IRequestHandler<GetUserProfileQuery, UserProfileResponse>
     {
         private readonly IUserProfileRepository _profileRepository;
 
-        public GetUserProfileHandler(IUserProfileRepository profileRepository)
+        public GetUserProfileQueryHandler(IUserProfileRepository profileRepository)
         {
             _profileRepository = profileRepository;
         }

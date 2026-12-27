@@ -5,6 +5,7 @@ on:
     branches:
       - "feature/**"
       - "fix/**"
+      - "refactor/**"
   pull_request:
     branches:
       - main
@@ -50,7 +51,22 @@ jobs:
     name: Run tests
     runs-on: ubuntu-latest
     needs: build
-    timeout-minutes: 10
+    timeout-minutes: 15
+
+    # The integration tests build a database from database/script; without a server they are skipped.
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: Throwaway-Ci-Passw0rd
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Throwaway-Ci-Passw0rd -Q 'SELECT 1'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
 
     steps:
       - name: Checkout code
@@ -78,6 +94,8 @@ jobs:
 
       - name: Run tests
         working-directory: apps/api/PetOmiPlatform
+        env:
+          PETOMI_TEST_SQLSERVER: Server=localhost;User Id=sa;Password=Throwaway-Ci-Passw0rd;TrustServerCertificate=true
         run: dotnet test --no-build --configuration Release --logger "console;verbosity=normal"
 
   sonar:

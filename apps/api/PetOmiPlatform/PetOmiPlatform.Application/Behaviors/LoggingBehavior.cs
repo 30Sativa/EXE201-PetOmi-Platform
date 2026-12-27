@@ -1,11 +1,12 @@
 ﻿using MediatR;
 using Microsoft.Extensions.Logging;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace PetOmiPlatform.Application.Behaviors
 {
+    /// <summary>
+    /// Logs which requests run. Failures are not logged here: whoever started the request does that,
+    /// which is ExceptionMiddleware for the API.
+    /// </summary>
     public class LoggingBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
         where TRequest : notnull
     {
@@ -15,6 +16,7 @@ namespace PetOmiPlatform.Application.Behaviors
         {
             _logger = logger;
         }
+
         public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
         {
             _logger.LogInformation("Handling {RequestName}", typeof(TRequest).Name);

@@ -1,0 +1,401 @@
+# Paid by payment reference: stock, order and appointment follow; a repeated webhook changes nothing
+
+### HandleSePayWebhookCommand
+true
+
+### HandleSePayWebhookCommand
+true
+
+### GET /api/invoices/by-appointment/<id1>?clinicId=<id2>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "id": "<id3>",
+    "appointmentId": "<id1>",
+    "orderId": "<id4>",
+    "examinationId": null,
+    "clinicId": "<id2>",
+    "invoiceSource": "Mixed",
+    "invoiceCode": "<code5>",
+    "totalAmount": 350000.00,
+    "discountAmount": 0.00,
+    "finalAmount": 350000.00,
+    "status": "Paid",
+    "paymentProvider": "SePay",
+    "paymentReference": "<code6>",
+    "qrCodeUrl": "https://qr.sepay.vn/img?acc=55667788&bank=TPB&amount=350000&des=<code6>",
+    "bankAccountNo": "55667788",
+    "bankCode": "TPB",
+    "paidAmount": 350000.00,
+    "overpaidAmount": 0,
+    "paymentWebhookAt": "<datetime>",
+    "paymentMethod": "SePayBankTransfer",
+    "cancellationReason": null,
+    "cancelledByUserId": null,
+    "cancelledAt": null,
+    "requiresManualRefund": false,
+    "refundNote": null,
+    "refundConfirmedByUserId": null,
+    "refundConfirmedAt": null,
+    "notes": null,
+    "paidAt": "<datetime>",
+    "createdAt": "<datetime>",
+    "warnings": [],
+    "items": [
+      {
+        "id": "<id7>",
+        "itemType": "Service",
+        "description": "Checkup",
+        "quantity": 1,
+        "unitPrice": 200000.00,
+        "totalPrice": 200000.00,
+        "serviceId": "<id8>",
+        "inventoryItemId": null,
+        "orderItemId": null,
+        "prescriptionId": null
+      },
+      {
+        "id": "<id9>",
+        "itemType": "Product",
+        "description": "Collar",
+        "quantity": 3,
+        "unitPrice": 50000.00,
+        "totalPrice": 150000.00,
+        "serviceId": null,
+        "inventoryItemId": "<id10>",
+        "orderItemId": "<id11>",
+        "prescriptionId": null
+      }
+    ]
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/orders/<id4>?clinicId=<id2>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "orderId": "<id4>",
+    "clinicId": "<id2>",
+    "customerUserId": "<id12>",
+    "petId": "<id13>",
+    "appointmentId": "<id1>",
+    "orderType": "Retail",
+    "status": "Paid",
+    "totalAmount": 150000.00,
+    "notes": null,
+    "createdAt": "<datetime>",
+    "confirmedAt": "<datetime>",
+    "paidAt": "<datetime>",
+    "items": [
+      {
+        "orderItemId": "<id11>",
+        "inventoryItemId": "<id10>",
+        "description": "Collar",
+        "quantity": 3,
+        "unitPrice": 50000.00,
+        "totalPrice": 150000.00,
+        "sourceType": "Retail",
+        "prescriptionId": null
+      }
+    ]
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/clinic/<id2>/inventory
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [
+    {
+      "itemId": "<id10>",
+      "itemName": "Collar",
+      "unit": "cái",
+      "quantity": 17,
+      "lowStockThreshold": 1,
+      "isLowStock": false,
+      "unitPrice": 50000.00,
+      "expiryDate": null,
+      "imageUrl": null,
+      "imageCloudinaryPublicId": null,
+      "isExpired": false,
+      "isActive": true
+    }
+  ],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/appointments/owner
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "items": [
+      {
+        "appointmentId": "<id1>",
+        "clinicId": "<id2>",
+        "serviceId": "<id8>",
+        "petId": "<id13>",
+        "vetClinicId": "<id14>",
+        "appointmentDate": "<date>",
+        "startTime": "08:00:00",
+        "endTime": "08:30:00",
+        "appointmentType": "Checkup",
+        "status": "Completed",
+        "isWalkIn": false,
+        "createdAt": "<datetime>"
+      }
+    ],
+    "meta": {
+      "pageNumber": 1,
+      "pageSize": 20,
+      "totalRecords": 1,
+      "totalPages": 1,
+      "hasNext": false,
+      "hasPrevious": false
+    }
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Paid by invoice code, too little, unknown content, outgoing and unknown account
+
+### HandleSePayWebhookCommand
+true
+
+### HandleSePayWebhookCommand
+true
+
+### HandleSePayWebhookCommand
+true
+
+### HandleSePayWebhookCommand
+true
+
+### HandleSePayWebhookCommand
+true
+
+### GET /api/invoices/sepay/reconciliation?clinicId=<id2>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [
+    {
+      "paymentTransactionId": "<id15>",
+      "providerTransactionId": "5",
+      "transferType": "out",
+      "transferAmount": 50000.00,
+      "transactionDate": "<datetime>",
+      "referenceCode": "FT5",
+      "transferContent": "CK <code16>",
+      "status": "DirectionMismatch",
+      "invoiceId": "<id17>",
+      "invoiceCode": "<code16>",
+      "invoiceFinalAmount": 50000.00,
+      "reviewNote": null,
+      "reviewedByUserId": null,
+      "reviewedAt": null,
+      "pendingMinutes": "<minutes>",
+      "alertAfterMinutes": 30,
+      "needsAttention": true
+    },
+    {
+      "paymentTransactionId": "<id18>",
+      "providerTransactionId": "4",
+      "transferType": "in",
+      "transferAmount": 50000.00,
+      "transactionDate": "<datetime>",
+      "referenceCode": "FT4",
+      "transferContent": "no reference",
+      "status": "Unmapped",
+      "invoiceId": null,
+      "invoiceCode": null,
+      "invoiceFinalAmount": null,
+      "reviewNote": null,
+      "reviewedByUserId": null,
+      "reviewedAt": null,
+      "pendingMinutes": "<minutes>",
+      "alertAfterMinutes": 30,
+      "needsAttention": true
+    },
+    {
+      "paymentTransactionId": "<id19>",
+      "providerTransactionId": "3",
+      "transferType": "in",
+      "transferAmount": 1.00,
+      "transactionDate": "<datetime>",
+      "referenceCode": "FT3",
+      "transferContent": "CK <code16>",
+      "status": "AmountMismatch",
+      "invoiceId": "<id17>",
+      "invoiceCode": "<code16>",
+      "invoiceFinalAmount": 50000.00,
+      "reviewNote": null,
+      "reviewedByUserId": null,
+      "reviewedAt": null,
+      "pendingMinutes": "<minutes>",
+      "alertAfterMinutes": 30,
+      "needsAttention": true
+    }
+  ],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/clinic/<id2>/inventory
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [
+    {
+      "itemId": "<id10>",
+      "itemName": "Collar",
+      "unit": "cái",
+      "quantity": 16,
+      "lowStockThreshold": 1,
+      "isLowStock": false,
+      "unitPrice": 50000.00,
+      "expiryDate": null,
+      "imageUrl": null,
+      "imageCloudinaryPublicId": null,
+      "isExpired": false,
+      "isActive": true
+    }
+  ],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Staff match one transfer by hand and dismiss another
+
+### POST /api/invoices/sepay/reconciliation/<id18>/manual-match?clinicId=<id2>
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Tài khoản chưa được phân quyền tại phòng khám này."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/invoices/sepay/reconciliation/<id18>/manual-match?clinicId=<id2>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Manual match giao dịch SePay thành công.",
+  "data": true,
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/invoices/sepay/reconciliation/<id18>/manual-match?clinicId=<id2>
+409
+{
+  "success": false,
+  "statusCode": 409,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Giao dịch SePay này đã được xử lý."
+  ],
+  "timestamp": "<utc>"
+}
+
+### GET /api/invoices/sepay/reconciliation?clinicId=<id2>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [
+    {
+      "paymentTransactionId": "<id15>",
+      "providerTransactionId": "5",
+      "transferType": "out",
+      "transferAmount": 50000.00,
+      "transactionDate": "<datetime>",
+      "referenceCode": "FT5",
+      "transferContent": "CK <code16>",
+      "status": "DirectionMismatch",
+      "invoiceId": "<id17>",
+      "invoiceCode": "<code16>",
+      "invoiceFinalAmount": 50000.00,
+      "reviewNote": null,
+      "reviewedByUserId": null,
+      "reviewedAt": null,
+      "pendingMinutes": "<minutes>",
+      "alertAfterMinutes": 30,
+      "needsAttention": true
+    },
+    {
+      "paymentTransactionId": "<id19>",
+      "providerTransactionId": "3",
+      "transferType": "in",
+      "transferAmount": 1.00,
+      "transactionDate": "<datetime>",
+      "referenceCode": "FT3",
+      "transferContent": "CK <code16>",
+      "status": "AmountMismatch",
+      "invoiceId": "<id17>",
+      "invoiceCode": "<code16>",
+      "invoiceFinalAmount": 50000.00,
+      "reviewNote": null,
+      "reviewedByUserId": null,
+      "reviewedAt": null,
+      "pendingMinutes": "<minutes>",
+      "alertAfterMinutes": 30,
+      "needsAttention": true
+    }
+  ],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/clinic/<id2>/inventory
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [
+    {
+      "itemId": "<id10>",
+      "itemName": "Collar",
+      "unit": "cái",
+      "quantity": 16,
+      "lowStockThreshold": 1,
+      "isLowStock": false,
+      "unitPrice": 50000.00,
+      "expiryDate": null,
+      "imageUrl": null,
+      "imageCloudinaryPublicId": null,
+      "isExpired": false,
+      "isActive": true
+    }
+  ],
+  "errors": null,
+  "timestamp": "<utc>"
+}

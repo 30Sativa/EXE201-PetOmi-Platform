@@ -1,54 +1,17 @@
-using Microsoft.Extensions.DependencyInjection;
+using System.Text;
+using System.Text.Json;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using PetOmiPlatform.Application.Common.Models;
+using PetOmiPlatform.Application.Features.Chat.Command;
+using PetOmiPlatform.Application.Features.Chat.Services;
 using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Domain.Common.Enums;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
-using System;
-using System.Collections.Concurrent;
-using System.Net.Http;
-using System.Text;
-using System.Text.Json;
-using System.Threading;
-using System.Threading.Channels;
-using System.Threading.Tasks;
 
 namespace PetOmiPlatform.Infrastructure.BackgroundServices;
-
-public class AiTaskQueue : IAiTaskQueue
-{
-    private readonly Channel<AiProcessTask> _queue;
-    private readonly ConcurrentDictionary<Guid, byte> _cancelledMessages = new();
-
-    public AiTaskQueue()
-    {
-        _queue = Channel.CreateBounded<AiProcessTask>(new BoundedChannelOptions(1000)
-        {
-            FullMode = BoundedChannelFullMode.Wait
-        });
-    }
-
-    public async ValueTask EnqueueAsync(AiProcessTask task, CancellationToken ct = default)
-    {
-        await _queue.Writer.WriteAsync(task, ct);
-    }
-
-    public async ValueTask<AiProcessTask> DequeueAsync(CancellationToken ct)
-    {
-        return await _queue.Reader.ReadAsync(ct);
-    }
-
-    public void Cancel(Guid messageId)
-    {
-        _cancelledMessages.TryAdd(messageId, 0);
-    }
-
-    public bool IsCancelled(Guid messageId)
-    {
-        return _cancelledMessages.ContainsKey(messageId);
-    }
-}
 
 public class AiBackgroundService : BackgroundService
 {
@@ -57,7 +20,6 @@ public class AiBackgroundService : BackgroundService
     private readonly ILogger<AiBackgroundService> _logger;
     private readonly string _aiServiceBaseUrl;
     private readonly string _webhookBaseUrl;
-    private readonly string? _webhookSecret;
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly TimeSpan _responseTimeout;
 
@@ -65,7 +27,7 @@ public class AiBackgroundService : BackgroundService
         IAiTaskQueue queue,
         IHttpClientFactory httpClientFactory,
         ILogger<AiBackgroundService> logger,
-        Microsoft.Extensions.Configuration.IConfiguration configuration,
+        IConfiguration configuration,
         IServiceScopeFactory scopeFactory)
     {
         _queue = queue;
@@ -77,7 +39,6 @@ public class AiBackgroundService : BackgroundService
         _webhookBaseUrl = NormalizeBaseUrl(
             configuration["AiService:WebhookBaseUrl"],
             "http://127.0.0.1:5273");
-        _webhookSecret = configuration["AiService:WebhookSecret"];
         _scopeFactory = scopeFactory;
         var responseTimeoutSeconds = configuration.GetValue<int?>("AiService:ResponseTimeoutSeconds") ?? 120;
         if (responseTimeoutSeconds < 30)
@@ -121,12 +82,6 @@ public class AiBackgroundService : BackgroundService
 
     private async Task ProcessTaskAsync(AiProcessTask task, CancellationToken ct)
     {
-        if (_queue.IsCancelled(task.MessageId))
-        {
-            _logger.LogInformation("Skipping cancelled AI task for message {MessageId}.", task.MessageId);
-            return;
-        }
-
         var client = _httpClientFactory.CreateClient("AiService");
 
         var payload = new
@@ -139,7 +94,7 @@ public class AiBackgroundService : BackgroundService
             subscription_plan = task.SubscriptionPlan,
             priority_level = task.PriorityLevel,
             deep_rag_enabled = task.DeepRagEnabled,
-            webhook_url = $"{_webhookBaseUrl.TrimEnd('/')}/api/chat/webhook/ai-response"
+            webhook_url = $"{_webhookBaseUrl}/api/chat/webhook/ai-response"
         };
 
         var json = JsonSerializer.Serialize(payload);
@@ -161,70 +116,46 @@ public class AiBackgroundService : BackgroundService
             }
             else
             {
-                var errorBody = await response.Content.ReadAsStringAsync(cts.Token);
                 _logger.LogWarning(
-                    "AI service returned {StatusCode} for message {MessageId}. Body: {ErrorBody}",
-                    response.StatusCode, task.MessageId, errorBody);
-                await _markMessageFailedAsync(task, "AI service returned an error.", ct);
+                    "AI service returned {StatusCode} for message {MessageId}.",
+                    response.StatusCode, task.MessageId);
+                await MarkMessageFailedAsync(task, "AI service returned an error.");
             }
         }
-        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            // Shutting down is not a failure: the AI service may have the message and answer through the webhook.
+            _logger.LogInformation("Stopped while handing message {MessageId} to the AI service.", task.MessageId);
+        }
+        catch (OperationCanceledException)
         {
             _logger.LogWarning(
                 "AI service timeout (30s) for message {MessageId}. Marking as failed.",
                 task.MessageId);
-            await _markMessageFailedAsync(task, "Yêu cầu hết thời gian chờ, vui lòng thử lại.", ct);
+            await MarkMessageFailedAsync(task, "Yêu cầu hết thời gian chờ, vui lòng thử lại.");
         }
         catch (Exception ex)
         {
             _logger.LogError(ex,
                 "Failed to dispatch message {MessageId} to AI service.",
                 task.MessageId);
-            await _markMessageFailedAsync(task, "Yêu cầu hết thời gian chờ, vui lòng thử lại.", ct);
+            await MarkMessageFailedAsync(task, "Yêu cầu hết thời gian chờ, vui lòng thử lại.");
         }
     }
 
-    private async Task _markMessageFailedAsync(AiProcessTask task, string friendlyError, CancellationToken ct)
+    private async Task MarkMessageFailedAsync(AiProcessTask task, string friendlyError)
     {
         try
         {
-            var errorPayload = new
-            {
-                message_id = task.MessageId.ToString(),
-                conversation_id = task.ConversationId.ToString(),
-                user_id = task.UserId.ToString(),
-                response = "",
-                status = "failed",
-                error_message = friendlyError,
-                webhook_url = $"{_webhookBaseUrl.TrimEnd('/')}/api/chat/webhook/ai-response"
-            };
-
-            var json = JsonSerializer.Serialize(errorPayload);
-            var content = new StringContent(json, Encoding.UTF8, "application/json");
-
-            using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            cts.CancelAfter(TimeSpan.FromSeconds(10));
-
-            var client = _httpClientFactory.CreateClient("AiService");
-            using var request = new HttpRequestMessage(
-                HttpMethod.Post,
-                $"{_webhookBaseUrl.TrimEnd('/')}/api/chat/webhook/ai-response")
-            {
-                Content = content
-            };
-
-            if (!string.IsNullOrWhiteSpace(_webhookSecret))
-            {
-                request.Headers.Add("X-Webhook-Secret", _webhookSecret);
-            }
-
-            await client.SendAsync(request, cts.Token);
+            using var scope = _scopeFactory.CreateScope();
+            var delivery = scope.ServiceProvider.GetRequiredService<AiResponseDelivery>();
+            await delivery.DeliverAsync(
+                task.UserId,
+                CreateAiResponseCommand.Failed(task.MessageId, task.ConversationId, friendlyError));
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex,
-                "Failed to notify webhook for failed message {MessageId}.",
-                task.MessageId);
+            _logger.LogError(ex, "Failed to mark message {MessageId} as failed.", task.MessageId);
         }
     }
 
@@ -252,10 +183,9 @@ public class AiBackgroundService : BackgroundService
                 task.MessageId,
                 timeout.TotalSeconds);
 
-            await _markMessageFailedAsync(
+            await MarkMessageFailedAsync(
                 task,
-                "Yeu cau het thoi gian cho, vui long thu lai.",
-                ct);
+                "Yeu cau het thoi gian cho, vui long thu lai.");
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {

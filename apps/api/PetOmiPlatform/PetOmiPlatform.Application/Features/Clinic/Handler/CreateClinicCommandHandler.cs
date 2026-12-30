@@ -11,20 +11,17 @@ namespace PetOmiPlatform.Application.Features.Clinic.Handler
 {
     public class CreateClinicCommandHandler : IRequestHandler<CreateClinicCommand, CreateClinicResponse>
     {
-        private readonly IUserRepository _userRepository;
         private readonly IVetProfileRepository _vetProfileRepository;
         private readonly IClinicRepository _clinicRepository;
         private readonly IVetClinicRepository _vetClinicRepository;
         private readonly IUnitOfWork _unitOfWork;
 
         public CreateClinicCommandHandler(
-            IUserRepository userRepository,
             IVetProfileRepository vetProfileRepository,
             IClinicRepository clinicRepository,
             IVetClinicRepository vetClinicRepository,
             IUnitOfWork unitOfWork)
         {
-            _userRepository = userRepository;
             _vetProfileRepository = vetProfileRepository;
             _clinicRepository = clinicRepository;
             _vetClinicRepository = vetClinicRepository;

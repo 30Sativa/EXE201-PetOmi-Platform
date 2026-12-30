@@ -1,13 +1,11 @@
 using MediatR;
 using PetOmiPlatform.Application.Features.Reminder.Command;
 using PetOmiPlatform.Application.Features.Reminder.DTOs.Response;
+using PetOmiPlatform.Application.Features.Reminder.Mappers;
+using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Domain.Common.Enums;
 using PetOmiPlatform.Domain.Entities;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
-using PetOmiPlatform.Application.Interfaces;
-using System;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace PetOmiPlatform.Application.Features.Reminder.Handler
 {
@@ -53,28 +51,7 @@ namespace PetOmiPlatform.Application.Features.Reminder.Handler
             await _reminderRepository.AddAsync(reminder);
             await _unitOfWork.SaveChangesAsync(ct);
 
-            return new ReminderResponse
-            {
-                ReminderId = reminder.Id,
-                UserId = reminder.UserId,
-                PetId = reminder.PetId,
-                ReminderType = reminder.ReminderType.ToString(),
-                EntityType = reminder.EntityType,
-                EntityId = reminder.EntityId,
-                SourceType = reminder.SourceType.ToString(),
-                CreatedByUserId = reminder.CreatedByUserId,
-                Title = reminder.Title,
-                Message = reminder.Message,
-                RemindAt = reminder.RemindAt,
-                Status = reminder.Status.ToString(),
-                IsEnabled = reminder.IsEnabled,
-                RepeatRule = reminder.RepeatRule,
-                RepeatUntil = reminder.RepeatUntil,
-                SentAt = reminder.SentAt,
-                DismissedAt = reminder.DismissedAt,
-                CreatedAt = reminder.CreatedAt,
-                UpdatedAt = reminder.UpdatedAt
-            };
+            return reminder.ToResponse();
         }
     }
 }

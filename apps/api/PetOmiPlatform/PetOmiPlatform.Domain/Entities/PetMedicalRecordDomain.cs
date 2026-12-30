@@ -7,8 +7,8 @@ namespace PetOmiPlatform.Domain.Entities
     public class PetMedicalRecordDomain : BaseEntity
     {
         public Guid PetId { get; private set; }
-        public string RecordType { get; private set; }
-        public string Title { get; private set; }
+        public string RecordType { get; private set; } = string.Empty;
+        public string Title { get; private set; } = string.Empty;
         public string? Description { get; private set; }
         public DateOnly RecordDate { get; private set; }
         public string? VetName { get; private set; }

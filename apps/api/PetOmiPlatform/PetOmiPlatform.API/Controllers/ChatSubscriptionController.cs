@@ -3,9 +3,10 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PetOmiPlatform.API.Common;
 using PetOmiPlatform.Application.Common.Models;
-using PetOmiPlatform.Application.Features.ChatSubscription.Commands;
-using PetOmiPlatform.Application.Features.ChatSubscription.DTOs;
-using PetOmiPlatform.Application.Features.ChatSubscription.Queries;
+using PetOmiPlatform.Application.Features.ChatSubscription.Command;
+using PetOmiPlatform.Application.Features.ChatSubscription.DTOs.Request;
+using PetOmiPlatform.Application.Features.ChatSubscription.DTOs.Response;
+using PetOmiPlatform.Application.Features.ChatSubscription.Query;
 
 namespace PetOmiPlatform.API.Controllers;
 

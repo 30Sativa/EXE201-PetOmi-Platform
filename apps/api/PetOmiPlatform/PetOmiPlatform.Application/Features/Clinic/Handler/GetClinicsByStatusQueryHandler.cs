@@ -1,7 +1,8 @@
 using MediatR;
 using PetOmiPlatform.Application.Common.Models;
-using PetOmiPlatform.Application.Features.Clinic.Command;
 using PetOmiPlatform.Application.Features.Clinic.DTOs.Response;
+using PetOmiPlatform.Application.Features.Clinic.Mappers;
+using PetOmiPlatform.Application.Features.Clinic.Query;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
 
 namespace PetOmiPlatform.Application.Features.Clinic.Handler
@@ -23,21 +24,7 @@ namespace PetOmiPlatform.Application.Features.Clinic.Handler
                 request.Status, request.Page, request.PageSize);
             var total = await _clinicRepository.CountByStatusAsync(request.Status);
 
-            var dtos = items.Select(c => new ClinicListItemResponse
-            {
-                ClinicId = c.Id,
-                ClinicName = c.ClinicName,
-                Address = c.Address,
-                Phone = c.Phone,
-                Email = c.Email,
-                LicenseNumber = c.LicenseNumber,
-                LicenseImageUrl = c.LicenseImageUrl,
-                LicenseCloudinaryPublicId = c.LicenseCloudinaryPublicId,
-                HasLicenseFile = !string.IsNullOrWhiteSpace(c.LicenseImageUrl),
-                Status = c.Status.ToString(),
-                RejectedReason = c.RejectedReason,
-                CreatedAt = c.CreatedAt
-            }).ToList();
+            var dtos = items.Select(c => c.ToListItem()).ToList();
 
             return new PagedData<ClinicListItemResponse>
             {

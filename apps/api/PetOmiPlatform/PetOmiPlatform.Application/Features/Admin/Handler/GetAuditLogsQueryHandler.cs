@@ -1,7 +1,7 @@
 using MediatR;
 using PetOmiPlatform.Application.Common.Models;
 using PetOmiPlatform.Application.Features.Admin.DTOs.Response;
-using PetOmiPlatform.Application.Features.Admin.Queries;
+using PetOmiPlatform.Application.Features.Admin.Query;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
 
 namespace PetOmiPlatform.Application.Features.Admin.Handler;

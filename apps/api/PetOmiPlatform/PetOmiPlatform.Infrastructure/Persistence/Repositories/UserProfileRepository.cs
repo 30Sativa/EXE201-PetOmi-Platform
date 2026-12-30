@@ -3,8 +3,6 @@ using PetOmiPlatform.Domain.Entities;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
 using PetOmiPlatform.Infrastructure.Mappers;
 using PetOmiPlatform.Infrastructure.Persistence.Contexts;
-using System;
-using System.Threading.Tasks;
 
 namespace PetOmiPlatform.Infrastructure.Persistence.Repositories
 {
@@ -22,6 +20,16 @@ namespace PetOmiPlatform.Infrastructure.Persistence.Repositories
             var entity = await _context.UserProfiles
                 .FirstOrDefaultAsync(p => p.UserId == userId);
             return entity?.ToDomain();
+        }
+
+        public async Task<Dictionary<Guid, UserProfileDomain>> GetByUserIdsAsync(IReadOnlyCollection<Guid> userIds)
+        {
+            var entities = await _context.UserProfiles
+                .AsNoTracking()
+                .Where(p => userIds.Contains(p.UserId))
+                .ToListAsync();
+
+            return entities.ToDictionary(p => p.UserId, p => p.ToDomain());
         }
 
         public async Task AddAsync(UserProfileDomain profile)

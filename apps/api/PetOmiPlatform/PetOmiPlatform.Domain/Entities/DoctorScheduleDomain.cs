@@ -58,19 +58,6 @@ namespace PetOmiPlatform.Domain.Entities
             return new DoctorScheduleDomain(vetClinicId, dayOfWeek, startTime, endTime);
         }
 
-        public void Update(TimeOnly? startTime, TimeOnly? endTime)
-        {
-            var newStart = startTime ?? StartTime;
-            var newEnd = endTime ?? EndTime;
-
-            if (newStart >= newEnd)
-                throw new DomainException("Giờ bắt đầu phải trước giờ kết thúc.");
-
-            StartTime = newStart;
-            EndTime = newEnd;
-            UpdatedAt = DateTime.UtcNow;
-        }
-
         public void Deactivate()
         {
             IsActive = false;

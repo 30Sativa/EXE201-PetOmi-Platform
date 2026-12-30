@@ -58,7 +58,7 @@ namespace PetOmiPlatform.Domain.Entities
             };
         }
 
-        public void Update(bool? isEnabled = null, int? remindBeforeMinutes = null, string channel = null)
+        public void Update(bool? isEnabled = null, int? remindBeforeMinutes = null, string? channel = null)
         {
             if (isEnabled.HasValue)
                 IsEnabled = isEnabled.Value;

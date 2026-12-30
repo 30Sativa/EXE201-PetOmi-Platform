@@ -2,12 +2,9 @@ using MediatR;
 using PetOmiPlatform.Application.Exceptions;
 using PetOmiPlatform.Application.Features.Pet.Command;
 using PetOmiPlatform.Application.Features.Pet.DTOs.Response;
+using PetOmiPlatform.Application.Features.Pet.Mappers;
 using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
-using System;
-using System.Collections.Generic;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace PetOmiPlatform.Application.Features.Pet.Handler
 {
@@ -74,25 +71,7 @@ namespace PetOmiPlatform.Application.Features.Pet.Handler
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
             }
 
-            return new PetMedicalRecordResponse
-            {
-                MedicalRecordId = medicalRecord.Id,
-                PetId = medicalRecord.PetId,
-                RecordType = medicalRecord.RecordType,
-                Title = medicalRecord.Title,
-                Description = medicalRecord.Description,
-                RecordDate = medicalRecord.RecordDate,
-                VetName = medicalRecord.VetName,
-                ClinicName = medicalRecord.ClinicName,
-                MedicationName = medicalRecord.MedicationName,
-                Dosage = medicalRecord.Dosage,
-                StartDate = medicalRecord.StartDate,
-                EndDate = medicalRecord.EndDate,
-                AttachmentUrl = medicalRecord.AttachmentUrl,
-                AttachmentCloudinaryPublicId = medicalRecord.AttachmentCloudinaryPublicId,
-                CreatedAt = medicalRecord.CreatedAt,
-                UpdatedAt = medicalRecord.UpdatedAt
-            };
+            return medicalRecord.ToResponse();
         }
     }
 }

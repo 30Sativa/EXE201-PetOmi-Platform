@@ -1,0 +1,1944 @@
+# Pet
+
+### POST /api/pets
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Tên thú cưng không được để trống.",
+    "Loài không hợp lệ. Chỉ hỗ trợ: Dog, Cat."
+  ],
+  "timestamp": "<utc>"
+}
+
+### GET /api/pets
+401
+
+### POST /api/pets
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Tạo hồ sơ thú cưng thành công.",
+  "data": {
+    "petId": "<id1>",
+    "ownerUserId": "<id2>",
+    "publicPetCode": "<code3>",
+    "name": "Milo",
+    "species": "Dog",
+    "breed": "Poodle",
+    "gender": "Male",
+    "dateOfBirth": "<date>",
+    "isBirthDateEstimated": true,
+    "avatarUrl": "https://cdn.test/milo.png",
+    "avatarCloudinaryPublicId": "pets/milo",
+    "createdAt": "<utc>",
+    "updatedAt": null
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### PUT /api/pets/<id1>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Cập nhật thông tin thú cưng thành công.",
+  "data": {
+    "petId": "<id1>",
+    "ownerUserId": "<id2>",
+    "publicPetCode": "<code3>",
+    "name": "Milo B",
+    "species": "Dog",
+    "breed": "Poodle",
+    "gender": "Male",
+    "dateOfBirth": "<date>",
+    "isBirthDateEstimated": true,
+    "avatarUrl": "https://cdn.test/milo2.png",
+    "avatarCloudinaryPublicId": "pets/milo2",
+    "createdAt": "<datetime>",
+    "updatedAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/pets/<id1>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "petId": "<id1>",
+    "ownerUserId": "<id2>",
+    "publicPetCode": "<code3>",
+    "name": "Milo B",
+    "species": "Dog",
+    "breed": "Poodle",
+    "gender": "Male",
+    "dateOfBirth": "<date>",
+    "isBirthDateEstimated": true,
+    "avatarUrl": "https://cdn.test/milo2.png",
+    "avatarCloudinaryPublicId": "pets/milo2",
+    "createdAt": "<datetime>",
+    "updatedAt": "<datetime>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/pets/<id1>
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bạn không có quyền xem thông tin này."
+  ],
+  "timestamp": "<utc>"
+}
+
+### GET /api/pets/<id4>
+404
+{
+  "success": false,
+  "statusCode": 404,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Không tìm thấy hồ sơ thú cưng."
+  ],
+  "timestamp": "<utc>"
+}
+
+# Health profile and weight
+
+### POST /api/pets/<id1>/health-profile
+409
+{
+  "success": false,
+  "statusCode": 409,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Hồ sơ sức khỏe đã tồn tại. Vui lòng sử dụng endpoint cập nhật."
+  ],
+  "timestamp": "<utc>"
+}
+
+### PUT /api/pets/<id1>/health-profile
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Cập nhật hồ sơ sức khỏe thành công.",
+  "data": {
+    "petHealthProfileId": "<id5>",
+    "petId": "<id1>",
+    "currentWeightKg": 5.5,
+    "color": "Dark brown",
+    "isNeutered": "Yes",
+    "allergies": "Chicken",
+    "chronicConditions": "Asthma",
+    "microchipNumber": "123",
+    "createdAt": "<datetime>",
+    "updatedAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/pets/<id1>/weight-logs
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Ghi nhận cân nặng thành công.",
+  "data": {
+    "weightLogId": "<id6>",
+    "petId": "<id1>",
+    "weightKg": 6.2,
+    "measuredAt": "<utc>",
+    "source": "Home",
+    "note": "After meal",
+    "createdAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/pets/<id1>/weight-logs
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Ghi nhận cân nặng thành công.",
+  "data": {
+    "weightLogId": "<id7>",
+    "petId": "<id1>",
+    "weightKg": 6.4,
+    "measuredAt": "<utc>",
+    "source": null,
+    "note": null,
+    "createdAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/pets/<id1>/health-profile
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "petHealthProfileId": "<id5>",
+    "petId": "<id1>",
+    "currentWeightKg": 5.50,
+    "color": "Dark brown",
+    "isNeutered": "Yes",
+    "allergies": "Chicken",
+    "chronicConditions": "Asthma",
+    "microchipNumber": "123",
+    "createdAt": "<datetime>",
+    "updatedAt": "<datetime>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/pets/<id1>/weight-logs
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [
+    {
+      "weightLogId": "<id7>",
+      "petId": "<id1>",
+      "weightKg": 6.40,
+      "measuredAt": "<datetime>",
+      "source": null,
+      "note": null,
+      "createdAt": "<datetime>"
+    },
+    {
+      "weightLogId": "<id6>",
+      "petId": "<id1>",
+      "weightKg": 6.20,
+      "measuredAt": "<datetime>",
+      "source": "Home",
+      "note": "After meal",
+      "createdAt": "<datetime>"
+    }
+  ],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### DELETE /api/pets/<id1>/weight-logs/<id7>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Xóa bản ghi cân nặng thành công.",
+  "data": null,
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Photos and avatar
+
+### POST /api/pets/<id1>/photos
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Thêm ảnh thành công.",
+  "data": {
+    "photoId": "<id8>",
+    "petId": "<id1>",
+    "imageUrl": "https://cdn.test/p1.png",
+    "cloudinaryPublicId": "pets/p1",
+    "caption": "Park",
+    "isAvatar": false,
+    "takenAt": "<utc>",
+    "createdAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/pets/<id1>/photos
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Thêm ảnh thành công.",
+  "data": {
+    "photoId": "<id9>",
+    "petId": "<id1>",
+    "imageUrl": "https://cdn.test/p2.png",
+    "cloudinaryPublicId": "pets/p2",
+    "caption": null,
+    "isAvatar": true,
+    "takenAt": "<utc>",
+    "createdAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### PATCH /api/pets/<id1>/avatar
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Đặt ảnh đại diện thành công.",
+  "data": {
+    "photoId": "<id8>",
+    "petId": "<id1>",
+    "imageUrl": "https://cdn.test/p1.png",
+    "cloudinaryPublicId": "pets/p1",
+    "caption": "Park",
+    "isAvatar": true,
+    "takenAt": "<datetime>",
+    "createdAt": "<datetime>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### PUT /api/pets/<id1>/photos/<id8>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Cập nhật ảnh thành công.",
+  "data": {
+    "photoId": "<id8>",
+    "petId": "<id1>",
+    "imageUrl": "https://cdn.test/p1.png",
+    "cloudinaryPublicId": "pets/p1",
+    "caption": "Park again",
+    "isAvatar": true,
+    "takenAt": "<datetime>",
+    "createdAt": "<datetime>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/pets/<id1>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "petId": "<id1>",
+    "ownerUserId": "<id2>",
+    "publicPetCode": "<code3>",
+    "name": "Milo B",
+    "species": "Dog",
+    "breed": "Poodle",
+    "gender": "Male",
+    "dateOfBirth": "<date>",
+    "isBirthDateEstimated": true,
+    "avatarUrl": "https://cdn.test/p1.png",
+    "avatarCloudinaryPublicId": "pets/p1",
+    "createdAt": "<datetime>",
+    "updatedAt": "<datetime>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### DELETE /api/pets/<id1>/photos/<id8>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Xóa ảnh thành công.",
+  "data": null,
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Medical records create reminders
+
+### POST /api/pets/<id1>/medical-records
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Thêm hồ sơ y tế thành công.",
+  "data": {
+    "medicalRecordId": "<id10>",
+    "petId": "<id1>",
+    "recordType": "Vaccine",
+    "title": "Rabies",
+    "description": null,
+    "recordDate": "<date>",
+    "vetName": "Dr An",
+    "clinicName": "PetCare",
+    "medicationName": null,
+    "dosage": null,
+    "startDate": null,
+    "endDate": null,
+    "attachmentUrl": null,
+    "attachmentCloudinaryPublicId": null,
+    "createdAt": "<utc>",
+    "updatedAt": null
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/pets/<id1>/medical-records
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Thêm hồ sơ y tế thành công.",
+  "data": {
+    "medicalRecordId": "<id11>",
+    "petId": "<id1>",
+    "recordType": "Medication",
+    "title": "Antibiotic",
+    "description": null,
+    "recordDate": "<date>",
+    "vetName": null,
+    "clinicName": null,
+    "medicationName": "Amoxi",
+    "dosage": "2 times/day",
+    "startDate": "<date>",
+    "endDate": "<date>",
+    "attachmentUrl": null,
+    "attachmentCloudinaryPublicId": null,
+    "createdAt": "<utc>",
+    "updatedAt": null
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### PUT /api/pets/<id1>/medical-records/<id10>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Cập nhật hồ sơ y tế thành công.",
+  "data": {
+    "medicalRecordId": "<id10>",
+    "petId": "<id1>",
+    "recordType": "Vaccine",
+    "title": "Rabies booster",
+    "description": null,
+    "recordDate": "<date>",
+    "vetName": "Dr An",
+    "clinicName": "PetCare",
+    "medicationName": null,
+    "dosage": null,
+    "startDate": null,
+    "endDate": null,
+    "attachmentUrl": "https://cdn.test/r.pdf",
+    "attachmentCloudinaryPublicId": "records/r",
+    "createdAt": "<datetime>",
+    "updatedAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/pets/<id1>/medical-records?recordType=Vaccine
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [
+    {
+      "medicalRecordId": "<id10>",
+      "petId": "<id1>",
+      "recordType": "Vaccine",
+      "title": "Rabies booster",
+      "description": null,
+      "recordDate": "<date>",
+      "vetName": "Dr An",
+      "clinicName": "PetCare",
+      "medicationName": null,
+      "dosage": null,
+      "startDate": null,
+      "endDate": null,
+      "attachmentUrl": "https://cdn.test/r.pdf",
+      "attachmentCloudinaryPublicId": "records/r",
+      "createdAt": "<datetime>",
+      "updatedAt": "<datetime>"
+    }
+  ],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/reminders
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [
+    {
+      "reminderId": "<id12>",
+      "userId": "<id2>",
+      "petId": "<id1>",
+      "reminderType": "Medication",
+      "entityType": "PetMedicalRecord",
+      "entityId": "<id11>",
+      "sourceType": "System",
+      "createdByUserId": null,
+      "title": "Nhắc uống thuốc: Amoxi",
+      "message": "Đã đến giờ uống thuốc Amoxi cho Milo B. Liều lượng: 2 times/day.",
+      "remindAt": "<datetime>",
+      "status": "Pending",
+      "isEnabled": true,
+      "repeatRule": null,
+      "repeatUntil": null,
+      "sentAt": null,
+      "dismissedAt": null,
+      "createdAt": "<datetime>",
+      "updatedAt": null
+    },
+    {
+      "reminderId": "<id13>",
+      "userId": "<id2>",
+      "petId": "<id1>",
+      "reminderType": "Medication",
+      "entityType": "PetMedicalRecord",
+      "entityId": "<id11>",
+      "sourceType": "System",
+      "createdByUserId": null,
+      "title": "Nhắc uống thuốc: Amoxi",
+      "message": "Đã đến giờ uống thuốc Amoxi cho Milo B. Liều lượng: 2 times/day.",
+      "remindAt": "<datetime>",
+      "status": "Pending",
+      "isEnabled": true,
+      "repeatRule": null,
+      "repeatUntil": null,
+      "sentAt": null,
+      "dismissedAt": null,
+      "createdAt": "<datetime>",
+      "updatedAt": null
+    },
+    {
+      "reminderId": "<id14>",
+      "userId": "<id2>",
+      "petId": "<id1>",
+      "reminderType": "Medication",
+      "entityType": "PetMedicalRecord",
+      "entityId": "<id11>",
+      "sourceType": "System",
+      "createdByUserId": null,
+      "title": "Nhắc uống thuốc: Amoxi",
+      "message": "Đã đến giờ uống thuốc Amoxi cho Milo B. Liều lượng: 2 times/day.",
+      "remindAt": "<datetime>",
+      "status": "Pending",
+      "isEnabled": true,
+      "repeatRule": null,
+      "repeatUntil": null,
+      "sentAt": null,
+      "dismissedAt": null,
+      "createdAt": "<datetime>",
+      "updatedAt": null
+    },
+    {
+      "reminderId": "<id15>",
+      "userId": "<id2>",
+      "petId": "<id1>",
+      "reminderType": "Medication",
+      "entityType": "PetMedicalRecord",
+      "entityId": "<id11>",
+      "sourceType": "System",
+      "createdByUserId": null,
+      "title": "Nhắc uống thuốc: Amoxi",
+      "message": "Đã đến giờ uống thuốc Amoxi cho Milo B. Liều lượng: 2 times/day.",
+      "remindAt": "<datetime>",
+      "status": "Pending",
+      "isEnabled": true,
+      "repeatRule": null,
+      "repeatUntil": null,
+      "sentAt": null,
+      "dismissedAt": null,
+      "createdAt": "<datetime>",
+      "updatedAt": null
+    },
+    {
+      "reminderId": "<id16>",
+      "userId": "<id2>",
+      "petId": "<id1>",
+      "reminderType": "Medication",
+      "entityType": "PetMedicalRecord",
+      "entityId": "<id11>",
+      "sourceType": "System",
+      "createdByUserId": null,
+      "title": "Nhắc uống thuốc: Amoxi",
+      "message": "Đã đến giờ uống thuốc Amoxi cho Milo B. Liều lượng: 2 times/day.",
+      "remindAt": "<datetime>",
+      "status": "Pending",
+      "isEnabled": true,
+      "repeatRule": null,
+      "repeatUntil": null,
+      "sentAt": null,
+      "dismissedAt": null,
+      "createdAt": "<datetime>",
+      "updatedAt": null
+    },
+    {
+      "reminderId": "<id17>",
+      "userId": "<id2>",
+      "petId": "<id1>",
+      "reminderType": "Medication",
+      "entityType": "PetMedicalRecord",
+      "entityId": "<id11>",
+      "sourceType": "System",
+      "createdByUserId": null,
+      "title": "Nhắc uống thuốc: Amoxi",
+      "message": "Đã đến giờ uống thuốc Amoxi cho Milo B. Liều lượng: 2 times/day.",
+      "remindAt": "<datetime>",
+      "status": "Pending",
+      "isEnabled": true,
+      "repeatRule": null,
+      "repeatUntil": null,
+      "sentAt": null,
+      "dismissedAt": null,
+      "createdAt": "<datetime>",
+      "updatedAt": null
+    },
+    {
+      "reminderId": "<id18>",
+      "userId": "<id2>",
+      "petId": "<id1>",
+      "reminderType": "Medication",
+      "entityType": "PetMedicalRecord",
+      "entityId": "<id11>",
+      "sourceType": "System",
+      "createdByUserId": null,
+      "title": "Nhắc uống thuốc: Amoxi",
+      "message": "Đã đến giờ uống thuốc Amoxi cho Milo B. Liều lượng: 2 times/day.",
+      "remindAt": "<datetime>",
+      "status": "Pending",
+      "isEnabled": true,
+      "repeatRule": null,
+      "repeatUntil": null,
+      "sentAt": null,
+      "dismissedAt": null,
+      "createdAt": "<datetime>",
+      "updatedAt": null
+    },
+    {
+      "reminderId": "<id19>",
+      "userId": "<id2>",
+      "petId": "<id1>",
+      "reminderType": "Medication",
+      "entityType": "PetMedicalRecord",
+      "entityId": "<id11>",
+      "sourceType": "System",
+      "createdByUserId": null,
+      "title": "Nhắc uống thuốc: Amoxi",
+      "message": "Đã đến giờ uống thuốc Amoxi cho Milo B. Liều lượng: 2 times/day.",
+      "remindAt": "<datetime>",
+      "status": "Pending",
+      "isEnabled": true,
+      "repeatRule": null,
+      "repeatUntil": null,
+      "sentAt": null,
+      "dismissedAt": null,
+      "createdAt": "<datetime>",
+      "updatedAt": null
+    },
+    {
+      "reminderId": "<id20>",
+      "userId": "<id2>",
+      "petId": "<id1>",
+      "reminderType": "Medication",
+      "entityType": "PetMedicalRecord",
+      "entityId": "<id11>",
+      "sourceType": "System",
+      "createdByUserId": null,
+      "title": "Nhắc uống thuốc: Amoxi",
+      "message": "Đã đến giờ uống thuốc Amoxi cho Milo B. Liều lượng: 2 times/day.",
+      "remindAt": "<datetime>",
+      "status": "Pending",
+      "isEnabled": true,
+      "repeatRule": null,
+      "repeatUntil": null,
+      "sentAt": null,
+      "dismissedAt": null,
+      "createdAt": "<datetime>",
+      "updatedAt": null
+    },
+    {
+      "reminderId": "<id21>",
+      "userId": "<id2>",
+      "petId": "<id1>",
+      "reminderType": "Medication",
+      "entityType": "PetMedicalRecord",
+      "entityId": "<id11>",
+      "sourceType": "System",
+      "createdByUserId": null,
+      "title": "Nhắc uống thuốc: Amoxi",
+      "message": "Đã đến giờ uống thuốc Amoxi cho Milo B. Liều lượng: 2 times/day.",
+      "remindAt": "<datetime>",
+      "status": "Pending",
+      "isEnabled": true,
+      "repeatRule": null,
+      "repeatUntil": null,
+      "sentAt": null,
+      "dismissedAt": null,
+      "createdAt": "<datetime>",
+      "updatedAt": null
+    }
+  ],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### DELETE /api/pets/<id1>/medical-records/<id10>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Xóa hồ sơ y tế thành công.",
+  "data": null,
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Reminders
+
+### POST /api/reminders
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "reminderId": "<id22>",
+    "userId": "<id2>",
+    "petId": "<id1>",
+    "reminderType": "Grooming",
+    "entityType": null,
+    "entityId": null,
+    "sourceType": "Owner",
+    "createdByUserId": "<id2>",
+    "title": "Bath",
+    "message": "Use shampoo",
+    "remindAt": "<utc>",
+    "status": "Pending",
+    "isEnabled": true,
+    "repeatRule": "{\"frequency\":\"weekly\",\"interval\":1}",
+    "repeatUntil": null,
+    "sentAt": null,
+    "dismissedAt": null,
+    "createdAt": "<utc>",
+    "updatedAt": null
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/reminders/<id22>/toggle
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "reminderId": "<id22>",
+    "userId": "<id2>",
+    "petId": "<id1>",
+    "reminderType": "Grooming",
+    "entityType": null,
+    "entityId": null,
+    "sourceType": "Owner",
+    "createdByUserId": "<id2>",
+    "title": "Bath",
+    "message": "Use shampoo",
+    "remindAt": "<datetime>",
+    "status": "Pending",
+    "isEnabled": false,
+    "repeatRule": "{\"frequency\":\"weekly\",\"interval\":1}",
+    "repeatUntil": null,
+    "sentAt": null,
+    "dismissedAt": null,
+    "createdAt": "<datetime>",
+    "updatedAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/reminders/<id22>/toggle
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bạn không có quyền thực hiện thao tác này."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/reminders/<id22>/dismiss
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "reminderId": "<id22>",
+    "userId": "<id2>",
+    "petId": "<id1>",
+    "reminderType": "Grooming",
+    "entityType": null,
+    "entityId": null,
+    "sourceType": "Owner",
+    "createdByUserId": "<id2>",
+    "title": "Bath",
+    "message": "Use shampoo",
+    "remindAt": "<datetime>",
+    "status": "Dismissed",
+    "isEnabled": false,
+    "repeatRule": "{\"frequency\":\"weekly\",\"interval\":1}",
+    "repeatUntil": null,
+    "sentAt": null,
+    "dismissedAt": "<utc>",
+    "createdAt": "<datetime>",
+    "updatedAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### PUT /api/reminders/preferences
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "preferenceId": "<id23>",
+    "userId": "<id2>",
+    "reminderType": "Vaccine",
+    "isEnabled": false,
+    "remindBeforeMinutes": 60,
+    "channel": "Push",
+    "createdAt": "<utc>",
+    "updatedAt": null
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### PUT /api/reminders/preferences
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "preferenceId": "<id23>",
+    "userId": "<id2>",
+    "reminderType": "Vaccine",
+    "isEnabled": true,
+    "remindBeforeMinutes": 30,
+    "channel": "Email",
+    "createdAt": "<datetime>",
+    "updatedAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/reminders/preferences
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [
+    {
+      "preferenceId": "<id23>",
+      "userId": "<id2>",
+      "reminderType": "Vaccine",
+      "isEnabled": true,
+      "remindBeforeMinutes": 30,
+      "channel": "Email",
+      "createdAt": "<datetime>",
+      "updatedAt": "<datetime>"
+    }
+  ],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Timeline
+
+### GET /api/pets/<id1>/timeline?page=1&pageSize=50
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "activities": [
+      {
+        "activityId": "<id12>",
+        "petId": "<id1>",
+        "activityType": "Reminder",
+        "title": "Nhắc uống thuốc: Amoxi",
+        "description": "Đã đến giờ uống thuốc Amoxi cho Milo B. Liều lượng: 2 times/day.",
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id12>",
+        "icon": "pill",
+        "color": "#F59E0B",
+        "metadata": "{\"reminderType\":\"Medication\",\"status\":\"Pending\",\"isEnabled\":true,\"sourceType\":\"System\"}"
+      },
+      {
+        "activityId": "<id13>",
+        "petId": "<id1>",
+        "activityType": "Reminder",
+        "title": "Nhắc uống thuốc: Amoxi",
+        "description": "Đã đến giờ uống thuốc Amoxi cho Milo B. Liều lượng: 2 times/day.",
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id13>",
+        "icon": "pill",
+        "color": "#F59E0B",
+        "metadata": "{\"reminderType\":\"Medication\",\"status\":\"Pending\",\"isEnabled\":true,\"sourceType\":\"System\"}"
+      },
+      {
+        "activityId": "<id14>",
+        "petId": "<id1>",
+        "activityType": "Reminder",
+        "title": "Nhắc uống thuốc: Amoxi",
+        "description": "Đã đến giờ uống thuốc Amoxi cho Milo B. Liều lượng: 2 times/day.",
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id14>",
+        "icon": "pill",
+        "color": "#F59E0B",
+        "metadata": "{\"reminderType\":\"Medication\",\"status\":\"Pending\",\"isEnabled\":true,\"sourceType\":\"System\"}"
+      },
+      {
+        "activityId": "<id15>",
+        "petId": "<id1>",
+        "activityType": "Reminder",
+        "title": "Nhắc uống thuốc: Amoxi",
+        "description": "Đã đến giờ uống thuốc Amoxi cho Milo B. Liều lượng: 2 times/day.",
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id15>",
+        "icon": "pill",
+        "color": "#F59E0B",
+        "metadata": "{\"reminderType\":\"Medication\",\"status\":\"Pending\",\"isEnabled\":true,\"sourceType\":\"System\"}"
+      },
+      {
+        "activityId": "<id16>",
+        "petId": "<id1>",
+        "activityType": "Reminder",
+        "title": "Nhắc uống thuốc: Amoxi",
+        "description": "Đã đến giờ uống thuốc Amoxi cho Milo B. Liều lượng: 2 times/day.",
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id16>",
+        "icon": "pill",
+        "color": "#F59E0B",
+        "metadata": "{\"reminderType\":\"Medication\",\"status\":\"Pending\",\"isEnabled\":true,\"sourceType\":\"System\"}"
+      },
+      {
+        "activityId": "<id22>",
+        "petId": "<id1>",
+        "activityType": "Reminder",
+        "title": "Bath",
+        "description": "Use shampoo",
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id22>",
+        "icon": "scissors",
+        "color": "#EC4899",
+        "metadata": "{\"reminderType\":\"Grooming\",\"status\":\"Dismissed\",\"isEnabled\":false,\"sourceType\":\"Owner\",\"repeatRule\":\"{\\u0022frequency\\u0022:\\u0022weekly\\u0022,\\u0022interval\\u0022:1}\"}"
+      },
+      {
+        "activityId": "<id17>",
+        "petId": "<id1>",
+        "activityType": "Reminder",
+        "title": "Nhắc uống thuốc: Amoxi",
+        "description": "Đã đến giờ uống thuốc Amoxi cho Milo B. Liều lượng: 2 times/day.",
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id17>",
+        "icon": "pill",
+        "color": "#F59E0B",
+        "metadata": "{\"reminderType\":\"Medication\",\"status\":\"Pending\",\"isEnabled\":true,\"sourceType\":\"System\"}"
+      },
+      {
+        "activityId": "<id18>",
+        "petId": "<id1>",
+        "activityType": "Reminder",
+        "title": "Nhắc uống thuốc: Amoxi",
+        "description": "Đã đến giờ uống thuốc Amoxi cho Milo B. Liều lượng: 2 times/day.",
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id18>",
+        "icon": "pill",
+        "color": "#F59E0B",
+        "metadata": "{\"reminderType\":\"Medication\",\"status\":\"Pending\",\"isEnabled\":true,\"sourceType\":\"System\"}"
+      },
+      {
+        "activityId": "<id19>",
+        "petId": "<id1>",
+        "activityType": "Reminder",
+        "title": "Nhắc uống thuốc: Amoxi",
+        "description": "Đã đến giờ uống thuốc Amoxi cho Milo B. Liều lượng: 2 times/day.",
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id19>",
+        "icon": "pill",
+        "color": "#F59E0B",
+        "metadata": "{\"reminderType\":\"Medication\",\"status\":\"Pending\",\"isEnabled\":true,\"sourceType\":\"System\"}"
+      },
+      {
+        "activityId": "<id20>",
+        "petId": "<id1>",
+        "activityType": "Reminder",
+        "title": "Nhắc uống thuốc: Amoxi",
+        "description": "Đã đến giờ uống thuốc Amoxi cho Milo B. Liều lượng: 2 times/day.",
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id20>",
+        "icon": "pill",
+        "color": "#F59E0B",
+        "metadata": "{\"reminderType\":\"Medication\",\"status\":\"Pending\",\"isEnabled\":true,\"sourceType\":\"System\"}"
+      },
+      {
+        "activityId": "<id21>",
+        "petId": "<id1>",
+        "activityType": "Reminder",
+        "title": "Nhắc uống thuốc: Amoxi",
+        "description": "Đã đến giờ uống thuốc Amoxi cho Milo B. Liều lượng: 2 times/day.",
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id21>",
+        "icon": "pill",
+        "color": "#F59E0B",
+        "metadata": "{\"reminderType\":\"Medication\",\"status\":\"Pending\",\"isEnabled\":true,\"sourceType\":\"System\"}"
+      },
+      {
+        "activityId": "<id5>",
+        "petId": "<id1>",
+        "activityType": "HealthProfile",
+        "title": "Tạo hồ sơ sức khỏe",
+        "description": null,
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id5>",
+        "icon": "heart",
+        "color": "#EF4444",
+        "metadata": "{\"allergies\":\"Chicken\",\"chronicConditions\":\"Asthma\",\"microchipNumber\":\"123\",\"currentWeightKg\":5.50}"
+      },
+      {
+        "activityId": "<id24>",
+        "petId": "<id1>",
+        "activityType": "Photo",
+        "title": "Thêm ảnh mới",
+        "description": "Avatar",
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id24>",
+        "icon": "camera",
+        "color": "#8B5CF6",
+        "metadata": "{\"imageUrl\":\"https://cdn.test/milo.png\",\"caption\":\"Avatar\",\"isAvatar\":false,\"takenAt\":\"<utc>\"}"
+      },
+      {
+        "activityId": "<id6>",
+        "petId": "<id1>",
+        "activityType": "WeightLog",
+        "title": "Ghi nhận cân nặng: 6.2 kg",
+        "description": "After meal",
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id6>",
+        "icon": "scale",
+        "color": "#10B981",
+        "metadata": "{\"weightKg\":6.20,\"source\":\"Home\",\"note\":\"After meal\"}"
+      },
+      {
+        "activityId": "<id9>",
+        "petId": "<id1>",
+        "activityType": "Photo",
+        "title": "Thêm ảnh mới",
+        "description": null,
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id9>",
+        "icon": "camera",
+        "color": "#8B5CF6",
+        "metadata": "{\"imageUrl\":\"https://cdn.test/p2.png\",\"isAvatar\":false,\"takenAt\":\"<utc>\"}"
+      },
+      {
+        "activityId": "<id11>",
+        "petId": "<id1>",
+        "activityType": "MedicalRecord",
+        "title": "Antibiotic",
+        "description": null,
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id11>",
+        "icon": "pill",
+        "color": "#F59E0B",
+        "metadata": "{\"recordType\":\"Medication\",\"medicationName\":\"Amoxi\",\"dosage\":\"2 times/day\",\"startDate\":\"<date>\",\"endDate\":\"<date>\"}"
+      }
+    ],
+    "totalCount": 16,
+    "page": 1,
+    "pageSize": 50,
+    "hasNextPage": false
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/pets/<id1>/timeline?activityType=WeightLog&page=1&pageSize=1
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "activities": [
+      {
+        "activityId": "<id6>",
+        "petId": "<id1>",
+        "activityType": "WeightLog",
+        "title": "Ghi nhận cân nặng: 6.2 kg",
+        "description": "After meal",
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id6>",
+        "icon": "scale",
+        "color": "#10B981",
+        "metadata": "{\"weightKg\":6.20,\"source\":\"Home\",\"note\":\"After meal\"}"
+      }
+    ],
+    "totalCount": 1,
+    "page": 1,
+    "pageSize": 1,
+    "hasNextPage": false
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/pets/<id1>/timeline?activityType=MedicalRecord&page=1&pageSize=50
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "activities": [
+      {
+        "activityId": "<id11>",
+        "petId": "<id1>",
+        "activityType": "MedicalRecord",
+        "title": "Antibiotic",
+        "description": null,
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id11>",
+        "icon": "pill",
+        "color": "#F59E0B",
+        "metadata": "{\"recordType\":\"Medication\",\"medicationName\":\"Amoxi\",\"dosage\":\"2 times/day\",\"startDate\":\"<date>\",\"endDate\":\"<date>\"}"
+      },
+      {
+        "activityId": "<id25>",
+        "petId": "<id1>",
+        "activityType": "MedicalRecord",
+        "title": "Illness",
+        "description": null,
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id25>",
+        "icon": "thermometer",
+        "color": "#DC2626",
+        "metadata": "{\"recordType\":\"Illness\",\"attachmentUrl\":\"https://cdn.test/x.pdf\"}"
+      },
+      {
+        "activityId": "<id26>",
+        "petId": "<id1>",
+        "activityType": "MedicalRecord",
+        "title": "Allergy",
+        "description": null,
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id26>",
+        "icon": "alert-triangle",
+        "color": "#F97316",
+        "metadata": "{\"recordType\":\"Allergy\",\"attachmentUrl\":\"https://cdn.test/x.pdf\"}"
+      },
+      {
+        "activityId": "<id27>",
+        "petId": "<id1>",
+        "activityType": "MedicalRecord",
+        "title": "Surgery",
+        "description": null,
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id27>",
+        "icon": "scissors",
+        "color": "#EF4444",
+        "metadata": "{\"recordType\":\"Surgery\",\"attachmentUrl\":\"https://cdn.test/x.pdf\"}"
+      },
+      {
+        "activityId": "<id28>",
+        "petId": "<id1>",
+        "activityType": "MedicalRecord",
+        "title": "Medication",
+        "description": null,
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id28>",
+        "icon": "pill",
+        "color": "#F59E0B",
+        "metadata": "{\"recordType\":\"Medication\",\"attachmentUrl\":\"https://cdn.test/x.pdf\"}"
+      },
+      {
+        "activityId": "<id29>",
+        "petId": "<id1>",
+        "activityType": "MedicalRecord",
+        "title": "Visit",
+        "description": null,
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id29>",
+        "icon": "stethoscope",
+        "color": "#3B82F6",
+        "metadata": "{\"recordType\":\"Visit\",\"attachmentUrl\":\"https://cdn.test/x.pdf\"}"
+      },
+      {
+        "activityId": "<id30>",
+        "petId": "<id1>",
+        "activityType": "MedicalRecord",
+        "title": "Vaccine",
+        "description": null,
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id30>",
+        "icon": "syringe",
+        "color": "#22C55E",
+        "metadata": "{\"recordType\":\"Vaccine\",\"attachmentUrl\":\"https://cdn.test/x.pdf\"}"
+      }
+    ],
+    "totalCount": 7,
+    "page": 1,
+    "pageSize": 50,
+    "hasNextPage": false
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/pets/<id1>/timeline?activityType=reminder&page=1&pageSize=8
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "activities": [
+      {
+        "activityId": "<id31>",
+        "petId": "<id1>",
+        "activityType": "Reminder",
+        "title": "Custom",
+        "description": null,
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id31>",
+        "icon": "bell",
+        "color": "#6B7280",
+        "metadata": "{\"reminderType\":\"Custom\",\"status\":\"Pending\",\"isEnabled\":true,\"sourceType\":\"Owner\"}"
+      },
+      {
+        "activityId": "<id32>",
+        "petId": "<id1>",
+        "activityType": "Reminder",
+        "title": "WeightTracking",
+        "description": null,
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id32>",
+        "icon": "scale",
+        "color": "#10B981",
+        "metadata": "{\"reminderType\":\"WeightTracking\",\"status\":\"Pending\",\"isEnabled\":true,\"sourceType\":\"Owner\"}"
+      },
+      {
+        "activityId": "<id33>",
+        "petId": "<id1>",
+        "activityType": "Reminder",
+        "title": "Grooming",
+        "description": null,
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id33>",
+        "icon": "scissors",
+        "color": "#EC4899",
+        "metadata": "{\"reminderType\":\"Grooming\",\"status\":\"Pending\",\"isEnabled\":true,\"sourceType\":\"Owner\"}"
+      },
+      {
+        "activityId": "<id34>",
+        "petId": "<id1>",
+        "activityType": "Reminder",
+        "title": "Deworming",
+        "description": null,
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id34>",
+        "icon": "bug",
+        "color": "#A855F7",
+        "metadata": "{\"reminderType\":\"Deworming\",\"status\":\"Pending\",\"isEnabled\":true,\"sourceType\":\"Owner\"}"
+      },
+      {
+        "activityId": "<id35>",
+        "petId": "<id1>",
+        "activityType": "Reminder",
+        "title": "FollowUp",
+        "description": null,
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id35>",
+        "icon": "repeat",
+        "color": "#3B82F6",
+        "metadata": "{\"reminderType\":\"FollowUp\",\"status\":\"Pending\",\"isEnabled\":true,\"sourceType\":\"Owner\"}"
+      },
+      {
+        "activityId": "<id36>",
+        "petId": "<id1>",
+        "activityType": "Reminder",
+        "title": "Medication",
+        "description": null,
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id36>",
+        "icon": "pill",
+        "color": "#F59E0B",
+        "metadata": "{\"reminderType\":\"Medication\",\"status\":\"Pending\",\"isEnabled\":true,\"sourceType\":\"Owner\"}"
+      },
+      {
+        "activityId": "<id37>",
+        "petId": "<id1>",
+        "activityType": "Reminder",
+        "title": "Vaccine",
+        "description": null,
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id37>",
+        "icon": "syringe",
+        "color": "#22C55E",
+        "metadata": "{\"reminderType\":\"Vaccine\",\"status\":\"Pending\",\"isEnabled\":true,\"sourceType\":\"Owner\"}"
+      },
+      {
+        "activityId": "<id12>",
+        "petId": "<id1>",
+        "activityType": "Reminder",
+        "title": "Nhắc uống thuốc: Amoxi",
+        "description": "Đã đến giờ uống thuốc Amoxi cho Milo B. Liều lượng: 2 times/day.",
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id12>",
+        "icon": "pill",
+        "color": "#F59E0B",
+        "metadata": "{\"reminderType\":\"Medication\",\"status\":\"Pending\",\"isEnabled\":true,\"sourceType\":\"System\"}"
+      }
+    ],
+    "totalCount": 18,
+    "page": 1,
+    "pageSize": 8,
+    "hasNextPage": true
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/pets/<id1>/timeline?fromDate=<date>&toDate=<date>&page=2&pageSize=3
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "activities": [
+      {
+        "activityId": "<id28>",
+        "petId": "<id1>",
+        "activityType": "MedicalRecord",
+        "title": "Medication",
+        "description": null,
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id28>",
+        "icon": "pill",
+        "color": "#F59E0B",
+        "metadata": "{\"recordType\":\"Medication\",\"attachmentUrl\":\"https://cdn.test/x.pdf\"}"
+      },
+      {
+        "activityId": "<id29>",
+        "petId": "<id1>",
+        "activityType": "MedicalRecord",
+        "title": "Visit",
+        "description": null,
+        "occurredAt": "<datetime>",
+        "createdAt": "<datetime>",
+        "sourceId": "<id29>",
+        "icon": "stethoscope",
+        "color": "#3B82F6",
+        "metadata": "{\"recordType\":\"Visit\",\"attachmentUrl\":\"https://cdn.test/x.pdf\"}"
+      }
+    ],
+    "totalCount": 5,
+    "page": 2,
+    "pageSize": 3,
+    "hasNextPage": false
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Shared access
+
+### POST /api/pets/<id1>/access
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Chia sẻ quyền truy cập thành công.",
+  "data": {
+    "petUserAccessId": "<id38>",
+    "petId": "<id1>",
+    "userId": "<id39>",
+    "accessRole": "Viewer",
+    "grantedByUserId": "<id2>",
+    "expiresAt": null,
+    "isExpired": false,
+    "createdAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/pets/<id1>/access
+409
+{
+  "success": false,
+  "statusCode": 409,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Người dùng đã có quyền truy cập. Vui lòng sử dụng endpoint cập nhật."
+  ],
+  "timestamp": "<utc>"
+}
+
+### GET /api/pets
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [
+    {
+      "petId": "<id1>",
+      "ownerUserId": "<id2>",
+      "publicPetCode": "<code3>",
+      "name": "Milo B",
+      "species": "Dog",
+      "breed": "Poodle",
+      "gender": "Male",
+      "dateOfBirth": "<date>",
+      "isBirthDateEstimated": true,
+      "avatarUrl": "https://cdn.test/p1.png",
+      "avatarCloudinaryPublicId": "pets/p1",
+      "createdAt": "<datetime>",
+      "updatedAt": "<datetime>"
+    }
+  ],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/pets/<id1>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "petId": "<id1>",
+    "ownerUserId": "<id2>",
+    "publicPetCode": "<code3>",
+    "name": "Milo B",
+    "species": "Dog",
+    "breed": "Poodle",
+    "gender": "Male",
+    "dateOfBirth": "<date>",
+    "isBirthDateEstimated": true,
+    "avatarUrl": "https://cdn.test/p1.png",
+    "avatarCloudinaryPublicId": "pets/p1",
+    "createdAt": "<datetime>",
+    "updatedAt": "<datetime>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### PUT /api/pets/<id1>
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bạn không có quyền thực hiện thao tác này."
+  ],
+  "timestamp": "<utc>"
+}
+
+### PUT /api/pets/<id1>/access/<id38>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Cập nhật quyền truy cập thành công.",
+  "data": {
+    "petUserAccessId": "<id38>",
+    "petId": "<id1>",
+    "userId": "<id39>",
+    "accessRole": "Editor",
+    "grantedByUserId": "<id2>",
+    "expiresAt": "<utc>",
+    "isExpired": false,
+    "createdAt": "<datetime>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### PUT /api/pets/<id1>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Cập nhật thông tin thú cưng thành công.",
+  "data": {
+    "petId": "<id1>",
+    "ownerUserId": "<id2>",
+    "publicPetCode": "<code3>",
+    "name": "Milo C",
+    "species": "Dog",
+    "breed": "Poodle",
+    "gender": "Male",
+    "dateOfBirth": "<date>",
+    "isBirthDateEstimated": true,
+    "avatarUrl": "https://cdn.test/p1.png",
+    "avatarCloudinaryPublicId": "pets/p1",
+    "createdAt": "<datetime>",
+    "updatedAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/pets/<id1>/access
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [
+    {
+      "petUserAccessId": "<id38>",
+      "petId": "<id1>",
+      "userId": "<id39>",
+      "accessRole": "Editor",
+      "grantedByUserId": "<id2>",
+      "expiresAt": "<datetime>",
+      "isExpired": false,
+      "createdAt": "<datetime>"
+    }
+  ],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/pets/<id1>/access
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bạn không có quyền thao tác với hồ sơ thú cưng này."
+  ],
+  "timestamp": "<utc>"
+}
+
+### DELETE /api/pets/<id1>/access/<id38>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Thu hồi quyền truy cập thành công.",
+  "data": null,
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/pets/<id1>
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bạn không có quyền xem thông tin này."
+  ],
+  "timestamp": "<utc>"
+}
+
+# Health share codes
+
+### POST /api/pets/<id1>/health-shares
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Tạo mã chia sẻ hồ sơ sức khỏe thành công.",
+  "data": {
+    "shareTokenId": "<id40>",
+    "petId": "<id1>",
+    "ownerUserId": "<id2>",
+    "clinicId": null,
+    "displayCode": "<code41>",
+    "scope": "FullHealthProfile",
+    "accessMode": "OneTime",
+    "expiresAt": "<utc>",
+    "maxUses": 1,
+    "usedCount": 0,
+    "lastUsedAt": null,
+    "revokedAt": null,
+    "createdAt": "<utc>",
+    "createdByUserId": "<id2>",
+    "note": "For the clinic",
+    "isExpired": false,
+    "isRevoked": false,
+    "hasReachedMaxUses": false
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/pets/<id1>/health-shares
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "ExpiresAt cannot be more than 7 days from now for MVP."
+  ],
+  "timestamp": "<utc>"
+}
+
+### GET /api/pets/<id1>/health-shares
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [
+    {
+      "shareTokenId": "<id40>",
+      "petId": "<id1>",
+      "ownerUserId": "<id2>",
+      "clinicId": null,
+      "displayCode": "<code41>",
+      "scope": "FullHealthProfile",
+      "accessMode": "OneTime",
+      "expiresAt": "<datetime>",
+      "maxUses": 1,
+      "usedCount": 0,
+      "lastUsedAt": null,
+      "revokedAt": null,
+      "createdAt": "<datetime>",
+      "createdByUserId": "<id2>",
+      "note": "For the clinic",
+      "isExpired": false,
+      "isRevoked": false,
+      "hasReachedMaxUses": false
+    }
+  ],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### DELETE /api/pets/<id1>/health-shares/<id40>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Thu hồi mã chia sẻ hồ sơ sức khỏe thành công.",
+  "data": null,
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/pets/<id1>/health-shares
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [
+    {
+      "shareTokenId": "<id40>",
+      "petId": "<id1>",
+      "ownerUserId": "<id2>",
+      "clinicId": null,
+      "displayCode": "<code41>",
+      "scope": "FullHealthProfile",
+      "accessMode": "OneTime",
+      "expiresAt": "<datetime>",
+      "maxUses": 1,
+      "usedCount": 0,
+      "lastUsedAt": null,
+      "revokedAt": "<datetime>",
+      "createdAt": "<datetime>",
+      "createdByUserId": "<id2>",
+      "note": "For the clinic",
+      "isExpired": false,
+      "isRevoked": true,
+      "hasReachedMaxUses": false
+    }
+  ],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Data for the AI service
+
+### GET /internal/ai/pets/<id1>/basic-context
+200
+{
+  "petId": "<id1>",
+  "name": "Milo C",
+  "species": "Dog",
+  "breed": "Poodle",
+  "gender": "Male",
+  "dateOfBirth": "<date>",
+  "isBirthDateEstimated": true,
+  "avatarUrl": "https://cdn.test/p1.png",
+  "ownerUserId": "<id2>",
+  "createdAt": "<datetime>",
+  "ageMonths": 59,
+  "ageFormatted": "4y 11m"
+}
+
+### GET /internal/ai/pets/<id1>/medical-summary
+200
+{
+  "petId": "<id1>",
+  "healthProfile": {
+    "petHealthProfileId": "<id5>",
+    "currentWeightKg": 5.50,
+    "isNeutered": "Yes",
+    "allergies": "Chicken",
+    "chronicConditions": "Asthma",
+    "microchipNumber": "123",
+    "color": "Dark brown",
+    "updatedAt": "<datetime>"
+  },
+  "recentWeightLogs": [
+    {
+      "weightLogId": "<id6>",
+      "weightKg": 6.20,
+      "measuredAt": "<datetime>",
+      "note": "After meal",
+      "source": "Home",
+      "createdAt": "<datetime>"
+    }
+  ],
+  "vaccinations": [
+    {
+      "medicalRecordId": "<id30>",
+      "title": "Vaccine",
+      "recordType": "Vaccine",
+      "clinicName": null,
+      "vetName": null,
+      "medicationName": null,
+      "dosage": null,
+      "recordDate": "<date>",
+      "createdAt": "<datetime>"
+    }
+  ],
+  "medicalRecords": [
+    {
+      "medicalRecordId": "<id25>",
+      "title": "Illness",
+      "recordType": "Illness",
+      "description": null,
+      "recordDate": "<date>",
+      "clinicName": null,
+      "vetName": null,
+      "medicationName": null,
+      "dosage": null,
+      "startDate": null,
+      "endDate": null,
+      "attachmentUrl": "https://cdn.test/x.pdf",
+      "createdAt": "<datetime>"
+    },
+    {
+      "medicalRecordId": "<id26>",
+      "title": "Allergy",
+      "recordType": "Allergy",
+      "description": null,
+      "recordDate": "<date>",
+      "clinicName": null,
+      "vetName": null,
+      "medicationName": null,
+      "dosage": null,
+      "startDate": null,
+      "endDate": null,
+      "attachmentUrl": "https://cdn.test/x.pdf",
+      "createdAt": "<datetime>"
+    },
+    {
+      "medicalRecordId": "<id27>",
+      "title": "Surgery",
+      "recordType": "Surgery",
+      "description": null,
+      "recordDate": "<date>",
+      "clinicName": null,
+      "vetName": null,
+      "medicationName": null,
+      "dosage": null,
+      "startDate": null,
+      "endDate": null,
+      "attachmentUrl": "https://cdn.test/x.pdf",
+      "createdAt": "<datetime>"
+    },
+    {
+      "medicalRecordId": "<id28>",
+      "title": "Medication",
+      "recordType": "Medication",
+      "description": null,
+      "recordDate": "<date>",
+      "clinicName": null,
+      "vetName": null,
+      "medicationName": null,
+      "dosage": null,
+      "startDate": null,
+      "endDate": null,
+      "attachmentUrl": "https://cdn.test/x.pdf",
+      "createdAt": "<datetime>"
+    },
+    {
+      "medicalRecordId": "<id29>",
+      "title": "Visit",
+      "recordType": "Visit",
+      "description": null,
+      "recordDate": "<date>",
+      "clinicName": null,
+      "vetName": null,
+      "medicationName": null,
+      "dosage": null,
+      "startDate": null,
+      "endDate": null,
+      "attachmentUrl": "https://cdn.test/x.pdf",
+      "createdAt": "<datetime>"
+    },
+    {
+      "medicalRecordId": "<id11>",
+      "title": "Antibiotic",
+      "recordType": "Medication",
+      "description": null,
+      "recordDate": "<date>",
+      "clinicName": null,
+      "vetName": null,
+      "medicationName": "Amoxi",
+      "dosage": "2 times/day",
+      "startDate": "<date>",
+      "endDate": "<date>",
+      "attachmentUrl": null,
+      "createdAt": "<datetime>"
+    }
+  ]
+}
+
+### GET /internal/ai/pets/<id1>/basic-context
+401
+
+# Deletion
+
+### DELETE /api/pets/<id1>
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bạn không có quyền thao tác với hồ sơ thú cưng này."
+  ],
+  "timestamp": "<utc>"
+}
+
+### DELETE /api/pets/<id1>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Xóa hồ sơ thú cưng thành công.",
+  "data": null,
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/pets
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Images deleted: pets/milo, pets/p1, records/r

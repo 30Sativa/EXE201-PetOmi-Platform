@@ -2,11 +2,9 @@ using MediatR;
 using PetOmiPlatform.Application.Exceptions;
 using PetOmiPlatform.Application.Features.Pet.Command;
 using PetOmiPlatform.Application.Features.Pet.DTOs.Response;
+using PetOmiPlatform.Application.Features.Pet.Mappers;
 using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
-using System;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace PetOmiPlatform.Application.Features.Pet.Handler
 {
@@ -62,17 +60,7 @@ namespace PetOmiPlatform.Application.Features.Pet.Handler
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            return new PetPhotoResponse
-            {
-                PhotoId = photo.Id,
-                PetId = photo.PetId,
-                ImageUrl = photo.ImageUrl,
-                CloudinaryPublicId = photo.CloudinaryPublicId,
-                Caption = photo.Caption,
-                IsAvatar = photo.IsAvatar,
-                TakenAt = photo.TakenAt,
-                CreatedAt = photo.CreatedAt
-            };
+            return photo.ToResponse();
         }
     }
 }

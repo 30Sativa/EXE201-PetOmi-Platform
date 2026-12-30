@@ -1,8 +1,8 @@
 using MediatR;
 using PetOmiPlatform.Application.Features.Admin.DTOs.Response;
-using PetOmiPlatform.Application.Features.Admin.Queries;
-using PetOmiPlatform.Application.Features.Clinic.DTOs.Response;
-using PetOmiPlatform.Domain.Entities;
+using PetOmiPlatform.Application.Features.Admin.Query;
+using PetOmiPlatform.Application.Features.Admin.Services;
+using PetOmiPlatform.Application.Features.Clinic.Mappers;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
 
 namespace PetOmiPlatform.Application.Features.Admin.Handler;
@@ -11,19 +11,16 @@ public class GetAdminAlertsQueryHandler : IRequestHandler<GetAdminAlertsQuery, A
 {
     private readonly IClinicRepository _clinicRepository;
     private readonly IUserRepository _userRepository;
-    private readonly IUserRoleRepository _userRoleRepository;
-    private readonly IUserProfileRepository _userProfileRepository;
+    private readonly AdminUserSummaries _userSummaries;
 
     public GetAdminAlertsQueryHandler(
         IClinicRepository clinicRepository,
         IUserRepository userRepository,
-        IUserRoleRepository userRoleRepository,
-        IUserProfileRepository userProfileRepository)
+        AdminUserSummaries userSummaries)
     {
         _clinicRepository = clinicRepository;
         _userRepository = userRepository;
-        _userRoleRepository = userRoleRepository;
-        _userProfileRepository = userProfileRepository;
+        _userSummaries = userSummaries;
     }
 
     public async Task<AdminAlertsResponse> Handle(GetAdminAlertsQuery request, CancellationToken cancellationToken)
@@ -34,9 +31,9 @@ public class GetAdminAlertsQueryHandler : IRequestHandler<GetAdminAlertsQuery, A
         var (inactiveUsers, _) = await _userRepository.GetAdminPagedAsync(null, false, null, 1, maxItems);
         var (unverifiedCandidates, _) = await _userRepository.GetAdminPagedAsync(null, null, null, 1, Math.Max(maxItems * 4, 100));
 
-        var inactiveUserDtos = await BuildUserDtosAsync(inactiveUsers);
+        var inactiveUserDtos = await _userSummaries.BuildAsync(inactiveUsers);
         var unverifiedUsers = unverifiedCandidates.Where(u => !u.EmailVerified).Take(maxItems).ToList();
-        var unverifiedUserDtos = await BuildUserDtosAsync(unverifiedUsers);
+        var unverifiedUserDtos = await _userSummaries.BuildAsync(unverifiedUsers);
 
         var items = new List<AdminAlertItemResponse>();
 
@@ -50,7 +47,7 @@ public class GetAdminAlertsQueryHandler : IRequestHandler<GetAdminAlertsQuery, A
                 Title = $"Phong kham cho duyet: {clinic.ClinicName}",
                 Description = clinic.Address ?? "Khong co dia chi",
                 Timestamp = clinic.CreatedAt,
-                Clinic = MapClinic(clinic)
+                Clinic = clinic.ToListItem()
             });
         }
 
@@ -99,53 +96,6 @@ public class GetAdminAlertsQueryHandler : IRequestHandler<GetAdminAlertsQuery, A
                 Low = lowCount,
                 Total = highCount + mediumCount + lowCount
             }
-        };
-    }
-
-    private async Task<List<AdminUserListResponse>> BuildUserDtosAsync(IEnumerable<UserDomain> users)
-    {
-        var result = new List<AdminUserListResponse>();
-        foreach (var user in users)
-        {
-            var roles = await _userRoleRepository.GetRolesByUserIdAsync(user.Id);
-            var profile = await _userProfileRepository.GetByUserIdAsync(user.Id);
-
-            result.Add(new AdminUserListResponse
-            {
-                UserId = user.Id,
-                Email = user.Email.Value,
-                FullName = profile?.FullName,
-                Phone = profile?.Phone,
-                DateOfBirth = profile?.DateOfBirth,
-                Address = profile?.Address,
-                EmailVerified = user.EmailVerified,
-                IsActive = user.IsActive,
-                IsProfileCompleted = user.IsProfileCompleted,
-                CreatedAt = user.CreatedAt,
-                LastLoginAt = user.LastLoginAt,
-                Roles = roles
-            });
-        }
-
-        return result;
-    }
-
-    private static ClinicListItemResponse MapClinic(ClinicDomain clinic)
-    {
-        return new ClinicListItemResponse
-        {
-            ClinicId = clinic.Id,
-            ClinicName = clinic.ClinicName,
-            Address = clinic.Address,
-            Phone = clinic.Phone,
-            Email = clinic.Email,
-            LicenseNumber = clinic.LicenseNumber,
-            LicenseImageUrl = clinic.LicenseImageUrl,
-            LicenseCloudinaryPublicId = clinic.LicenseCloudinaryPublicId,
-            HasLicenseFile = !string.IsNullOrWhiteSpace(clinic.LicenseImageUrl),
-            Status = clinic.Status.ToString(),
-            RejectedReason = clinic.RejectedReason,
-            CreatedAt = clinic.CreatedAt
         };
     }
 

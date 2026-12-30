@@ -1,13 +1,11 @@
 using MediatR;
+using PetOmiPlatform.Application.Common.Models;
 using PetOmiPlatform.Application.Exceptions;
 using PetOmiPlatform.Application.Features.Chat.Command;
 using PetOmiPlatform.Application.Features.Chat.DTOs.Response;
 using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Domain.Entities;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
-using System;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace PetOmiPlatform.Application.Features.Chat.Handler
 {
@@ -16,7 +14,7 @@ namespace PetOmiPlatform.Application.Features.Chat.Handler
         private readonly IConversationRepository _conversationRepository;
         private readonly IChatMessageRepository _chatMessageRepository;
         private readonly IUnitOfWork _unitOfWork;
-        private readonly IAiServiceClient _aiServiceClient;
+        private readonly IAiTaskQueue _aiTaskQueue;
         private readonly IPetRepository _petRepository;
         private readonly IPetAccessService _petAccessService;
         private readonly IChatSubscriptionAccessService _chatSubscriptionAccessService;
@@ -25,7 +23,7 @@ namespace PetOmiPlatform.Application.Features.Chat.Handler
             IConversationRepository conversationRepository,
             IChatMessageRepository chatMessageRepository,
             IUnitOfWork unitOfWork,
-            IAiServiceClient aiServiceClient,
+            IAiTaskQueue aiTaskQueue,
             IPetRepository petRepository,
             IPetAccessService petAccessService,
             IChatSubscriptionAccessService chatSubscriptionAccessService)
@@ -33,7 +31,7 @@ namespace PetOmiPlatform.Application.Features.Chat.Handler
             _conversationRepository = conversationRepository;
             _chatMessageRepository = chatMessageRepository;
             _unitOfWork = unitOfWork;
-            _aiServiceClient = aiServiceClient;
+            _aiTaskQueue = aiTaskQueue;
             _petRepository = petRepository;
             _petAccessService = petAccessService;
             _chatSubscriptionAccessService = chatSubscriptionAccessService;
@@ -109,17 +107,17 @@ namespace PetOmiPlatform.Application.Features.Chat.Handler
             await _chatMessageRepository.AddAsync(message);
             await _unitOfWork.SaveChangesAsync(ct);
 
-            await _aiServiceClient.EnqueueChatAsync(
-                messageId: message.Id,
-                conversationId: conversation.Id,
-                userId: command.UserId,
-                content: command.Request.Content,
-                petId: effectivePetId,
-                subscriptionPlan: chatAccess.PlanCode,
-                priorityLevel: chatAccess.PriorityLevel,
-                deepRagEnabled: chatAccess.DeepRagEnabled,
-                cancellationToken: ct
-            );
+            var task = new AiProcessTask(
+                MessageId: message.Id,
+                ConversationId: conversation.Id,
+                UserId: command.UserId,
+                Content: command.Request.Content,
+                PetId: effectivePetId,
+                SubscriptionPlan: chatAccess.PlanCode,
+                PriorityLevel: chatAccess.PriorityLevel,
+                DeepRagEnabled: chatAccess.DeepRagEnabled);
+            // The worker looks the message up, so it must not start before the message is committed.
+            _unitOfWork.AfterCommit(async () => await _aiTaskQueue.EnqueueAsync(task, CancellationToken.None));
 
             return new SendChatMessageResponse
             {

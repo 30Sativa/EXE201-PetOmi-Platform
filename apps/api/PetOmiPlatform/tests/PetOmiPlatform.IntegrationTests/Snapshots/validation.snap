@@ -1,0 +1,229 @@
+# Guest intake
+
+### POST /api/appointments/walk-in/guest-intake
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "ClinicId is required.",
+    "OwnerFullName is required.",
+    "OwnerPhone is required.",
+    "PetName is required.",
+    "PetSpecies is required.",
+    "PetSpecies must be Dog or Cat.",
+    "EndTime must be later than StartTime.",
+    "AppointmentType is required.",
+    "AppointmentType must be one of: Checkup, Vaccination, Surgery, Emergency, Grooming, Followup."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/walk-in/guest-intake
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "OwnerFullName must be at most 150 characters.",
+    "OwnerPhone must be at most 30 characters.",
+    "OwnerAddress must be at most 300 characters.",
+    "PetName must be at most 100 characters.",
+    "PetSpecies must be Dog or Cat.",
+    "PetBreed must be at most 100 characters.",
+    "PetGender must be Male, Female or Unknown.",
+    "PetDateOfBirth cannot be in the future.",
+    "AppointmentDate cannot be in the past.",
+    "EndTime must be later than StartTime.",
+    "AppointmentType must be one of: Checkup, Vaccination, Surgery, Emergency, Grooming, Followup."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/walk-in/guest-intake
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "PetSpecies must be Dog or Cat."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/emergency/guest-intake
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "ClinicId is required.",
+    "OwnerFullName is required.",
+    "OwnerPhone is required.",
+    "PetName is required.",
+    "PetSpecies is required.",
+    "PetSpecies must be Dog or Cat.",
+    "EndTime must be later than StartTime."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/emergency/guest-intake
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "OwnerFullName must be at most 150 characters.",
+    "OwnerPhone must be at most 30 characters.",
+    "OwnerAddress must be at most 300 characters.",
+    "PetName must be at most 100 characters.",
+    "PetSpecies must be Dog or Cat.",
+    "PetBreed must be at most 100 characters.",
+    "PetGender must be Male, Female or Unknown.",
+    "PetDateOfBirth cannot be in the future.",
+    "AppointmentDate cannot be in the past.",
+    "EndTime must be later than StartTime."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/emergency/guest-intake
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "PetSpecies must be Dog or Cat."
+  ],
+  "timestamp": "<utc>"
+}
+
+# Pet
+
+### POST /api/pets
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Tên thú cưng không được để trống.",
+    "Loài không được để trống.",
+    "Loài không hợp lệ. Chỉ hỗ trợ: Dog, Cat."
+  ],
+  "timestamp": "<utc>"
+}
+
+### PUT /api/pets/<id1>
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Tên thú cưng không được để trống.",
+    "Loài không được để trống.",
+    "Loài không hợp lệ. Chỉ hỗ trợ: Dog, Cat."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/pets
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Tên thú cưng không được để trống.",
+    "Loài không hợp lệ. Chỉ hỗ trợ: Dog, Cat.",
+    "Giới tính không hợp lệ. Chỉ chấp nhận: Male, Female, Unknown.",
+    "Giá trị triệt sản không hợp lệ. Chỉ chấp nhận: Yes, No, Unknown."
+  ],
+  "timestamp": "<utc>"
+}
+
+### PUT /api/pets/<id1>
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Tên thú cưng không được để trống.",
+    "Loài không hợp lệ. Chỉ hỗ trợ: Dog, Cat.",
+    "Giới tính không hợp lệ. Chỉ chấp nhận: Male, Female, Unknown.",
+    "Giá trị triệt sản không hợp lệ. Chỉ chấp nhận: Yes, No, Unknown."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/pets
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Tên thú cưng không được vượt quá 100 ký tự.",
+    "Loài không hợp lệ. Chỉ hỗ trợ: Dog, Cat.",
+    "Giống không được vượt quá 100 ký tự.",
+    "Giới tính không hợp lệ. Chỉ chấp nhận: Male, Female, Unknown.",
+    "Giá trị triệt sản không hợp lệ. Chỉ chấp nhận: Yes, No, Unknown.",
+    "URL ảnh đại diện không được vượt quá 500 ký tự.",
+    "Màu lông không được vượt quá 200 ký tự."
+  ],
+  "timestamp": "<utc>"
+}
+
+### PUT /api/pets/<id1>
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Tên thú cưng không được vượt quá 100 ký tự.",
+    "Loài không hợp lệ. Chỉ hỗ trợ: Dog, Cat.",
+    "Giống không được vượt quá 100 ký tự.",
+    "Giới tính không hợp lệ. Chỉ chấp nhận: Male, Female, Unknown.",
+    "Giá trị triệt sản không hợp lệ. Chỉ chấp nhận: Yes, No, Unknown.",
+    "URL ảnh đại diện không được vượt quá 500 ký tự.",
+    "Màu lông không được vượt quá 200 ký tự."
+  ],
+  "timestamp": "<utc>"
+}
+
+### PUT /api/pets/<id1>
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Tên thú cưng không được để trống.",
+    "Loài không được để trống.",
+    "Loài không hợp lệ. Chỉ hỗ trợ: Dog, Cat."
+  ],
+  "timestamp": "<utc>"
+}

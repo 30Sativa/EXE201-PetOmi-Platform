@@ -1,3 +1,5 @@
+using PetOmiPlatform.Application.Common.Models;
+
 namespace PetOmiPlatform.Application.Interfaces
 {
     public interface ICloudinaryService

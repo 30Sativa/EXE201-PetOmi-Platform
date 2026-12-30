@@ -5,9 +5,9 @@ namespace PetOmiPlatform.Domain.Entities
 {
     public class SystemSettingDomain : BaseEntity
     {
-        public string SettingKey { get; private set; }
-        public string SettingValue { get; private set; }
-        public string Category { get; private set; }
+        public string SettingKey { get; private set; } = string.Empty;
+        public string SettingValue { get; private set; } = string.Empty;
+        public string Category { get; private set; } = string.Empty;
         public string? Description { get; private set; }
         public DateTime CreatedAt { get; private set; }
         public DateTime UpdatedAt { get; private set; }

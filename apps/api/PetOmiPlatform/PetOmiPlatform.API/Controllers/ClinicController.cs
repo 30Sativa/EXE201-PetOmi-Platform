@@ -6,6 +6,7 @@ using PetOmiPlatform.Application.Common.Models;
 using PetOmiPlatform.Application.Features.Clinic.Command;
 using PetOmiPlatform.Application.Features.Clinic.DTOs.Request;
 using PetOmiPlatform.Application.Features.Clinic.DTOs.Response;
+using PetOmiPlatform.Application.Features.Clinic.Query;
 
 namespace PetOmiPlatform.API.Controllers
 {

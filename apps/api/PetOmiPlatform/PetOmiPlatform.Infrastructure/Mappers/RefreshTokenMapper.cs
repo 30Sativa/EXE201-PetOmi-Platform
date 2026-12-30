@@ -1,17 +1,14 @@
 ﻿using PetOmiPlatform.Domain.Entities;
 using PetOmiPlatform.Infrastructure.Persistence.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace PetOmiPlatform.Infrastructure.Mappers
 {
     public static class RefreshTokenMapper
     {
         //EF entities -> Domain
-        public static RefreshTokensDomain ToDomain(this RefreshToken entity)
+        public static RefreshTokenDomain ToDomain(this RefreshToken entity)
         {
-            return RefreshTokensDomain.Reconstitute(
+            return RefreshTokenDomain.Reconstitute(
                 id: entity.RefreshTokenId,
                 userId: entity.UserId,
                 deviceId: entity.DeviceId,
@@ -28,7 +25,7 @@ namespace PetOmiPlatform.Infrastructure.Mappers
         }
 
         //Domain -> EF core
-        public static RefreshToken ToEntity(this RefreshTokensDomain domain) 
+        public static RefreshToken ToEntity(this RefreshTokenDomain domain) 
         {
             return new RefreshToken
             {

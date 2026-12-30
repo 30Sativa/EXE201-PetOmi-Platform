@@ -1,40 +1,32 @@
-﻿using MediatR;
+﻿using System.Diagnostics;
+using MediatR;
 using Microsoft.Extensions.Logging;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Text;
 
 namespace PetOmiPlatform.Application.Behaviors
 {
     public class PerformanceBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
         where TRequest : notnull
     {
-        private readonly Stopwatch _timer;
+        private const int SlowRequestMilliseconds = 500;
+
         private readonly ILogger<TRequest> _logger;
 
         public PerformanceBehavior(ILogger<TRequest> logger)
         {
-            _timer = new Stopwatch();
             _logger = logger;
         }
+
         public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
         {
-            _timer.Start();
+            var startedAt = Stopwatch.GetTimestamp();
 
             var response = await next();
 
-            _timer.Stop();
-
-            var elapsed = _timer.ElapsedMilliseconds;
-
-            if (elapsed > 500)
+            var elapsed = (long)Stopwatch.GetElapsedTime(startedAt).TotalMilliseconds;
+            if (elapsed > SlowRequestMilliseconds)
             {
-                _logger.LogWarning(
-                    "Long Running Request: {Name} ({Time} ms) {@Request}",
-                    typeof(TRequest).Name,
-                    elapsed,
-                    request);
+                // Never log the request itself: it can hold passwords, tokens and medical data.
+                _logger.LogWarning("Long Running Request: {Name} ({Time} ms)", typeof(TRequest).Name, elapsed);
             }
 
             return response;

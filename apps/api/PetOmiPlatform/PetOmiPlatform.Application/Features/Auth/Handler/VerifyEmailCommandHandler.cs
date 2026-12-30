@@ -1,14 +1,10 @@
 ﻿using MediatR;
 using PetOmiPlatform.Application.Exceptions;
-using PetOmiPlatform.Application.Features.Auth;
 using PetOmiPlatform.Application.Features.Auth.Command;
 using PetOmiPlatform.Application.Features.Auth.DTOs.Response;
+using PetOmiPlatform.Application.Features.Auth.Services;
 using PetOmiPlatform.Application.Interfaces;
-using PetOmiPlatform.Domain.Entities;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
-using System;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace PetOmiPlatform.Application.Features.Auth.Handler
 {
@@ -16,34 +12,19 @@ namespace PetOmiPlatform.Application.Features.Auth.Handler
     {
         private readonly IEmailVerificationTokenRepository _tokenRepository;
         private readonly IUserRepository _userRepository;
-        private readonly IRefreshTokenRepository _refreshTokenRepository;
-        private readonly IUnitOfWork _unitOfWork;
         private readonly ITokenGenerator _tokenGenerator;
-        private readonly IJwtService _jwtService;
-        private readonly IUserSessionRepository _userSessionRepository;
-        private readonly IUserDeviceRepository _userDeviceRepository;
-        private readonly IUserRoleRepository _userRoleRepository;
+        private readonly LoginSessionIssuer _sessionIssuer;
 
         public VerifyEmailCommandHandler(
             IEmailVerificationTokenRepository tokenRepository,
             IUserRepository userRepository,
-            IRefreshTokenRepository refreshTokenRepository,
-            IUnitOfWork unitOfWork,
             ITokenGenerator tokenGenerator,
-            IJwtService jwtService,
-            IUserSessionRepository userSessionRepository,
-            IUserDeviceRepository userDeviceRepository,
-            IUserRoleRepository userRoleRepository)
+            LoginSessionIssuer sessionIssuer)
         {
             _tokenRepository = tokenRepository;
             _userRepository = userRepository;
-            _refreshTokenRepository = refreshTokenRepository;
-            _unitOfWork = unitOfWork;
             _tokenGenerator = tokenGenerator;
-            _jwtService = jwtService;
-            _userSessionRepository = userSessionRepository;
-            _userDeviceRepository = userDeviceRepository;
-            _userRoleRepository = userRoleRepository;
+            _sessionIssuer = sessionIssuer;
         }
 
         public async Task<VerifyEmailResponse> Handle(VerifyEmailCommand request, CancellationToken cancellationToken)
@@ -64,47 +45,23 @@ namespace PetOmiPlatform.Application.Features.Auth.Handler
             await _userRepository.UpdateAsync(user);
             await _tokenRepository.UpdateAsync(token);
 
-            var device = UserDeviceDomain.Create(
-                userId: user.Id,
-                deviceName: "Email Verification",
-                deviceType: "web",
-                deviceFingerprint: $"email-verify-{Guid.NewGuid()}",
-                userAgent: "Email Verification Flow"
-            );
-            await _userDeviceRepository.AddAsync(device);
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
-
-            var session = UserSessionDomain.Create(user.Id, device.Id);
-            await _userSessionRepository.AddAsync(session);
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
-
-            var refreshTokenRaw = _tokenGenerator.GenerateRefreshToken();
-            var refreshTokenHash = _tokenGenerator.HashToken(refreshTokenRaw);
-
-            var refreshToken = RefreshTokensDomain.Create(
-                userId: user.Id,
-                tokenHash: refreshTokenHash,
-                deviceId: device.Id,
-                createdByIp: "127.0.0.1",
-                userAgent: "Email Verification Flow"
-            );
-            await _refreshTokenRepository.AddAsync(refreshToken);
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
-
-            session.AssignToken(refreshToken.Id);
-            await _userSessionRepository.UpdateAsync(session);
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
-
-            var roles = await _userRoleRepository.GetRolesByUserIdAsync(user.Id);
-            var activeRole = AuthRoleResolver.ResolveDefaultActiveRole(roles);
-            var accessToken = _jwtService.GenerateTokenWithRole(user, activeRole);
+            // The link may be opened anywhere, so the session gets a device of its own.
+            var session = await _sessionIssuer.IssueAsync(
+                user,
+                new LoginDevice(
+                    Fingerprint: $"email-verify-{Guid.NewGuid()}",
+                    Name: "Email Verification",
+                    Type: "web",
+                    UserAgent: "Email Verification Flow"),
+                ipAddress: "127.0.0.1",
+                cancellationToken);
 
             return new VerifyEmailResponse
             {
-                AccessToken = accessToken,
-                RefreshToken = refreshTokenRaw,
-                ActiveRole = activeRole,
-                Roles = roles,
+                AccessToken = session.AccessToken,
+                RefreshToken = session.RefreshToken,
+                ActiveRole = session.ActiveRole,
+                Roles = session.Roles,
                 Email = user.Email.Value,
                 IsProfileCompleted = user.IsProfileCompleted,
                 Message = user.IsProfileCompleted

@@ -21,6 +21,14 @@ namespace PetOmiPlatform.Infrastructure.Persistence.Repositories
             return entity?.ToDomain();
         }
 
+        public async Task<InventoryItemDomain?> GetByIdForUpdateAsync(Guid itemId)
+        {
+            var entity = await _context.Inventories
+                .FromSql($"SELECT * FROM dbo.Inventory WITH (UPDLOCK) WHERE ItemID = {itemId}")
+                .SingleOrDefaultAsync();
+            return entity?.ToDomain();
+        }
+
         public async Task<IEnumerable<InventoryItemDomain>> GetByClinicIdAsync(Guid clinicId, bool activeOnly = true)
         {
             var query = _context.Inventories.Where(i => i.ClinicId == clinicId);

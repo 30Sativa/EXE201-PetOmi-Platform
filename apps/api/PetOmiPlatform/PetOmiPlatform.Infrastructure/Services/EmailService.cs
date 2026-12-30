@@ -58,7 +58,8 @@ namespace PetOmiPlatform.Infrastructure.Services
 
         private async Task SendAsync(string toEmail, string subject, string body)
         {
-            var fromEmail = _configuration["Resend:FromEmail"];
+            var fromEmail = _configuration["Resend:FromEmail"]
+                ?? throw new InvalidOperationException("Resend:FromEmail is not configured.");
 
             var message = new EmailMessage
             {

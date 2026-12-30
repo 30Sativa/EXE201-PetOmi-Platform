@@ -9,8 +9,8 @@ namespace PetOmiPlatform.Domain.Entities
         public Guid PetId { get; private set; }
         public Guid OwnerUserId { get; private set; }
         public Guid? ClinicId { get; private set; }
-        public string DisplayCode { get; private set; }
-        public string TokenHash { get; private set; }
+        public string DisplayCode { get; private set; } = string.Empty;
+        public string TokenHash { get; private set; } = string.Empty;
         public PetHealthShareScope Scope { get; private set; }
         public PetHealthShareAccessMode AccessMode { get; private set; }
         public DateTime ExpiresAt { get; private set; }
@@ -137,12 +137,16 @@ namespace PetOmiPlatform.Domain.Entities
             return MaxUses.HasValue && UsedCount >= MaxUses.Value;
         }
 
-        public bool CanBeUsedByClinic(Guid? clinicId, DateTime nowUtc)
+        /// <summary>
+        /// A code that is used up keeps showing the pet until it expires or is revoked, so the clinic can continue its work.
+        /// Which clinic used it is not recorded, so without a ClinicId this holds for every clinic that knows the code.
+        /// </summary>
+        public bool CanBeViewedByClinic(Guid clinicId, DateTime nowUtc)
         {
-            if (IsRevoked() || IsExpired(nowUtc) || HasReachedMaxUses())
-                return false;
-
-            return ClinicId == null || ClinicId == clinicId;
+            return !IsRevoked()
+                && !IsExpired(nowUtc)
+                && (ClinicId == null || ClinicId == clinicId)
+                && (LastUsedAt.HasValue || !HasReachedMaxUses());
         }
 
         public void RegisterSuccessfulUse(DateTime nowUtc)

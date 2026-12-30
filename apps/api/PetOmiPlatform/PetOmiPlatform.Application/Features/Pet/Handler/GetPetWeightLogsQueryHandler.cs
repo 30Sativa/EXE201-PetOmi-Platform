@@ -1,14 +1,10 @@
 using MediatR;
 using PetOmiPlatform.Application.Exceptions;
 using PetOmiPlatform.Application.Features.Pet.DTOs.Response;
+using PetOmiPlatform.Application.Features.Pet.Mappers;
 using PetOmiPlatform.Application.Features.Pet.Query;
 using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace PetOmiPlatform.Application.Features.Pet.Handler
 {
@@ -37,16 +33,7 @@ namespace PetOmiPlatform.Application.Features.Pet.Handler
 
             var weightLogs = await _weightLogRepository.GetByPetIdAsync(query.PetId);
 
-            return weightLogs.Select(w => new PetWeightLogResponse
-            {
-                WeightLogId = w.Id,
-                PetId = w.PetId,
-                WeightKg = w.WeightKg,
-                MeasuredAt = w.MeasuredAt,
-                Source = w.Source,
-                Note = w.Note,
-                CreatedAt = w.CreatedAt
-            }).ToList();
+            return weightLogs.Select(w => w.ToResponse()).ToList();
         }
     }
 }

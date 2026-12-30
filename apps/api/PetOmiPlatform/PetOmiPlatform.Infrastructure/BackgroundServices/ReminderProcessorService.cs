@@ -2,12 +2,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using PetOmiPlatform.Application.Interfaces;
-using PetOmiPlatform.Domain.Common.Enums;
+using PetOmiPlatform.Domain.Entities;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
-using System;
-using System.Text.Json;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace PetOmiPlatform.Infrastructure.BackgroundServices
 {
@@ -63,8 +59,7 @@ namespace PetOmiPlatform.Infrastructure.BackgroundServices
                     reminder.MarkAsSent();
                     await reminderRepo.UpdateAsync(reminder);
 
-                    // If has repeat rule, generate next occurrence
-                    await GenerateNextOccurrenceAsync(reminder, reminderRepo, ct);
+                    await ScheduleNextOccurrenceAsync(reminder, reminderRepo);
                     await unitOfWork.SaveChangesAsync(ct);
 
                     _logger.LogInformation("Reminder {Id} sent and marked as sent", reminder.Id);
@@ -76,72 +71,21 @@ namespace PetOmiPlatform.Infrastructure.BackgroundServices
             }
         }
 
-        private async Task GenerateNextOccurrenceAsync(
-            Domain.Entities.ReminderDomain reminder,
-            IReminderRepository reminderRepo,
-            CancellationToken ct)
+        private async Task ScheduleNextOccurrenceAsync(ReminderDomain reminder, IReminderRepository reminderRepo)
         {
-            if (string.IsNullOrWhiteSpace(reminder.RepeatRule))
-                return;
-
-            if (reminder.SourceType == ReminderSourceType.System
-                && reminder.ReminderType == ReminderType.Medication
-                && string.Equals(reminder.EntityType, "PetMedicalRecord", StringComparison.OrdinalIgnoreCase))
-            {
-                return;
-            }
-
             try
             {
-                var rule = reminder.ParseRepeatRule<RepeatRuleModel>();
-                if (rule == null || rule.Type == RepeatType.None)
+                var nextReminder = reminder.CreateNextOccurrence(DateTime.UtcNow);
+                if (nextReminder == null)
                     return;
-
-                DateTime nextRemindAt = CalculateNextRemindAt(reminder.RemindAt, rule, DateTime.UtcNow);
-                if (nextRemindAt > (reminder.RepeatUntil ?? DateTime.MaxValue))
-                    return;
-
-                var nextReminder = Domain.Entities.ReminderDomain.Create(
-                    userId: reminder.UserId,
-                    petId: reminder.PetId,
-                    reminderType: reminder.ReminderType,
-                    entityType: reminder.EntityType,
-                    entityId: reminder.EntityId,
-                    sourceType: reminder.SourceType,
-                    createdByUserId: reminder.CreatedByUserId,
-                    title: reminder.Title,
-                    message: reminder.Message,
-                    remindAt: nextRemindAt,
-                    repeatRule: reminder.RepeatRule,
-                    repeatUntil: reminder.RepeatUntil);
 
                 await reminderRepo.AddAsync(nextReminder);
-                _logger.LogInformation("Generated next reminder occurrence at {RemindAt} for reminder {Id}", nextRemindAt, reminder.Id);
+                _logger.LogInformation("Generated next reminder occurrence at {RemindAt} for reminder {Id}", nextReminder.RemindAt, reminder.Id);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate next occurrence for reminder {Id}", reminder.Id);
             }
-        }
-
-        private DateTime CalculateNextRemindAt(DateTime currentRemindAt, RepeatRuleModel rule, DateTime now)
-        {
-            var interval = Math.Max(rule.Interval, 1);
-            var nextRemindAt = currentRemindAt;
-
-            do
-            {
-                nextRemindAt = rule.Type switch
-                {
-                    RepeatType.Daily => nextRemindAt.AddDays(interval),
-                    RepeatType.Weekly => nextRemindAt.AddDays(7 * interval),
-                    RepeatType.Monthly => nextRemindAt.AddMonths(interval),
-                    _ => nextRemindAt
-                };
-            }
-            while (nextRemindAt <= now && rule.Type != RepeatType.None);
-
-            return nextRemindAt;
         }
     }
 }

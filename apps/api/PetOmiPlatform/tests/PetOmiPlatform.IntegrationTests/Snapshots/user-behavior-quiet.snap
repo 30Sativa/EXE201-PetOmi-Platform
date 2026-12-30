@@ -1,0 +1,413 @@
+{
+  "datasetLabel": "Người dùng thường",
+  "dataOrigin": "REAL",
+  "fromDate": "2026-01-01",
+  "toDate": "2026-01-10",
+  "generatedAt": "0001-01-01T00:00:00",
+  "summary": {
+    "usersInDataset": 3,
+    "newUsers": 2,
+    "activeUsers": 2,
+    "activatedUsers": 1,
+    "returningUsers": 2,
+    "dormantUsers": 1,
+    "petsCreated": 2,
+    "conversations": 2,
+    "ownerMessages": 4,
+    "aiResponses": 4,
+    "medicalNotes": 1,
+    "remindersCreated": 0,
+    "totalSessions": 3,
+    "averageSessionMinutes": 0,
+    "averageDailyActiveUsers": 0.5,
+    "engagementRate": 66.7,
+    "activationRate": 33.3,
+    "returnRate": 100
+  },
+  "chatAnalytics": {
+    "totalQuestions": 4,
+    "uniqueChatUsers": 1,
+    "questionsPerChatUser": 4,
+    "questionsPerConversation": 2,
+    "topTopics": [
+      {
+        "intent": "vaccine",
+        "label": "Tiêm phòng",
+        "questions": 2,
+        "users": 1,
+        "percentage": 50.0
+      },
+      {
+        "intent": "symptom",
+        "label": "Triệu chứng",
+        "questions": 1,
+        "users": 1,
+        "percentage": 25.0
+      },
+      {
+        "intent": "general",
+        "label": "Tư vấn chung",
+        "questions": 1,
+        "users": 1,
+        "percentage": 25.0
+      }
+    ],
+    "topQuestions": [
+      {
+        "question": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…",
+        "intent": "vaccine",
+        "intentLabel": "Tiêm phòng",
+        "askCount": 2,
+        "users": 1,
+        "lastAskedAt": "2026-01-02T08:02:00.0000000Z"
+      },
+      {
+        "question": "Chó tiêm phòng khi nào?",
+        "intent": "general",
+        "intentLabel": "Tư vấn chung",
+        "askCount": 1,
+        "users": 1,
+        "lastAskedAt": "2026-01-01T08:02:00.0000000Z"
+      }
+    ],
+    "topUsers": [
+      {
+        "userId": "00000004-0000-0000-0000-000000000000",
+        "email": "user2@petomi.test",
+        "fullName": "User 02",
+        "questions": 4,
+        "conversations": 2,
+        "activeDays": 3
+      }
+    ]
+  },
+  "funnel": [
+    {
+      "key": "registered",
+      "label": "Tài khoản chủ nuôi",
+      "description": "Đã đăng ký trước khi kỳ phân tích kết thúc.",
+      "users": 3,
+      "dropOffUsers": 0,
+      "conversionRate": 100
+    },
+    {
+      "key": "pet",
+      "label": "Có hồ sơ thú cưng",
+      "description": "Đã tạo ít nhất một hồ sơ pet.",
+      "users": 2,
+      "dropOffUsers": 1,
+      "conversionRate": 66.7
+    },
+    {
+      "key": "activated",
+      "label": "Dùng tính năng cốt lõi",
+      "description": "Có pet và đã dùng chat, ghi chú hoặc nhắc lịch trong kỳ.",
+      "users": 1,
+      "dropOffUsers": 1,
+      "conversionRate": 50.0
+    },
+    {
+      "key": "returning",
+      "label": "Quay lại sử dụng",
+      "description": "Hoạt động từ hai ngày khác nhau trở lên.",
+      "users": 1,
+      "dropOffUsers": 0,
+      "conversionRate": 100
+    }
+  ],
+  "featureAdoption": [
+    {
+      "key": "pet",
+      "label": "Hồ sơ thú cưng",
+      "description": "Người dùng đang có ít nhất một pet.",
+      "users": 2,
+      "events": 2,
+      "adoptionRate": 66.7
+    },
+    {
+      "key": "chat",
+      "label": "Chat AI",
+      "description": "Người dùng đã gửi câu hỏi cho trợ lý AI.",
+      "users": 1,
+      "events": 4,
+      "adoptionRate": 50.0
+    },
+    {
+      "key": "medical",
+      "label": "Ghi chú sức khỏe",
+      "description": "Người dùng đã tạo ghi chú y tế cho pet.",
+      "users": 1,
+      "events": 1,
+      "adoptionRate": 50.0
+    },
+    {
+      "key": "reminder",
+      "label": "Nhắc lịch",
+      "description": "Người dùng đã tạo lịch nhắc chăm sóc.",
+      "users": 0,
+      "events": 0,
+      "adoptionRate": 0
+    }
+  ],
+  "segments": [
+    {
+      "key": "champion",
+      "label": "Gắn bó cao",
+      "description": "Dùng nhiều tính năng và hoạt động ít nhất 5 ngày.",
+      "users": 0,
+      "percentage": 0
+    },
+    {
+      "key": "returning",
+      "label": "Đang quay lại",
+      "description": "Có hoạt động từ 2 ngày khác nhau.",
+      "users": 2,
+      "percentage": 66.7
+    },
+    {
+      "key": "activated",
+      "label": "Vừa kích hoạt",
+      "description": "Đã có pet và dùng tính năng cốt lõi.",
+      "users": 0,
+      "percentage": 0
+    },
+    {
+      "key": "exploring",
+      "label": "Đang khám phá",
+      "description": "Có hoạt động nhưng chưa hình thành thói quen.",
+      "users": 0,
+      "percentage": 0
+    },
+    {
+      "key": "dormant",
+      "label": "Chưa hoạt động",
+      "description": "Không có hành vi trong kỳ phân tích.",
+      "users": 1,
+      "percentage": 33.3
+    }
+  ],
+  "insights": [
+    {
+      "severity": "warning",
+      "title": "Onboarding đang mất người dùng trước điểm kích hoạt",
+      "description": "Chỉ 33.3% tài khoản vừa có pet vừa dùng một tính năng cốt lõi trong kỳ.",
+      "recommendedAction": "Rút ngắn luồng tạo pet và đặt nút gợi ý chat AI / nhắc lịch ngay sau khi hoàn tất hồ sơ.",
+      "metric": "1/3 đã kích hoạt"
+    },
+    {
+      "severity": "warning",
+      "title": "Nhắc lịch là tính năng có tỷ lệ dùng thấp nhất",
+      "description": "0 người dùng, tương đương 0% người dùng hoạt động, đã sử dụng tính năng này.",
+      "recommendedAction": "Đưa nhắc lịch vào gợi ý hành động sau khi tạo pet và phỏng vấn nhóm chưa sử dụng để tìm điểm vướng.",
+      "metric": "0 lượt sử dụng"
+    },
+    {
+      "severity": "positive",
+      "title": "Người dùng có tín hiệu hình thành thói quen",
+      "description": "100% người dùng hoạt động đã quay lại ít nhất một ngày khác.",
+      "recommendedAction": "Phân tích nhóm gắn bó cao để nhân rộng hành trình và lời gợi ý hành động họ đang sử dụng.",
+      "metric": "2 người dùng quay lại"
+    },
+    {
+      "severity": "opportunity",
+      "title": "Có nhóm tài khoản chưa tạo ra hành vi",
+      "description": "1 tài khoản không có session hoặc thao tác sản phẩm trong khoảng thời gian đã chọn.",
+      "recommendedAction": "Tách nhóm theo đã/chưa có pet và gửi lời mời quay lại phù hợp với trạng thái onboarding.",
+      "metric": "33.3% chưa hoạt động"
+    }
+  ],
+  "dailyActivity": [
+    {
+      "date": "2026-01-01",
+      "activeUsers": 2,
+      "sessions": 2,
+      "conversations": 1,
+      "petsCreated": 0,
+      "ownerMessages": 2,
+      "aiResponses": 2,
+      "medicalNotes": 1,
+      "remindersCreated": 0
+    },
+    {
+      "date": "2026-01-02",
+      "activeUsers": 2,
+      "sessions": 1,
+      "conversations": 1,
+      "petsCreated": 1,
+      "ownerMessages": 2,
+      "aiResponses": 2,
+      "medicalNotes": 0,
+      "remindersCreated": 0
+    },
+    {
+      "date": "2026-01-03",
+      "activeUsers": 1,
+      "sessions": 0,
+      "conversations": 0,
+      "petsCreated": 1,
+      "ownerMessages": 0,
+      "aiResponses": 0,
+      "medicalNotes": 0,
+      "remindersCreated": 0
+    },
+    {
+      "date": "2026-01-04",
+      "activeUsers": 0,
+      "sessions": 0,
+      "conversations": 0,
+      "petsCreated": 0,
+      "ownerMessages": 0,
+      "aiResponses": 0,
+      "medicalNotes": 0,
+      "remindersCreated": 0
+    },
+    {
+      "date": "2026-01-05",
+      "activeUsers": 0,
+      "sessions": 0,
+      "conversations": 0,
+      "petsCreated": 0,
+      "ownerMessages": 0,
+      "aiResponses": 0,
+      "medicalNotes": 0,
+      "remindersCreated": 0
+    },
+    {
+      "date": "2026-01-06",
+      "activeUsers": 0,
+      "sessions": 0,
+      "conversations": 0,
+      "petsCreated": 0,
+      "ownerMessages": 0,
+      "aiResponses": 0,
+      "medicalNotes": 0,
+      "remindersCreated": 0
+    },
+    {
+      "date": "2026-01-07",
+      "activeUsers": 0,
+      "sessions": 0,
+      "conversations": 0,
+      "petsCreated": 0,
+      "ownerMessages": 0,
+      "aiResponses": 0,
+      "medicalNotes": 0,
+      "remindersCreated": 0
+    },
+    {
+      "date": "2026-01-08",
+      "activeUsers": 0,
+      "sessions": 0,
+      "conversations": 0,
+      "petsCreated": 0,
+      "ownerMessages": 0,
+      "aiResponses": 0,
+      "medicalNotes": 0,
+      "remindersCreated": 0
+    },
+    {
+      "date": "2026-01-09",
+      "activeUsers": 0,
+      "sessions": 0,
+      "conversations": 0,
+      "petsCreated": 0,
+      "ownerMessages": 0,
+      "aiResponses": 0,
+      "medicalNotes": 0,
+      "remindersCreated": 0
+    },
+    {
+      "date": "2026-01-10",
+      "activeUsers": 0,
+      "sessions": 0,
+      "conversations": 0,
+      "petsCreated": 0,
+      "ownerMessages": 0,
+      "aiResponses": 0,
+      "medicalNotes": 0,
+      "remindersCreated": 0
+    }
+  ],
+  "users": [
+    {
+      "userId": "00000004-0000-0000-0000-000000000000",
+      "email": "user2@petomi.test",
+      "fullName": "User 02",
+      "isSynthetic": false,
+      "accountCreatedAt": "2026-01-02T00:00:00.0000000Z",
+      "petNames": [
+        "Pet 2",
+        "Pet 3"
+      ],
+      "activeDays": 3,
+      "sessions": 2,
+      "conversations": 2,
+      "ownerMessages": 4,
+      "aiResponses": 4,
+      "medicalNotes": 1,
+      "remindersCreated": 0,
+      "featuresUsed": 3,
+      "totalActions": 8,
+      "engagementScore": 69,
+      "segment": "returning",
+      "segmentLabel": "Đang quay lại",
+      "firstActivityAt": "2026-01-01T08:02:00.0000000Z",
+      "lastActivityAt": "2026-01-03T02:00:00.0000000Z",
+      "hasPet": true,
+      "usedServiceInRange": true,
+      "isReturning": true
+    },
+    {
+      "userId": "00000002-0000-0000-0000-000000000000",
+      "email": "user1@petomi.test",
+      "fullName": "User 01",
+      "isSynthetic": false,
+      "accountCreatedAt": "2025-12-02T00:00:00.0000000Z",
+      "petNames": [
+        "Pet 1"
+      ],
+      "activeDays": 2,
+      "sessions": 1,
+      "conversations": 0,
+      "ownerMessages": 0,
+      "aiResponses": 0,
+      "medicalNotes": 0,
+      "remindersCreated": 0,
+      "featuresUsed": 1,
+      "totalActions": 2,
+      "engagementScore": 34,
+      "segment": "returning",
+      "segmentLabel": "Đang quay lại",
+      "firstActivityAt": "2026-01-01T08:01:00.0000000Z",
+      "lastActivityAt": "2026-01-02T01:00:00.0000000Z",
+      "hasPet": true,
+      "usedServiceInRange": false,
+      "isReturning": true
+    },
+    {
+      "userId": "00000001-0000-0000-0000-000000000000",
+      "email": "user0@petomi.test",
+      "fullName": null,
+      "isSynthetic": false,
+      "accountCreatedAt": "2026-01-02T00:00:00.0000000Z",
+      "petNames": [],
+      "activeDays": 0,
+      "sessions": 0,
+      "conversations": 0,
+      "ownerMessages": 0,
+      "aiResponses": 0,
+      "medicalNotes": 0,
+      "remindersCreated": 0,
+      "featuresUsed": 0,
+      "totalActions": 0,
+      "engagementScore": 0,
+      "segment": "dormant",
+      "segmentLabel": "Chưa hoạt động",
+      "firstActivityAt": null,
+      "lastActivityAt": null,
+      "hasPet": false,
+      "usedServiceInRange": false,
+      "isReturning": false
+    }
+  ]
+}

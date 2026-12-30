@@ -1,12 +1,8 @@
 using Microsoft.EntityFrameworkCore;
+using PetOmiPlatform.Domain.Entities;
+using PetOmiPlatform.Domain.Interfaces.Repositories;
 using PetOmiPlatform.Infrastructure.Mappers;
 using PetOmiPlatform.Infrastructure.Persistence.Contexts;
-using PetOmiPlatform.Domain.Interfaces.Repositories;
-using PetOmiPlatform.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace PetOmiPlatform.Infrastructure.Persistence.Repositories
 {
@@ -34,26 +30,6 @@ namespace PetOmiPlatform.Infrastructure.Persistence.Repositories
                 .Take(take)
                 .ToListAsync();
             return entities.Select(e => e.ToDomain()).ToList();
-        }
-
-        public async Task<ConversationDomain?> GetOrCreateAsync(Guid userId, Guid? petId = null)
-        {
-            var query = _context.Conversations
-                .Where(c => c.UserId == userId && c.IsActive);
-
-            if (petId.HasValue)
-                query = query.Where(c => c.PetId == petId);
-
-            var entity = await query
-                .OrderByDescending(c => c.CreatedAt)
-                .FirstOrDefaultAsync();
-
-            if (entity != null)
-                return entity.ToDomain();
-
-            var newConversation = ConversationDomain.Create(userId, petId);
-            await _context.Conversations.AddAsync(newConversation.ToEntity());
-            return newConversation;
         }
 
         public async Task AddAsync(ConversationDomain conversation)

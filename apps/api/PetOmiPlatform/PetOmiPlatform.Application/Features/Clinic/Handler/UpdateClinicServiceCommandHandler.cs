@@ -1,7 +1,9 @@
 using MediatR;
 using PetOmiPlatform.Application.Exceptions;
+using PetOmiPlatform.Application.Features.Clinic.Authorization;
 using PetOmiPlatform.Application.Features.Clinic.Command;
 using PetOmiPlatform.Application.Features.Clinic.DTOs.Response;
+using PetOmiPlatform.Application.Features.Clinic.Mappers;
 using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
 
@@ -26,11 +28,8 @@ namespace PetOmiPlatform.Application.Features.Clinic.Handler
         public async Task<ClinicServiceResponse> Handle(UpdateClinicServiceCommand command, CancellationToken cancellationToken)
         {
             // 1. Validate ownership
-            var myClinic = await _clinicRepository.GetByOwnerUserIdAsync(command.UserId)
-                ?? throw new NotFoundException("Không tìm thấy phòng khám.");
-
-            if (myClinic.Id != command.ClinicId)
-                throw new ForbiddenException("Bạn không có quyền thao tác với phòng khám này.");
+            var ownClinic = await _clinicRepository.GetByOwnerUserIdAsync(command.UserId);
+            ClinicRoleGuard.RequireOwnClinic(ownClinic, command.ClinicId);
 
             // 2. Lấy service
             var service = await _serviceRepository.GetByIdAsync(command.ServiceId)
@@ -52,15 +51,7 @@ namespace PetOmiPlatform.Application.Features.Clinic.Handler
             await _serviceRepository.UpdateAsync(service);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            return new ClinicServiceResponse
-            {
-                ServiceId = service.Id,
-                ServiceName = service.ServiceName,
-                Description = service.Description,
-                Price = service.Price,
-                DurationMins = service.DurationMins,
-                IsActive = service.IsActive
-            };
+            return service.ToResponse();
         }
     }
 }

@@ -142,12 +142,6 @@ public class ChatSubscriptionVoucherDomain : BaseEntity
         UpdatedAt = utcNow;
     }
 
-    public void MarkUsed(DateTime utcNow)
-    {
-        UsedCount++;
-        UpdatedAt = utcNow;
-    }
-
     public bool CanApply(decimal orderAmount, DateTime utcNow)
     {
         return IsActive &&
@@ -223,7 +217,7 @@ public class ChatSubscriptionVoucherDomain : BaseEntity
         UpdatedAt = utcNow;
     }
 
-    private static string NormalizeCode(string code)
+    public static string NormalizeCode(string? code)
     {
         return (code ?? string.Empty).Trim().Replace(" ", string.Empty).ToUpperInvariant();
     }

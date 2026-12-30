@@ -1,0 +1,693 @@
+# Registration
+
+### POST /api/auth/register
+400
+{
+  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "errors": {
+    "Email": [
+      "The Email field is required."
+    ],
+    "Password": [
+      "The Password field is required."
+    ],
+    "ConfirmPassword": [
+      "The ConfirmPassword field is required."
+    ]
+  },
+  "traceId": "<traceId>"
+}
+
+### POST /api/auth/register
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Email không hợp lệ",
+    "Password phải ít nhất 6 ký tự",
+    "Mật khẩu xác nhận không khớp"
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/auth/register
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "userId": "<id1>",
+    "email": "linh@petomi.test"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/auth/register
+409
+{
+  "success": false,
+  "statusCode": 409,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Email này đã được đăng ký nhưng chưa xác minh. Vui lòng đăng nhập để gửi lại email xác minh."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/auth/login
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Vui lòng xác minh email trước khi đăng nhập."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/auth/resend-verification
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Nếu email này chưa được xác thực, chúng tôi đã gửi một liên kết xác minh mới.",
+  "data": null,
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/auth/verify-email?token=unknown
+404
+{
+  "success": false,
+  "statusCode": 404,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Token không hợp lệ."
+  ],
+  "timestamp": "<utc>"
+}
+
+# Verification signs the user in
+
+### GET /api/auth/verify-email?token=<token>
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "accessToken": "<accessToken>",
+    "refreshToken": "<refreshToken>",
+    "activeRole": "Owner",
+    "roles": [
+      "Owner"
+    ],
+    "email": "linh@petomi.test",
+    "isProfileCompleted": false,
+    "message": "Xác minh email thành công. Vui lòng hoàn thiện hồ sơ."
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/auth/me
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "userId": "<id1>",
+    "email": "linh@petomi.test",
+    "emailVerified": true,
+    "hasPassword": true,
+    "isActive": true,
+    "isProfileCompleted": false,
+    "createdAt": "<datetime>",
+    "lastLoginAt": null,
+    "profile": null,
+    "roles": [
+      "Owner"
+    ],
+    "vetProfile": null
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/auth/refresh-token
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "accessToken": "<accessToken>",
+    "refreshToken": "<refreshToken>",
+    "activeRole": "Owner",
+    "roles": [
+      "Owner"
+    ],
+    "isProfileCompleted": false
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Sign in
+
+### POST /api/auth/login
+401
+{
+  "success": false,
+  "statusCode": 401,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Email hoặc mật khẩu không đúng."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/auth/login
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Mật khẩu không đúng."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/auth/login
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "accessToken": "<accessToken>",
+    "refreshToken": "<refreshToken>",
+    "activeRole": "Owner",
+    "roles": [
+      "Owner"
+    ],
+    "userId": "<id1>",
+    "email": "linh@petomi.test",
+    "isProfileCompleted": false,
+    "requiresPasswordSetup": false
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/auth/login
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "accessToken": "<accessToken>",
+    "refreshToken": "<refreshToken>",
+    "activeRole": "Owner",
+    "roles": [
+      "Owner"
+    ],
+    "userId": "<id1>",
+    "email": "linh@petomi.test",
+    "isProfileCompleted": false,
+    "requiresPasswordSetup": false
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/auth/login
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "accessToken": "<accessToken>",
+    "refreshToken": "<refreshToken>",
+    "activeRole": "Owner",
+    "roles": [
+      "Owner"
+    ],
+    "userId": "<id1>",
+    "email": "linh@petomi.test",
+    "isProfileCompleted": false,
+    "requiresPasswordSetup": false
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Signing in again on a device revokes that device's previous token only
+
+### POST /api/auth/refresh-token
+401
+{
+  "success": false,
+  "statusCode": 401,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Token đã bị thu hồi."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/auth/refresh-token
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "accessToken": "<accessToken>",
+    "refreshToken": "<refreshToken>",
+    "activeRole": "Owner",
+    "roles": [
+      "Owner"
+    ],
+    "isProfileCompleted": false
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/auth/refresh-token
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "accessToken": "<accessToken>",
+    "refreshToken": "<refreshToken>",
+    "activeRole": "Owner",
+    "roles": [
+      "Owner"
+    ],
+    "isProfileCompleted": false
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# A rotated token cannot be replayed
+
+### POST /api/auth/refresh-token
+401
+{
+  "success": false,
+  "statusCode": 401,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Phát hiện tấn công tái sử dụng token."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/auth/refresh-token
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Refresh token phải có ít nhất 10 ký tự."
+  ],
+  "timestamp": "<utc>"
+}
+
+# Profile
+
+### GET /api/profile
+404
+{
+  "success": false,
+  "statusCode": 404,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Hồ sơ người dùng không tìm thấy."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/profile/complete
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "profileId": "<id2>",
+    "userId": "<id1>",
+    "fullName": "Linh Tran",
+    "phone": "0901234567",
+    "dateOfBirth": null,
+    "gender": "Female",
+    "address": "Quận 1",
+    "isProfileCompleted": true
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/profile/complete
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Số điện thoại không được để trống",
+    "Giới tính không được để trống",
+    "Giới tính phải là Male, Female hoặc Other"
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/profile
+409
+{
+  "success": false,
+  "statusCode": 409,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Hồ sơ người dùng đã tồn tại."
+  ],
+  "timestamp": "<utc>"
+}
+
+### PUT /api/profile
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "profileId": "<id3>",
+    "userId": "<id1>",
+    "fullName": "Linh Tran B",
+    "phone": "0901234567",
+    "avatarUrl": "https://cdn.test/b.png",
+    "avatarCloudinaryPublicId": "avatars/b",
+    "dateOfBirth": null,
+    "gender": "Female",
+    "address": "Quận 1",
+    "createdAt": "<datetime>",
+    "updatedAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/profile
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "profileId": "<id3>",
+    "userId": "<id1>",
+    "fullName": "Linh Tran B",
+    "phone": "0901234567",
+    "avatarUrl": "https://cdn.test/b.png",
+    "avatarCloudinaryPublicId": null,
+    "dateOfBirth": null,
+    "gender": "Female",
+    "address": "Quận 1",
+    "createdAt": "<datetime>",
+    "updatedAt": "<datetime>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/auth/me
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "userId": "<id1>",
+    "email": "linh@petomi.test",
+    "emailVerified": true,
+    "hasPassword": true,
+    "isActive": true,
+    "isProfileCompleted": true,
+    "createdAt": "<datetime>",
+    "lastLoginAt": "<datetime>",
+    "profile": {
+      "fullName": "Linh Tran B",
+      "phone": "0901234567",
+      "avatarUrl": "https://cdn.test/b.png",
+      "avatarCloudinaryPublicId": "avatars/a",
+      "dateOfBirth": null,
+      "gender": "Female",
+      "address": "Quận 1"
+    },
+    "roles": [
+      "Owner"
+    ],
+    "vetProfile": null
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Role switching needs a vet profile
+
+### POST /api/auth/toggle-role
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "accessToken": "<accessToken>",
+    "activeRole": "Owner",
+    "activeClinicId": null
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/auth/toggle-role
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bạn cần tạo VetProfile trước khi chuyển sang Vet mode."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/auth/toggle-role
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bạn cần tạo VetProfile trước khi chuyển sang Vet mode."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/auth/set-password
+409
+{
+  "success": false,
+  "statusCode": 409,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Tài khoản đã có mật khẩu. Vui lòng dùng chức năng đổi mật khẩu."
+  ],
+  "timestamp": "<utc>"
+}
+
+# Password reset
+
+### POST /api/auth/forgot-password
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Nếu email tồn tại, chúng tôi đã gửi link đặt lại mật khẩu.",
+  "data": null,
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/auth/forgot-password
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Nếu email tồn tại, chúng tôi đã gửi link đặt lại mật khẩu.",
+  "data": null,
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/auth/reset-password
+404
+{
+  "success": false,
+  "statusCode": 404,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Token không hợp lệ."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/auth/reset-password
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Đặt lại mật khẩu thành công.",
+  "data": null,
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/auth/reset-password
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Token đặt lại mật khẩu đã được sử dụng."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/auth/login
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Mật khẩu không đúng."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/auth/login
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "accessToken": "<accessToken>",
+    "refreshToken": "<refreshToken>",
+    "activeRole": "Owner",
+    "roles": [
+      "Owner"
+    ],
+    "userId": "<id1>",
+    "email": "linh@petomi.test",
+    "isProfileCompleted": true,
+    "requiresPasswordSetup": false
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Sign out
+
+### POST /api/auth/logout
+401
+
+### POST /api/auth/logout
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Đăng xuất thành công.",
+  "data": null,
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/auth/refresh-token
+401
+{
+  "success": false,
+  "statusCode": 401,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Token đã bị thu hồi."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/auth/logout-all
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Đăng xuất tất cả thiết bị thành công.",
+  "data": null,
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/auth/refresh-token
+401
+{
+  "success": false,
+  "statusCode": 401,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Token đã bị thu hồi."
+  ],
+  "timestamp": "<utc>"
+}
+
+# Emails sent: verification -> linh@petomi.test, password-reset -> linh@petomi.test
+
+# Images deleted: avatars/a

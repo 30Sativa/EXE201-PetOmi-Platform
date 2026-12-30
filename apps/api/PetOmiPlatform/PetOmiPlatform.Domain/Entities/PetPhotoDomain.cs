@@ -6,7 +6,7 @@ namespace PetOmiPlatform.Domain.Entities
     public class PetPhotoDomain : BaseEntity
     {
         public Guid PetId { get; private set; }
-        public string ImageUrl { get; private set; }
+        public string ImageUrl { get; private set; } = string.Empty;
         public string? CloudinaryPublicId { get; private set; }
         public string? Caption { get; private set; }
         public bool IsAvatar { get; private set; }

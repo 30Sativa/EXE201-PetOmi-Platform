@@ -1,16 +1,14 @@
-using MediatR;
+﻿using MediatR;
 using PetOmiPlatform.Application.Exceptions;
 using PetOmiPlatform.Application.Features.Appointment.Command;
 using PetOmiPlatform.Application.Features.Appointment.DTOs.Response;
 using PetOmiPlatform.Application.Features.Appointment.Mappers;
+using PetOmiPlatform.Application.Features.Appointment.Services;
 using PetOmiPlatform.Application.Features.Clinic.Authorization;
 using PetOmiPlatform.Application.Interfaces;
-using PetOmiPlatform.Domain.Common.Constants;
 using PetOmiPlatform.Domain.Common.Enums;
 using PetOmiPlatform.Domain.Entities;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
-using PetOmiPlatform.Domain.Interfaces.Services;
-using PetOmiPlatform.Domain.ValueObjects;
 
 namespace PetOmiPlatform.Application.Features.Appointment.Handler
 {
@@ -19,39 +17,24 @@ namespace PetOmiPlatform.Application.Features.Appointment.Handler
     {
         private readonly IClinicRepository _clinicRepository;
         private readonly IVetClinicRepository _vetClinicRepository;
-        private readonly IUserRepository _userRepository;
-        private readonly IUserRoleRepository _userRoleRepository;
-        private readonly IUserProfileRepository _userProfileRepository;
-        private readonly IPetRepository _petRepository;
-        private readonly IClinicServiceRepository _serviceRepository;
         private readonly IAppointmentRepository _appointmentRepository;
-        private readonly IPasswordHasher _passwordHasher;
-        private readonly IPetCodeGenerator _petCodeGenerator;
+        private readonly AppointmentScheduling _scheduling;
+        private readonly GuestPatientRegistrar _guestPatientRegistrar;
         private readonly IUnitOfWork _unitOfWork;
 
         public CreateGuestWalkInIntakeCommandHandler(
             IClinicRepository clinicRepository,
             IVetClinicRepository vetClinicRepository,
-            IUserRepository userRepository,
-            IUserRoleRepository userRoleRepository,
-            IUserProfileRepository userProfileRepository,
-            IPetRepository petRepository,
-            IClinicServiceRepository serviceRepository,
             IAppointmentRepository appointmentRepository,
-            IPasswordHasher passwordHasher,
-            IPetCodeGenerator petCodeGenerator,
+            AppointmentScheduling scheduling,
+            GuestPatientRegistrar guestPatientRegistrar,
             IUnitOfWork unitOfWork)
         {
             _clinicRepository = clinicRepository;
             _vetClinicRepository = vetClinicRepository;
-            _userRepository = userRepository;
-            _userRoleRepository = userRoleRepository;
-            _userProfileRepository = userProfileRepository;
-            _petRepository = petRepository;
-            _serviceRepository = serviceRepository;
             _appointmentRepository = appointmentRepository;
-            _passwordHasher = passwordHasher;
-            _petCodeGenerator = petCodeGenerator;
+            _scheduling = scheduling;
+            _guestPatientRegistrar = guestPatientRegistrar;
             _unitOfWork = unitOfWork;
         }
 
@@ -71,69 +54,23 @@ namespace PetOmiPlatform.Application.Features.Appointment.Handler
             if (!Enum.TryParse<AppointmentType>(req.AppointmentType, true, out var appointmentType))
                 throw new ValidationException("AppointmentType", $"Loại lịch hẹn không hợp lệ: {req.AppointmentType}");
 
-            if (req.ServiceId.HasValue)
-            {
-                var service = await _serviceRepository.GetByIdAsync(req.ServiceId.Value)
-                    ?? throw new NotFoundException("ClinicService", req.ServiceId.Value);
-                if (service.ClinicId != req.ClinicId || !service.IsActive)
-                    throw new ValidationException("ServiceId", "Dịch vụ không thuộc phòng khám hoặc đã ngừng hoạt động.");
-            }
+            await _scheduling.GetBookableServiceAsync(req.ClinicId, req.ServiceId);
 
             if (req.VetClinicId.HasValue)
             {
-                var vetClinic = await _vetClinicRepository.GetActiveByVetClinicIdAndClinicIdAsync(
-                    req.VetClinicId.Value,
-                    req.ClinicId);
-                if (vetClinic == null)
-                    throw new ValidationException("VetClinicId", "VetClinicId không thuộc phòng khám hoặc đã ngừng hoạt động.");
-
-                var allVetClinicIds = await _vetClinicRepository.GetAllVetClinicIdsAsync(vetClinic.VetProfileId);
-                var hasConflict = await _appointmentRepository.HasDoctorConflictAcrossClinicsAsync(
-                    allVetClinicIds,
-                    req.AppointmentDate,
-                    req.StartTime,
-                    req.EndTime);
-                if (hasConflict)
-                    throw new ConflictException("Bác sĩ đã có lịch trong khung giờ này.");
+                var doctor = await _scheduling.GetActiveDoctorAsync(
+                    req.ClinicId, req.VetClinicId.Value,
+                    "VetClinicId không thuộc phòng khám hoặc đã ngừng hoạt động.");
+                await _scheduling.EnsureDoctorIsFreeAsync(
+                    doctor, req.AppointmentDate, req.StartTime, req.EndTime,
+                    "Bác sĩ đã có lịch trong khung giờ này.");
             }
 
-            var tempEmail = BuildTemporaryGuestEmail(req.ClinicId, req.OwnerPhone);
-            var tempPasswordRaw = $"Guest#{Guid.NewGuid():N}!";
-            var passwordHash = _passwordHasher.Hash(tempPasswordRaw);
-
-            var ownerUser = UserDomain.Create(new Email(tempEmail), new PasswordHash(passwordHash));
-            await _userRepository.AddAsync(ownerUser);
-            await _userRoleRepository.AddIfNotExistsAsync(ownerUser.Id, RoleConstants.OwnerId);
-
-            var ownerProfile = UserProfileDomain.Create(
-                userId: ownerUser.Id,
-                fullName: req.OwnerFullName,
-                phone: req.OwnerPhone,
-                avatarUrl: null,
-                avatarCloudinaryPublicId: null,
-                dateOfBirth: null,
-                gender: null,
-                address: req.OwnerAddress);
-            await _userProfileRepository.AddAsync(ownerProfile);
-
-            var publicPetCode = await GenerateUniquePublicPetCodeAsync();
-
-            var pet = PetDomain.Create(
-                ownerUserId: ownerUser.Id,
-                publicPetCode: publicPetCode,
-                name: req.PetName,
-                species: req.PetSpecies,
-                breed: req.PetBreed,
-                gender: req.PetGender,
-                dateOfBirth: req.PetDateOfBirth,
-                isBirthDateEstimated: req.IsPetBirthDateEstimated,
-                avatarUrl: null,
-                avatarCloudinaryPublicId: null);
-            await _petRepository.AddAsync(pet);
+            var guest = await _guestPatientRegistrar.RegisterAsync(req, emailPrefix: "guest");
 
             var appointment = AppointmentDomain.CreateWalkIn(
                 clinicId: req.ClinicId,
-                petId: pet.Id,
+                petId: guest.Pet.Id,
                 staffUserId: command.StaffUserId,
                 appointmentDate: req.AppointmentDate,
                 startTime: req.StartTime,
@@ -142,44 +79,18 @@ namespace PetOmiPlatform.Application.Features.Appointment.Handler
                 vetClinicId: req.VetClinicId,
                 serviceId: req.ServiceId,
                 notes: req.Notes);
-            await _appointmentRepository.AddAsync(appointment);
 
+            await _appointmentRepository.AddAsync(appointment);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return new GuestWalkInIntakeResponse
             {
-                TemporaryOwnerUserId = ownerUser.Id,
-                TemporaryOwnerEmail = tempEmail,
-                PetId = pet.Id,
+                TemporaryOwnerUserId = guest.Owner.Id,
+                TemporaryOwnerEmail = guest.Owner.Email.Value,
+                PetId = guest.Pet.Id,
                 AppointmentId = appointment.Id,
                 Appointment = appointment.ToResponse()
             };
-        }
-
-        private static string BuildTemporaryGuestEmail(Guid clinicId, string ownerPhone)
-        {
-            var phoneDigits = new string(ownerPhone.Where(char.IsDigit).ToArray());
-            if (string.IsNullOrWhiteSpace(phoneDigits))
-            {
-                phoneDigits = "nop";
-            }
-
-            var shortPhone = phoneDigits.Length > 6 ? phoneDigits[^6..] : phoneDigits;
-            var clinicPart = clinicId.ToString("N")[..8];
-            var randomPart = Guid.NewGuid().ToString("N")[..6];
-            return $"guest+{clinicPart}.{shortPhone}.{DateTime.UtcNow:yyyyMMddHHmmss}.{randomPart}@guest.petomi.local";
-        }
-
-        private async Task<string> GenerateUniquePublicPetCodeAsync()
-        {
-            for (var attempt = 0; attempt < 10; attempt++)
-            {
-                var code = _petCodeGenerator.GeneratePublicPetCode();
-                if (!await _petRepository.PublicPetCodeExistsAsync(code))
-                    return code;
-            }
-
-            throw new ConflictException("Không thể tạo mã định danh thú cưng. Vui lòng thử lại.");
         }
     }
 }

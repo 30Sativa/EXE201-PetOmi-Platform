@@ -1,0 +1,122 @@
+# The AI service takes the message
+
+### POST /api/chat/messages
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "messageId": "<id1>",
+    "conversationId": "<id2>",
+    "status": "Pending",
+    "createdAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### What the AI service receives
+{
+  "message_id": "<id1>",
+  "conversation_id": "<id2>",
+  "user_id": "<id3>",
+  "content": "Mèo bỏ ăn",
+  "pet_id": "<id4>",
+  "subscription_plan": "free",
+  "priority_level": 0,
+  "deep_rag_enabled": false,
+  "webhook_url": "https://localhost/api/chat/webhook/ai-response"
+}
+
+# The AI service is down
+
+### POST /api/chat/messages
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "messageId": "<id5>",
+    "conversationId": "<id6>",
+    "status": "Pending",
+    "createdAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/chat/conversations/<id6>/messages
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [
+    {
+      "messageId": "<id5>",
+      "conversationId": "<id6>",
+      "senderRole": "User",
+      "status": "Failed",
+      "content": "Mèo nôn",
+      "intent": null,
+      "urgencyLevel": null,
+      "vetRecommendation": null,
+      "ragUsed": false,
+      "chunksUsed": 0,
+      "model": null,
+      "tokensInput": 0,
+      "tokensOutput": 0,
+      "sources": [],
+      "isActive": true,
+      "createdAt": "<datetime>"
+    },
+    {
+      "messageId": "<id7>",
+      "conversationId": "<id6>",
+      "senderRole": "AI",
+      "status": "Failed",
+      "content": "AI service returned an error.",
+      "intent": null,
+      "urgencyLevel": null,
+      "vetRecommendation": null,
+      "ragUsed": false,
+      "chunksUsed": 0,
+      "model": null,
+      "tokensInput": 0,
+      "tokensOutput": 0,
+      "sources": [],
+      "isActive": true,
+      "createdAt": "<datetime>"
+    }
+  ],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### Real-time messages
+[
+  {
+    "userId": "<id3>",
+    "method": "ai-response",
+    "payload": {
+      "messageId": "<id7>",
+      "conversationId": "<id6>",
+      "senderRole": "AI",
+      "status": "Failed",
+      "content": "AI service returned an error.",
+      "intent": null,
+      "urgencyLevel": null,
+      "vetRecommendation": null,
+      "ragUsed": false,
+      "chunksUsed": 0,
+      "model": null,
+      "tokensInput": 0,
+      "tokensOutput": 0,
+      "sources": [],
+      "isActive": true,
+      "createdAt": "<utc>"
+    }
+  }
+]

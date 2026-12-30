@@ -1,7 +1,7 @@
 using MediatR;
 using PetOmiPlatform.Application.Features.Clinic.Authorization;
-using PetOmiPlatform.Application.Features.Clinic.Command;
 using PetOmiPlatform.Application.Features.Clinic.DTOs.Response;
+using PetOmiPlatform.Application.Features.Clinic.Query;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
 
 namespace PetOmiPlatform.Application.Features.Clinic.Handler

@@ -33,6 +33,9 @@
 **/charts
 **/docker-compose*
 
+# Tests
+**/tests
+
 # Test output
 **/TestResults
 

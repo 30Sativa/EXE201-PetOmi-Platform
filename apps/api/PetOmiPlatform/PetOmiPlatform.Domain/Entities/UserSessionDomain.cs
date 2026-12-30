@@ -1,7 +1,4 @@
 ﻿using PetOmiPlatform.Domain.Common;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace PetOmiPlatform.Domain.Entities
 {
@@ -68,11 +65,6 @@ namespace PetOmiPlatform.Domain.Entities
             IsActive = false;
             RefreshTokenId = null;
             LogoutAt = DateTime.UtcNow;
-        }
-
-        public void UpdateActivity()
-        {
-            LastActivityAt = DateTime.UtcNow;
         }
 
 

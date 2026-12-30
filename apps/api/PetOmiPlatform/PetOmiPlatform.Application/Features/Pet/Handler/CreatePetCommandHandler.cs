@@ -2,13 +2,11 @@ using MediatR;
 using PetOmiPlatform.Application.Exceptions;
 using PetOmiPlatform.Application.Features.Pet.Command;
 using PetOmiPlatform.Application.Features.Pet.DTOs.Response;
+using PetOmiPlatform.Application.Features.Pet.Mappers;
+using PetOmiPlatform.Application.Features.Pet.Services;
 using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Domain.Entities;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
-using PetOmiPlatform.Domain.Interfaces.Services;
-using System;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace PetOmiPlatform.Application.Features.Pet.Handler
 {
@@ -18,7 +16,7 @@ namespace PetOmiPlatform.Application.Features.Pet.Handler
         private readonly IPetPhotoRepository _petPhotoRepository;
         private readonly IPetHealthProfileRepository _petHealthProfileRepository;
         private readonly IUserRepository _userRepository;
-        private readonly IPetCodeGenerator _petCodeGenerator;
+        private readonly PublicPetCodeIssuer _petCodeIssuer;
         private readonly IUnitOfWork _unitOfWork;
 
         public CreatePetCommandHandler(
@@ -26,14 +24,14 @@ namespace PetOmiPlatform.Application.Features.Pet.Handler
             IPetPhotoRepository petPhotoRepository,
             IPetHealthProfileRepository petHealthProfileRepository,
             IUserRepository userRepository,
-            IPetCodeGenerator petCodeGenerator,
+            PublicPetCodeIssuer petCodeIssuer,
             IUnitOfWork unitOfWork)
         {
             _petRepository = petRepository;
             _petPhotoRepository = petPhotoRepository;
             _petHealthProfileRepository = petHealthProfileRepository;
             _userRepository = userRepository;
-            _petCodeGenerator = petCodeGenerator;
+            _petCodeIssuer = petCodeIssuer;
             _unitOfWork = unitOfWork;
         }
 
@@ -44,7 +42,7 @@ namespace PetOmiPlatform.Application.Features.Pet.Handler
                 ?? throw new NotFoundException("Người dùng không tồn tại.");
 
             // 2. Tạo hồ sơ pet mới — domain tự gán ID và CreatedAt
-            var publicPetCode = await GenerateUniquePublicPetCodeAsync();
+            var publicPetCode = await _petCodeIssuer.IssueAsync();
 
             var pet = PetDomain.Create(
                 ownerUserId: command.UserId,
@@ -93,35 +91,9 @@ namespace PetOmiPlatform.Application.Features.Pet.Handler
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             // 4. Trả về response — mỗi handler tự quyết định shape của mình
-            return new PetResponse
-            {
-                PetId = pet.Id,
-                OwnerUserId = pet.OwnerUserId,
-                PublicPetCode = pet.PublicPetCode,
-                Name = pet.Name,
-                Species = pet.Species,
-                Breed = pet.Breed,
-                Gender = pet.Gender,
-                DateOfBirth = pet.DateOfBirth,
-                IsBirthDateEstimated = pet.IsBirthDateEstimated,
-                AvatarUrl = pet.AvatarUrl,
-                AvatarCloudinaryPublicId = pet.AvatarCloudinaryPublicId,
-                CreatedAt = pet.CreatedAt,
-                UpdatedAt = pet.UpdatedAt
-            };
+            return pet.ToResponse();
         }
 
-        private async Task<string> GenerateUniquePublicPetCodeAsync()
-        {
-            for (var attempt = 0; attempt < 10; attempt++)
-            {
-                var code = _petCodeGenerator.GeneratePublicPetCode();
-                if (!await _petRepository.PublicPetCodeExistsAsync(code))
-                    return code;
-            }
-
-            throw new ConflictException("Khong the tao ma dinh danh thu cung. Vui long thu lai.");
-        }
     }
 }
 

@@ -1,7 +1,4 @@
 using PetOmiPlatform.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 
 namespace PetOmiPlatform.Domain.Interfaces.Repositories
 {
@@ -13,6 +10,5 @@ namespace PetOmiPlatform.Domain.Interfaces.Repositories
         Task<bool> HasReviewedAsync(Guid clinicId, Guid ownerUserId);
         Task<(int Count, double Average)> GetClinicStatsAsync(Guid clinicId);
         Task AddAsync(ClinicReviewDomain review);
-        Task UpdateAsync(ClinicReviewDomain review);
     }
 }

@@ -6,6 +6,18 @@ namespace PetOmiPlatform.Application.Features.Clinic.Authorization
 {
     public static class ClinicRoleGuard
     {
+        /// <param name="ownClinic">The clinic the current user owns, if any.</param>
+        public static ClinicDomain RequireOwnClinic(ClinicDomain? ownClinic, Guid clinicId)
+        {
+            if (ownClinic == null)
+                throw new NotFoundException("Không tìm thấy phòng khám.");
+
+            if (ownClinic.Id != clinicId)
+                throw new ForbiddenException("Bạn không có quyền thao tác với phòng khám này.");
+
+            return ownClinic;
+        }
+
         public static VetClinicDomain RequireActiveStaff(VetClinicDomain? staff)
         {
             if (staff == null || !staff.IsActive)

@@ -1,11 +1,8 @@
 using MediatR;
 using PetOmiPlatform.Application.Exceptions;
 using PetOmiPlatform.Application.Features.Auth.DTOs.Response;
-using PetOmiPlatform.Application.Features.Auth.Queries;
+using PetOmiPlatform.Application.Features.Auth.Query;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
-using System;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace PetOmiPlatform.Application.Features.Auth.Handler
 {

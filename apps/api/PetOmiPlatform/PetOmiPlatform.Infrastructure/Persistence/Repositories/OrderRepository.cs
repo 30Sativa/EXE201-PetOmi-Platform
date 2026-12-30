@@ -44,12 +44,6 @@ namespace PetOmiPlatform.Infrastructure.Persistence.Repositories
                 .ToListAsync();
         }
 
-        public async Task<bool> HasActiveInvoiceAsync(Guid orderId)
-        {
-            return await _context.Invoices
-                .AnyAsync(x => x.OrderId == orderId && (x.Status == "Unpaid" || x.Status == "Paid"));
-        }
-
         public async Task UpdateAsync(OrderDomain order)
         {
             var entity = await _context.Orders.FindAsync(order.Id);

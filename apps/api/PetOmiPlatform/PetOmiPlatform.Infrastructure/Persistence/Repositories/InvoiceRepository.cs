@@ -35,6 +35,15 @@ namespace PetOmiPlatform.Infrastructure.Persistence.Repositories
             return entity?.ToDomain();
         }
 
+        public async Task<InvoiceDomain?> GetByIdForUpdateAsync(Guid invoiceId)
+        {
+            var entity = await _context.Invoices
+                .FromSql($"SELECT * FROM dbo.Invoices WITH (UPDLOCK) WHERE InvoiceID = {invoiceId}")
+                .AsNoTracking()
+                .SingleOrDefaultAsync();
+            return entity?.ToDomain();
+        }
+
         public async Task<InvoiceDomain?> GetByInvoiceCodeAsync(string invoiceCode)
         {
             var entity = await _context.Invoices

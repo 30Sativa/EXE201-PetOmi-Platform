@@ -1,7 +1,6 @@
 using PetOmiPlatform.Domain.Common;
 using PetOmiPlatform.Domain.Common.Enums;
 using PetOmiPlatform.Domain.Exceptions;
-using System;
 
 namespace PetOmiPlatform.Domain.Entities
 {
@@ -18,7 +17,7 @@ namespace PetOmiPlatform.Domain.Entities
         public ReminderSourceType SourceType { get; private set; }
         public Guid? CreatedByUserId { get; private set; }
 
-        public string Title { get; private set; }
+        public string Title { get; private set; } = string.Empty;
         public string? Message { get; private set; }
 
         public DateTime RemindAt { get; private set; }
@@ -157,22 +156,36 @@ namespace PetOmiPlatform.Domain.Entities
             UpdatedAt = DateTime.UtcNow;
         }
 
-        public bool ShouldSend()
-            => IsEnabled
-            && Status == ReminderStatus.Pending
-            && RemindAt <= DateTime.UtcNow;
-
-        public T? ParseRepeatRule<T>() where T : class
+        /// <summary>
+        /// The reminder to schedule after this one was sent, or null when it does not repeat or has reached its end date.
+        /// </summary>
+        /// <exception cref="System.Text.Json.JsonException">The stored rule cannot be read.</exception>
+        public ReminderDomain? CreateNextOccurrence(DateTime utcNow)
         {
-            if (string.IsNullOrWhiteSpace(RepeatRule))
+            // Every dose of a medical record already has its own reminder.
+            var isMedicationDose = SourceType == ReminderSourceType.System
+                && ReminderType == ReminderType.Medication
+                && string.Equals(EntityType, "PetMedicalRecord", StringComparison.OrdinalIgnoreCase);
+            if (isMedicationDose)
                 return null;
 
-            return System.Text.Json.JsonSerializer.Deserialize<T>(RepeatRule);
-        }
+            var nextRemindAt = ValueObjects.RepeatRule.Parse(RepeatRule)?.NextAfter(RemindAt, utcNow);
+            if (nextRemindAt == null || nextRemindAt > RepeatUntil)
+                return null;
 
-        public static string SerializeRepeatRule<T>(T rule)
-        {
-            return System.Text.Json.JsonSerializer.Serialize(rule);
+            return Create(
+                userId: UserId,
+                petId: PetId,
+                reminderType: ReminderType,
+                entityType: EntityType,
+                entityId: EntityId,
+                sourceType: SourceType,
+                createdByUserId: CreatedByUserId,
+                title: Title,
+                message: Message,
+                remindAt: nextRemindAt.Value,
+                repeatRule: RepeatRule,
+                repeatUntil: RepeatUntil);
         }
     }
 }

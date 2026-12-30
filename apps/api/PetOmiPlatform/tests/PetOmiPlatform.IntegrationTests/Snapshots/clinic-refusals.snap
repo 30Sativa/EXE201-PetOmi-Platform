@@ -1,0 +1,801 @@
+# A retired service
+
+### POST /api/appointments/owner/book
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "ServiceId: Dịch vụ không thuộc phòng khám hoặc đã ngừng hoạt động."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/walk-in
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "ServiceId: Dịch vụ không thuộc phòng khám hoặc đã ngừng hoạt động."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/emergency
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "ServiceId: Dịch vụ không thuộc phòng khám hoặc đã ngừng hoạt động."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/walk-in/guest-intake
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "ServiceId: Dịch vụ không thuộc phòng khám hoặc đã ngừng hoạt động."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/emergency/guest-intake
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "ServiceId: Dịch vụ không thuộc phòng khám hoặc đã ngừng hoạt động."
+  ],
+  "timestamp": "<utc>"
+}
+
+### GET /api/appointments/owner/available-slots?clinicId=<id1>&date=<date>&vetClinicId=<id2>&serviceId=<id3>
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "ServiceId: Dịch vụ không thuộc phòng khám hoặc đã ngừng hoạt động."
+  ],
+  "timestamp": "<utc>"
+}
+
+# An unknown service
+
+### POST /api/appointments/owner/book
+404
+{
+  "success": false,
+  "statusCode": 404,
+  "message": null,
+  "data": null,
+  "errors": [
+    "ClinicService with id '<id4>' not found."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/walk-in
+404
+{
+  "success": false,
+  "statusCode": 404,
+  "message": null,
+  "data": null,
+  "errors": [
+    "ClinicService with id '<id4>' not found."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/emergency
+404
+{
+  "success": false,
+  "statusCode": 404,
+  "message": null,
+  "data": null,
+  "errors": [
+    "ClinicService with id '<id4>' not found."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/walk-in/guest-intake
+404
+{
+  "success": false,
+  "statusCode": 404,
+  "message": null,
+  "data": null,
+  "errors": [
+    "ClinicService with id '<id4>' not found."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/emergency/guest-intake
+404
+{
+  "success": false,
+  "statusCode": 404,
+  "message": null,
+  "data": null,
+  "errors": [
+    "ClinicService with id '<id4>' not found."
+  ],
+  "timestamp": "<utc>"
+}
+
+### GET /api/appointments/owner/available-slots?clinicId=<id1>&date=<date>&vetClinicId=<id2>&serviceId=<id4>
+404
+{
+  "success": false,
+  "statusCode": 404,
+  "message": null,
+  "data": null,
+  "errors": [
+    "ClinicService with id '<id4>' not found."
+  ],
+  "timestamp": "<utc>"
+}
+
+# An unknown doctor
+
+### POST /api/appointments/owner/book
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "VetClinicId: Bác sĩ không thuộc phòng khám hoặc đã ngừng hoạt động."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/walk-in
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "VetClinicId: Bác sĩ không thuộc phòng khám hoặc đã ngừng hoạt động."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/emergency
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "VetClinicId: Bác sĩ không thuộc phòng khám hoặc đã ngừng hoạt động."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/walk-in/guest-intake
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "VetClinicId: VetClinicId không thuộc phòng khám hoặc đã ngừng hoạt động."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/emergency/guest-intake
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "VetClinicId: VetClinicId không thuộc phòng khám hoặc đã ngừng hoạt động."
+  ],
+  "timestamp": "<utc>"
+}
+
+### GET /api/appointments/owner/available-slots?clinicId=<id1>&date=<date>&vetClinicId=<id4>&serviceId=
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "VetClinicId: Bác sĩ không thuộc phòng khám hoặc đã ngừng hoạt động."
+  ],
+  "timestamp": "<utc>"
+}
+
+# An unknown appointment type
+
+### POST /api/appointments/owner/book
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "AppointmentType: Loại lịch hẹn không hợp lệ: Party"
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/walk-in
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "AppointmentType: Loại lịch hẹn không hợp lệ: Party"
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/emergency
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "appointmentId": "<id5>",
+    "clinicId": "<id1>",
+    "vetClinicId": "<id2>",
+    "serviceId": null,
+    "petId": "<id6>",
+    "bookedByUserId": "<id7>",
+    "appointmentDate": "<date>",
+    "startTime": "15:00:00",
+    "endTime": "15:30:00",
+    "appointmentType": "Emergency",
+    "status": "CheckedIn",
+    "notes": null,
+    "cancellationReason": null,
+    "isWalkIn": false,
+    "isLateCancellation": false,
+    "confirmedAt": "<utc>",
+    "cancelledAt": null,
+    "createdAt": "<utc>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/walk-in/guest-intake
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "AppointmentType must be one of: Checkup, Vaccination, Surgery, Emergency, Grooming, Followup."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/emergency/guest-intake
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "temporaryOwnerUserId": "<id8>",
+    "temporaryOwnerEmail": "<id9>",
+    "petId": "<id10>",
+    "appointmentId": "<id11>",
+    "appointment": {
+      "appointmentId": "<id11>",
+      "clinicId": "<id1>",
+      "vetClinicId": "<id2>",
+      "serviceId": null,
+      "petId": "<id10>",
+      "bookedByUserId": "<id7>",
+      "appointmentDate": "<date>",
+      "startTime": "15:00:00",
+      "endTime": "15:30:00",
+      "appointmentType": "Emergency",
+      "status": "CheckedIn",
+      "notes": null,
+      "cancellationReason": null,
+      "isWalkIn": false,
+      "isLateCancellation": false,
+      "confirmedAt": "<utc>",
+      "cancelledAt": null,
+      "createdAt": "<utc>"
+    }
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+### GET /api/appointments/owner/available-slots?clinicId=<id1>&date=<date>&vetClinicId=<id2>&serviceId=
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": [
+    {
+      "vetClinicId": "<id2>",
+      "doctorName": "vet-e Nguyen",
+      "startTime": "08:00:00",
+      "endTime": "08:30:00",
+      "isAvailable": false
+    },
+    {
+      "vetClinicId": "<id2>",
+      "doctorName": "vet-e Nguyen",
+      "startTime": "08:30:00",
+      "endTime": "09:00:00",
+      "isAvailable": true
+    },
+    {
+      "vetClinicId": "<id2>",
+      "doctorName": "vet-e Nguyen",
+      "startTime": "09:00:00",
+      "endTime": "09:30:00",
+      "isAvailable": false
+    },
+    {
+      "vetClinicId": "<id2>",
+      "doctorName": "vet-e Nguyen",
+      "startTime": "09:30:00",
+      "endTime": "10:00:00",
+      "isAvailable": true
+    }
+  ],
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# Everything wrong at once
+
+### POST /api/appointments/owner/book
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "ServiceId: Dịch vụ không thuộc phòng khám hoặc đã ngừng hoạt động."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/walk-in
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "ServiceId: Dịch vụ không thuộc phòng khám hoặc đã ngừng hoạt động."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/emergency
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "VetClinicId: Bác sĩ không thuộc phòng khám hoặc đã ngừng hoạt động."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/walk-in/guest-intake
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "AppointmentType must be one of: Checkup, Vaccination, Surgery, Emergency, Grooming, Followup."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/emergency/guest-intake
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "ServiceId: Dịch vụ không thuộc phòng khám hoặc đã ngừng hoạt động."
+  ],
+  "timestamp": "<utc>"
+}
+
+### GET /api/appointments/owner/available-slots?clinicId=<id1>&date=<date>&vetClinicId=<id4>&serviceId=<id3>
+400
+{
+  "success": false,
+  "statusCode": 400,
+  "message": null,
+  "data": null,
+  "errors": [
+    "ServiceId: Dịch vụ không thuộc phòng khám hoặc đã ngừng hoạt động."
+  ],
+  "timestamp": "<utc>"
+}
+
+# Rescheduling onto another appointment, and onto itself
+
+### POST /api/appointments/owner/<id12>/reschedule
+409
+{
+  "success": false,
+  "statusCode": 409,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bác sĩ đã có lịch trong khung giờ này. Vui lòng chọn giờ khác."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/appointments/owner/<id12>/reschedule
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "appointmentId": "<id12>",
+    "clinicId": "<id1>",
+    "vetClinicId": "<id2>",
+    "serviceId": null,
+    "petId": "<id6>",
+    "bookedByUserId": "<id13>",
+    "appointmentDate": "<date>",
+    "startTime": "08:10:00",
+    "endTime": "08:40:00",
+    "appointmentType": "Checkup",
+    "status": "Pending",
+    "notes": "First visit",
+    "cancellationReason": null,
+    "isWalkIn": false,
+    "isLateCancellation": false,
+    "confirmedAt": null,
+    "cancelledAt": null,
+    "createdAt": "<datetime>"
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}
+
+# The owner of another clinic
+
+### PUT /api/clinic/<id1>/info
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bạn không có quyền chỉnh sửa phòng khám này."
+  ],
+  "timestamp": "<utc>"
+}
+
+### PATCH /api/clinic/<id1>/resubmit
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bạn không có quyền thao tác với phòng khám này."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/clinic/<id1>/services
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bạn không có quyền thao tác với phòng khám này."
+  ],
+  "timestamp": "<utc>"
+}
+
+### PUT /api/clinic/<id1>/services/<id3>
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bạn không có quyền thao tác với phòng khám này."
+  ],
+  "timestamp": "<utc>"
+}
+
+### DELETE /api/clinic/<id1>/services/<id3>
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bạn không có quyền thao tác với phòng khám này."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/clinic/<id1>/inventory
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bạn không có quyền thao tác với phòng khám này."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/clinic/<id1>/inventory/<id14>/stock-in
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bạn không có quyền thao tác với phòng khám này."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/clinic/<id1>/inventory/<id14>/stock-out
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bạn không có quyền thao tác với phòng khám này."
+  ],
+  "timestamp": "<utc>"
+}
+
+### DELETE /api/clinic/<id1>/inventory/<id14>
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bạn không có quyền thao tác với phòng khám này."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/clinic/<id1>/staff/<id2>/schedule
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bạn không có quyền thao tác với phòng khám này."
+  ],
+  "timestamp": "<utc>"
+}
+
+### DELETE /api/clinic/<id1>/staff/<id2>/schedule/<id4>
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bạn không có quyền thao tác với phòng khám này."
+  ],
+  "timestamp": "<utc>"
+}
+
+# Staff who own no clinic
+
+### PUT /api/clinic/<id1>/info
+404
+{
+  "success": false,
+  "statusCode": 404,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Không tìm thấy phòng khám."
+  ],
+  "timestamp": "<utc>"
+}
+
+### PATCH /api/clinic/<id1>/resubmit
+403
+{
+  "success": false,
+  "statusCode": 403,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Bạn không có quyền thao tác với phòng khám này."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/clinic/<id1>/services
+404
+{
+  "success": false,
+  "statusCode": 404,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Không tìm thấy phòng khám."
+  ],
+  "timestamp": "<utc>"
+}
+
+### PUT /api/clinic/<id1>/services/<id3>
+404
+{
+  "success": false,
+  "statusCode": 404,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Không tìm thấy phòng khám."
+  ],
+  "timestamp": "<utc>"
+}
+
+### DELETE /api/clinic/<id1>/services/<id3>
+404
+{
+  "success": false,
+  "statusCode": 404,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Không tìm thấy phòng khám."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/clinic/<id1>/inventory
+404
+{
+  "success": false,
+  "statusCode": 404,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Không tìm thấy phòng khám."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/clinic/<id1>/inventory/<id14>/stock-in
+404
+{
+  "success": false,
+  "statusCode": 404,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Không tìm thấy phòng khám."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/clinic/<id1>/inventory/<id14>/stock-out
+404
+{
+  "success": false,
+  "statusCode": 404,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Không tìm thấy phòng khám."
+  ],
+  "timestamp": "<utc>"
+}
+
+### DELETE /api/clinic/<id1>/inventory/<id14>
+404
+{
+  "success": false,
+  "statusCode": 404,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Không tìm thấy phòng khám."
+  ],
+  "timestamp": "<utc>"
+}
+
+### POST /api/clinic/<id1>/staff/<id2>/schedule
+404
+{
+  "success": false,
+  "statusCode": 404,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Không tìm thấy phòng khám."
+  ],
+  "timestamp": "<utc>"
+}
+
+### DELETE /api/clinic/<id1>/staff/<id2>/schedule/<id4>
+404
+{
+  "success": false,
+  "statusCode": 404,
+  "message": null,
+  "data": null,
+  "errors": [
+    "Không tìm thấy phòng khám."
+  ],
+  "timestamp": "<utc>"
+}

@@ -2,11 +2,9 @@ using MediatR;
 using PetOmiPlatform.Application.Exceptions;
 using PetOmiPlatform.Application.Features.Pet.Command;
 using PetOmiPlatform.Application.Features.Pet.DTOs.Response;
+using PetOmiPlatform.Application.Features.Pet.Mappers;
 using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
-using System;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace PetOmiPlatform.Application.Features.Pet.Handler
 {
@@ -65,16 +63,7 @@ namespace PetOmiPlatform.Application.Features.Pet.Handler
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            return new PetWeightLogResponse
-            {
-                WeightLogId = weightLog.Id,
-                PetId = weightLog.PetId,
-                WeightKg = weightLog.WeightKg,
-                MeasuredAt = weightLog.MeasuredAt,
-                Source = weightLog.Source,
-                Note = weightLog.Note,
-                CreatedAt = weightLog.CreatedAt
-            };
+            return weightLog.ToResponse();
         }
     }
 }

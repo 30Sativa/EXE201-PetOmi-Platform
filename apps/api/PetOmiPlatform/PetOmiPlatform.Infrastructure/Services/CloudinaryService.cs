@@ -2,6 +2,7 @@ using CloudinaryDotNet;
 using CloudinaryDotNet.Actions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using PetOmiPlatform.Application.Common.Models;
 using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Infrastructure.Common.Settings;
 

@@ -5,14 +5,14 @@ using PetOmiPlatform.API.Common;
 using PetOmiPlatform.API.Common.Authorization;
 using PetOmiPlatform.API.Common.Excel;
 using PetOmiPlatform.Application.Common.Models;
-using PetOmiPlatform.Application.Features.Admin.Commands;
+using PetOmiPlatform.Application.Features.Admin.Command;
 using PetOmiPlatform.Application.Features.Admin.DTOs.Request;
 using PetOmiPlatform.Application.Features.Admin.DTOs.Response;
-using PetOmiPlatform.Application.Features.Admin.Queries;
-using PetOmiPlatform.Application.Features.ChatSubscription.Commands;
-using PetOmiPlatform.Application.Features.ChatSubscription.DTOs;
-using PetOmiPlatform.Application.Features.ChatSubscription.Queries;
-using System.Security.Claims;
+using PetOmiPlatform.Application.Features.Admin.Query;
+using PetOmiPlatform.Application.Features.ChatSubscription.Command;
+using PetOmiPlatform.Application.Features.ChatSubscription.DTOs.Request;
+using PetOmiPlatform.Application.Features.ChatSubscription.DTOs.Response;
+using PetOmiPlatform.Application.Features.ChatSubscription.Query;
 
 namespace PetOmiPlatform.API.Controllers;
 
@@ -182,8 +182,7 @@ public class AdminController : BaseController
     [HttpPost("users/{userId:guid}/toggle-status")]
     public async Task<IActionResult> ToggleUserStatus(Guid userId, [FromBody] ToggleUserStatusRequest request)
     {
-        var adminId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-        var result = await Mediator.Send(new ToggleUserStatusCommand(adminId, userId, request.IsActive));
+        var result = await Mediator.Send(new ToggleUserStatusCommand(CurrentUserId, userId, request.IsActive));
         return Ok(BaseResponse<AdminUserListResponse>.Ok(result, request.IsActive ? "Tài khoản đã được mở khóa." : "Tài khoản đã bị khóa."));
     }
 
@@ -193,8 +192,7 @@ public class AdminController : BaseController
     [HttpPost("users/{userId:guid}/assign-admin")]
     public async Task<IActionResult> AssignAdminRole(Guid userId)
     {
-        var adminId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-        var result = await Mediator.Send(new AssignAdminRoleCommand(adminId, userId));
+        var result = await Mediator.Send(new AssignAdminRoleCommand(CurrentUserId, userId));
         return Ok(BaseResponse<AdminUserListResponse>.Ok(result, "Đã gán quyền Admin."));
     }
 
@@ -204,8 +202,7 @@ public class AdminController : BaseController
     [HttpPost("users/{userId:guid}/revoke-admin")]
     public async Task<IActionResult> RevokeAdminRole(Guid userId)
     {
-        var adminId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-        var result = await Mediator.Send(new RevokeAdminRoleCommand(adminId, userId));
+        var result = await Mediator.Send(new RevokeAdminRoleCommand(CurrentUserId, userId));
         return Ok(BaseResponse<AdminUserListResponse>.Ok(result, "Đã thu hồi quyền Admin."));
     }
 
@@ -243,8 +240,7 @@ public class AdminController : BaseController
     [HttpPut("settings/{key}")]
     public async Task<IActionResult> UpdateSetting(string key, [FromBody] UpdateSettingRequest request)
     {
-        var adminId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-        var result = await Mediator.Send(new UpdateSettingCommand(adminId, key, request.Value));
+        var result = await Mediator.Send(new UpdateSettingCommand(CurrentUserId, key, request.Value));
         return Ok(BaseResponse<SystemSettingResponse>.Ok(result, "Đã cập nhật cấu hình."));
     }
 }

@@ -2,11 +2,9 @@ using MediatR;
 using PetOmiPlatform.Application.Exceptions;
 using PetOmiPlatform.Application.Features.Pet.Command;
 using PetOmiPlatform.Application.Features.Pet.DTOs.Response;
+using PetOmiPlatform.Application.Features.Pet.Mappers;
 using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
-using System;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace PetOmiPlatform.Application.Features.Pet.Handler
 {
@@ -14,23 +12,17 @@ namespace PetOmiPlatform.Application.Features.Pet.Handler
     {
         private readonly IPetRepository _petRepository;
         private readonly IPetPhotoRepository _photoRepository;
-        private readonly IPetUserAccessRepository _accessRepository;
-        private readonly IPetAvatarService _avatarService;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IPetAccessService _accessService;
 
         public UpdatePetPhotoCommandHandler(
             IPetRepository petRepository,
             IPetPhotoRepository photoRepository,
-            IPetUserAccessRepository accessRepository,
-            IPetAvatarService avatarService,
             IUnitOfWork unitOfWork,
             IPetAccessService accessService)
         {
             _petRepository = petRepository;
             _photoRepository = photoRepository;
-            _accessRepository = accessRepository;
-            _avatarService = avatarService;
             _unitOfWork = unitOfWork;
             _accessService = accessService;
         }
@@ -65,17 +57,7 @@ namespace PetOmiPlatform.Application.Features.Pet.Handler
             await _photoRepository.UpdateAsync(photo);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            return new PetPhotoResponse
-            {
-                PhotoId = photo.Id,
-                PetId = photo.PetId,
-                ImageUrl = photo.ImageUrl,
-                CloudinaryPublicId = photo.CloudinaryPublicId,
-                Caption = photo.Caption,
-                IsAvatar = photo.IsAvatar,
-                TakenAt = photo.TakenAt,
-                CreatedAt = photo.CreatedAt
-            };
+            return photo.ToResponse();
         }
     }
 }

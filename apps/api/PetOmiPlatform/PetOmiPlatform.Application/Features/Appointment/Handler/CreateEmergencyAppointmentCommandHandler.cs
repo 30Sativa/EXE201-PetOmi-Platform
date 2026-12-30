@@ -2,6 +2,8 @@ using MediatR;
 using PetOmiPlatform.Application.Exceptions;
 using PetOmiPlatform.Application.Features.Appointment.Command;
 using PetOmiPlatform.Application.Features.Appointment.DTOs.Response;
+using PetOmiPlatform.Application.Features.Appointment.Mappers;
+using PetOmiPlatform.Application.Features.Appointment.Services;
 using PetOmiPlatform.Application.Features.Clinic.Authorization;
 using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Domain.Entities;
@@ -13,7 +15,7 @@ public class CreateEmergencyAppointmentCommandHandler
     : IRequestHandler<CreateEmergencyAppointmentCommand, AppointmentResponse>
 {
     private readonly IClinicRepository _clinicRepository;
-    private readonly IClinicServiceRepository _serviceRepository;
+    private readonly AppointmentScheduling _scheduling;
     private readonly IAppointmentRepository _appointmentRepository;
     private readonly IVetClinicRepository _vetClinicRepository;
     private readonly IPetRepository _petRepository;
@@ -21,14 +23,14 @@ public class CreateEmergencyAppointmentCommandHandler
 
     public CreateEmergencyAppointmentCommandHandler(
         IClinicRepository clinicRepository,
-        IClinicServiceRepository serviceRepository,
+        AppointmentScheduling scheduling,
         IAppointmentRepository appointmentRepository,
         IVetClinicRepository vetClinicRepository,
         IPetRepository petRepository,
         IUnitOfWork unitOfWork)
     {
         _clinicRepository = clinicRepository;
-        _serviceRepository = serviceRepository;
+        _scheduling = scheduling;
         _appointmentRepository = appointmentRepository;
         _vetClinicRepository = vetClinicRepository;
         _petRepository = petRepository;
@@ -51,37 +53,17 @@ public class CreateEmergencyAppointmentCommandHandler
             ?? throw new NotFoundException("Pet", req.PetId);
         pet.EnsureActive();
 
-        VetClinicDomain? vetClinic = null;
         if (req.VetClinicId.HasValue)
         {
-            vetClinic = await _vetClinicRepository.GetActiveByVetClinicIdAndClinicIdAsync(
-                req.VetClinicId.Value,
-                req.ClinicId)
-                ?? throw new ValidationException("VetClinicId", "Bác sĩ không thuộc phòng khám hoặc đã ngừng hoạt động.");
-
+            var doctor = await _scheduling.GetActiveDoctorAsync(req.ClinicId, req.VetClinicId.Value);
             if (!req.ForceConflictOverride)
-            {
-                var allVetClinicIds = await _vetClinicRepository.GetAllVetClinicIdsAsync(vetClinic.VetProfileId);
-                var hasConflict = await _appointmentRepository.HasDoctorConflictAcrossClinicsAsync(
-                    allVetClinicIds, req.AppointmentDate, req.StartTime, req.EndTime);
-
-                if (hasConflict)
-                    throw new ConflictException(
-                        "Bác sĩ đã có lịch trong khung giờ này. Nếu vẫn muốn tạo lịch cấp cứu, hãy đặt ForceConflictOverride = true.");
-            }
+                await _scheduling.EnsureDoctorIsFreeAsync(
+                    doctor, req.AppointmentDate, req.StartTime, req.EndTime,
+                    "Bác sĩ đã có lịch trong khung giờ này. Nếu vẫn muốn tạo lịch cấp cứu, hãy đặt ForceConflictOverride = true.");
         }
 
-        int durationMins = 30;
-        if (req.ServiceId.HasValue)
-        {
-            var service = await _serviceRepository.GetByIdAsync(req.ServiceId.Value);
-            if (service == null)
-                throw new NotFoundException("ClinicService", req.ServiceId.Value);
-            if (service.ClinicId != req.ClinicId || !service.IsActive)
-                throw new ValidationException("ServiceId", "Dịch vụ không thuộc phòng khám hoặc đã ngừng hoạt động.");
-
-            durationMins = service.DurationMins;
-        }
+        var service = await _scheduling.GetBookableServiceAsync(req.ClinicId, req.ServiceId);
+        var durationMins = service?.DurationMins ?? AppointmentScheduling.DefaultDurationMins;
 
         var endTime = req.EndTime;
         if (endTime <= req.StartTime)
@@ -105,26 +87,6 @@ public class CreateEmergencyAppointmentCommandHandler
         await _appointmentRepository.AddAsync(appointment);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new AppointmentResponse
-        {
-            AppointmentId = appointment.Id,
-            ClinicId = appointment.ClinicId,
-            VetClinicId = appointment.VetClinicId,
-            ServiceId = appointment.ServiceId,
-            PetId = appointment.PetId,
-            BookedByUserId = appointment.BookedByUserId,
-            AppointmentDate = appointment.AppointmentDate,
-            StartTime = appointment.StartTime,
-            EndTime = appointment.EndTime,
-            AppointmentType = appointment.AppointmentType.ToString(),
-            Status = appointment.Status.ToString(),
-            Notes = appointment.Notes,
-            CancellationReason = appointment.CancellationReason,
-            IsWalkIn = appointment.IsWalkIn,
-            IsLateCancellation = appointment.IsLateCancellation,
-            ConfirmedAt = appointment.ConfirmedAt,
-            CancelledAt = appointment.CancelledAt,
-            CreatedAt = appointment.CreatedAt
-        };
+        return appointment.ToResponse();
     }
 }

@@ -1,10 +1,10 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PetOmiPlatform.Application.Features.Appointment.CheckIn.Command;
-using PetOmiPlatform.Application.Features.Appointment.CheckIn.DTOs.Response;
 using PetOmiPlatform.API.Common;
 using PetOmiPlatform.Application.Common.Models;
+using PetOmiPlatform.Application.Features.Appointment.Command;
+using PetOmiPlatform.Application.Features.Appointment.DTOs.Response;
 
 namespace PetOmiPlatform.API.Controllers
 {
@@ -22,7 +22,7 @@ namespace PetOmiPlatform.API.Controllers
         [HttpPost("{id:guid}/checkin")]
         public async Task<IActionResult> CheckIn(Guid id, [FromQuery] Guid clinicId)
         {
-            var command = new CheckInCommand(clinicId, id, CurrentUserId);
+            var command = new CheckInCommand(AppointmentId: id, ClinicId: clinicId, StaffUserId: CurrentUserId);
             var result = await Mediator.Send(command);
             return Ok(BaseResponse<CheckInResponse>.Ok(result, "Check-in thành công."));
         }

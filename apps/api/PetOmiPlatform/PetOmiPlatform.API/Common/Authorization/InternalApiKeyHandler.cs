@@ -35,7 +35,7 @@ public class InternalApiKeyHandler : AuthorizationHandler<InternalApiKeyRequirem
             return Task.CompletedTask;
         }
 
-        if (string.Equals(providedKey, configuredKey, StringComparison.Ordinal))
+        if (SecretComparer.AreEqual(configuredKey, providedKey))
         {
             context.Succeed(requirement);
         }

@@ -1,7 +1,7 @@
-using PetOmiPlatform.Application.Features.ChatSubscription.DTOs;
-using PetOmiPlatform.Application.Interfaces;
+using PetOmiPlatform.Application.Common.Models;
+using PetOmiPlatform.Application.Features.ChatSubscription.DTOs.Response;
 using PetOmiPlatform.Domain.Entities;
-using PetOmiPlatform.Domain.Interfaces.Repositories;
+using PetOmiPlatform.Domain.Models;
 
 namespace PetOmiPlatform.Application.Features.ChatSubscription.Mappers;
 

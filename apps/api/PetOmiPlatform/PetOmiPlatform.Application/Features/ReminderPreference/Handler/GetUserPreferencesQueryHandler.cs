@@ -1,5 +1,6 @@
 using MediatR;
 using PetOmiPlatform.Application.Features.ReminderPreference.DTOs.Response;
+using PetOmiPlatform.Application.Features.ReminderPreference.Mappers;
 using PetOmiPlatform.Application.Features.ReminderPreference.Query;
 
 namespace PetOmiPlatform.Application.Features.ReminderPreference.Handler
@@ -18,17 +19,7 @@ namespace PetOmiPlatform.Application.Features.ReminderPreference.Handler
             GetUserPreferencesQuery query, CancellationToken ct)
         {
             var prefs = await _preferenceRepo.GetByUserIdAsync(query.UserId);
-            return prefs.Select(p => new ReminderPreferenceResponse
-            {
-                PreferenceId = p.Id,
-                UserId = p.UserId,
-                ReminderType = p.ReminderType.ToString(),
-                IsEnabled = p.IsEnabled,
-                RemindBeforeMinutes = p.RemindBeforeMinutes,
-                Channel = p.Channel,
-                CreatedAt = p.CreatedAt,
-                UpdatedAt = p.UpdatedAt
-            }).ToList();
+            return prefs.Select(p => p.ToResponse()).ToList();
         }
     }
 }

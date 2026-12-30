@@ -1,19 +1,15 @@
 ﻿using MediatR;
+using Microsoft.Extensions.Configuration;
 using PetOmiPlatform.Application.Exceptions;
-using PetOmiPlatform.Application.Features.Auth.DTOs.Response;
 using PetOmiPlatform.Application.Features.Auth.Command;
+using PetOmiPlatform.Application.Features.Auth.DTOs.Response;
+using PetOmiPlatform.Application.Features.Auth.Services;
 using PetOmiPlatform.Application.Interfaces;
+using PetOmiPlatform.Domain.Common.Constants;
 using PetOmiPlatform.Domain.Entities;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
 using PetOmiPlatform.Domain.Interfaces.Services;
 using PetOmiPlatform.Domain.ValueObjects;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using Microsoft.Extensions.Configuration;
-using PetOmiPlatform.Domain.Common.Constants;
-using PetOmiPlatform.Application.Feature.Auth.DTOs.Response;
-using PetOmiPlatform.Application.Features.Auth.Services;
 namespace PetOmiPlatform.Application.Features.Auth.Handler
 {
     public class RegisterCommandHandler : IRequestHandler<RegisterCommand, RegisterResponse>

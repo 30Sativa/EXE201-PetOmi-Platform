@@ -1,9 +1,11 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
-using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Application.Exceptions;
 using PetOmiPlatform.Application.Features.Appointment.Command;
 using PetOmiPlatform.Application.Features.Appointment.DTOs.Response;
+using PetOmiPlatform.Application.Features.Appointment.Mappers;
+using PetOmiPlatform.Application.Features.Appointment.Services;
+using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Domain.Common.Enums;
 using PetOmiPlatform.Domain.Entities;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
@@ -15,8 +17,7 @@ namespace PetOmiPlatform.Application.Features.Appointment.Handler
     {
         private readonly IAppointmentRepository _appointmentRepository;
         private readonly IClinicRepository _clinicRepository;
-        private readonly IClinicServiceRepository _serviceRepository;
-        private readonly IVetClinicRepository _vetClinicRepository;
+        private readonly AppointmentScheduling _scheduling;
         private readonly IPetRepository _petRepository;
         private readonly IPetAccessService _petAccessService;
         private readonly IReminderRepository _reminderRepository;
@@ -27,8 +28,7 @@ namespace PetOmiPlatform.Application.Features.Appointment.Handler
         public BookAppointmentCommandHandler(
             IAppointmentRepository appointmentRepository,
             IClinicRepository clinicRepository,
-            IClinicServiceRepository serviceRepository,
-            IVetClinicRepository vetClinicRepository,
+            AppointmentScheduling scheduling,
             IPetRepository petRepository,
             IPetAccessService petAccessService,
             IReminderRepository reminderRepository,
@@ -38,8 +38,7 @@ namespace PetOmiPlatform.Application.Features.Appointment.Handler
         {
             _appointmentRepository = appointmentRepository;
             _clinicRepository = clinicRepository;
-            _serviceRepository = serviceRepository;
-            _vetClinicRepository = vetClinicRepository;
+            _scheduling = scheduling;
             _petRepository = petRepository;
             _petAccessService = petAccessService;
             _reminderRepository = reminderRepository;
@@ -65,15 +64,9 @@ namespace PetOmiPlatform.Application.Features.Appointment.Handler
             pet.EnsureActive();
             await _petAccessService.EnsureCanWriteAsync(pet, command.OwnerUserId, cancellationToken);
 
-            int durationMins = 30;
-            if (req.ServiceId.HasValue)
-            {
-                var service = await _serviceRepository.GetByIdAsync(req.ServiceId.Value)
-                    ?? throw new NotFoundException("ClinicService", req.ServiceId.Value);
-                if (service.ClinicId != req.ClinicId || !service.IsActive)
-                    throw new ValidationException("ServiceId", "Dịch vụ không thuộc phòng khám hoặc đã ngừng hoạt động.");
-                durationMins = service.DurationMins;
-            }
+            var service = await _scheduling.GetBookableServiceAsync(req.ClinicId, req.ServiceId);
+            var durationMins = service?.DurationMins ?? AppointmentScheduling.DefaultDurationMins;
+
             int bufferMins = clinic.AppointmentBufferMins;
             int totalSlotMins = durationMins + bufferMins;
             var endTime = req.StartTime.AddMinutes(totalSlotMins);
@@ -81,18 +74,10 @@ namespace PetOmiPlatform.Application.Features.Appointment.Handler
             if (!Enum.TryParse<AppointmentType>(req.AppointmentType, true, out var apptType))
                 throw new ValidationException("AppointmentType", $"Loại lịch hẹn không hợp lệ: {req.AppointmentType}");
 
-            var vetClinic = await _vetClinicRepository.GetActiveByVetClinicIdAndClinicIdAsync(
-                req.VetClinicId.Value,
-                req.ClinicId)
-                ?? throw new ValidationException("VetClinicId", "Bác sĩ không thuộc phòng khám hoặc đã ngừng hoạt động.");
-
-            var allVetClinicIds = await _vetClinicRepository.GetAllVetClinicIdsAsync(vetClinic.VetProfileId);
-
-            bool hasConflict = await _appointmentRepository.HasDoctorConflictAcrossClinicsAsync(
-                allVetClinicIds, req.AppointmentDate, req.StartTime, endTime);
-
-            if (hasConflict)
-                throw new ConflictException("Bác sĩ đã có lịch hẹn trong khung giờ này tại một phòng khám khác.");
+            var doctor = await _scheduling.GetActiveDoctorAsync(req.ClinicId, req.VetClinicId.Value);
+            await _scheduling.EnsureDoctorIsFreeAsync(
+                doctor, req.AppointmentDate, req.StartTime, endTime,
+                "Bác sĩ đã có lịch hẹn trong khung giờ này tại một phòng khám khác.");
 
             var appointment = AppointmentDomain.Book(
                 clinicId: req.ClinicId,
@@ -127,27 +112,7 @@ namespace PetOmiPlatform.Application.Features.Appointment.Handler
                 _logger.LogWarning(ex, "Appointment {AppointmentId} was booked but reminder creation failed.", appointment.Id);
             }
 
-            return new AppointmentResponse
-            {
-                AppointmentId = appointment.Id,
-                ClinicId = appointment.ClinicId,
-                VetClinicId = appointment.VetClinicId,
-                ServiceId = appointment.ServiceId,
-                PetId = appointment.PetId,
-                BookedByUserId = appointment.BookedByUserId,
-                AppointmentDate = appointment.AppointmentDate,
-                StartTime = appointment.StartTime,
-                EndTime = appointment.EndTime,
-                AppointmentType = appointment.AppointmentType.ToString(),
-                Status = appointment.Status.ToString(),
-                Notes = appointment.Notes,
-                CancellationReason = appointment.CancellationReason,
-                IsWalkIn = appointment.IsWalkIn,
-                IsLateCancellation = appointment.IsLateCancellation,
-                ConfirmedAt = appointment.ConfirmedAt,
-                CancelledAt = appointment.CancelledAt,
-                CreatedAt = appointment.CreatedAt
-            };
+            return appointment.ToResponse();
         }
     }
 }

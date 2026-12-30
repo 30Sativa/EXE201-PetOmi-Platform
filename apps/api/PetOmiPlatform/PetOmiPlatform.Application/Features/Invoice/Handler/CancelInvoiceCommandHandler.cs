@@ -25,7 +25,7 @@ namespace PetOmiPlatform.Application.Features.Invoice.Handler
 
         public async Task<bool> Handle(CancelInvoiceCommand request, CancellationToken cancellationToken)
         {
-            var invoice = await _invoiceRepository.GetByIdAsync(request.InvoiceId);
+            var invoice = await _invoiceRepository.GetByIdForUpdateAsync(request.InvoiceId);
             if (invoice == null)
                 throw new NotFoundException($"Không tìm thấy hóa đơn ID {request.InvoiceId}");
 

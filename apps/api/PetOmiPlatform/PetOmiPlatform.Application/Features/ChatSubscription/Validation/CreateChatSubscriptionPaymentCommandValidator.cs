@@ -1,5 +1,5 @@
 using FluentValidation;
-using PetOmiPlatform.Application.Features.ChatSubscription.Commands;
+using PetOmiPlatform.Application.Features.ChatSubscription.Command;
 
 namespace PetOmiPlatform.Application.Features.ChatSubscription.Validation;
 

@@ -1,8 +1,9 @@
-using Microsoft.Extensions.Options;
-using PetOmiPlatform.Application.Interfaces;
-using PetOmiPlatform.Infrastructure.Common.Settings;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
+using Microsoft.Extensions.Options;
+using PetOmiPlatform.Application.Common.Models;
+using PetOmiPlatform.Application.Interfaces;
+using PetOmiPlatform.Infrastructure.Common.Settings;
 
 namespace PetOmiPlatform.Infrastructure.Services
 {

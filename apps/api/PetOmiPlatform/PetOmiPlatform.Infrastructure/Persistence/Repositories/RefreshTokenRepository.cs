@@ -3,9 +3,6 @@ using PetOmiPlatform.Domain.Entities;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
 using PetOmiPlatform.Infrastructure.Mappers;
 using PetOmiPlatform.Infrastructure.Persistence.Contexts;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace PetOmiPlatform.Infrastructure.Persistence.Repositories
 {
@@ -17,41 +14,31 @@ namespace PetOmiPlatform.Infrastructure.Persistence.Repositories
             _context = context;
         }
 
-        public async Task AddAsync(RefreshTokensDomain refreshToken)
+        public async Task AddAsync(RefreshTokenDomain refreshToken)
         {
             var entity = refreshToken.ToEntity();
             await _context.RefreshTokens.AddAsync(entity);
         }
 
-        public async Task<RefreshTokensDomain> GetActiveTokenBySessionIdAsync(Guid sessionId)
-        {
-            // UserSessions giữ RefreshTokenId → join để lấy token
-            var session = await _context.UserSessions
-                .Include(s => s.RefreshToken)
-                .FirstOrDefaultAsync(s => s.SessionId == sessionId && s.IsActive);
-
-            return session?.RefreshToken?.ToDomain();
-        }
-
-        public async Task<List<RefreshTokensDomain>> GetActiveTokensByUserIdAsync(Guid userId)
+        public async Task<List<RefreshTokenDomain>> GetActiveTokensByUserIdAsync(Guid userId)
         {
             var entities = await _context.RefreshTokens.Where(rt => rt.UserId == userId && !rt.IsRevoked && rt.ExpiresAt > DateTime.UtcNow).ToListAsync();
             return entities.Select(e => e.ToDomain()).ToList();
         }
 
-        public async Task<RefreshTokensDomain> GetByIdAsync(Guid id)
+        public async Task<RefreshTokenDomain?> GetByIdAsync(Guid id)
         {
             var entity = await _context.RefreshTokens.FindAsync(id);
             return entity?.ToDomain();
         }
 
-        public async Task<RefreshTokensDomain> GetByTokenHashAsync(string tokenHash)
+        public async Task<RefreshTokenDomain?> GetByTokenHashAsync(string tokenHash)
         {
-            var entity = _context.RefreshTokens.FirstOrDefault(rt => rt.TokenHash == tokenHash);
+            var entity = await _context.RefreshTokens.FirstOrDefaultAsync(rt => rt.TokenHash == tokenHash);
             return entity?.ToDomain();
         }
 
-        public async Task UpdateAsync(RefreshTokensDomain refreshToken)
+        public async Task UpdateAsync(RefreshTokenDomain refreshToken)
         {
             var entity = await _context.RefreshTokens.FindAsync(refreshToken.Id);
             if (entity == null) return;

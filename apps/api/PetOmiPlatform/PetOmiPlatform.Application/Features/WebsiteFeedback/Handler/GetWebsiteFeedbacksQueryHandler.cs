@@ -1,6 +1,7 @@
 using MediatR;
 using PetOmiPlatform.Application.Common.Models;
 using PetOmiPlatform.Application.Features.WebsiteFeedback.DTOs.Response;
+using PetOmiPlatform.Application.Features.WebsiteFeedback.Mappers;
 using PetOmiPlatform.Application.Features.WebsiteFeedback.Query;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
 
@@ -34,33 +35,17 @@ namespace PetOmiPlatform.Application.Features.WebsiteFeedback.Handler
                 query.Page,
                 query.PageSize);
 
-            var items = new List<WebsiteFeedbackResponse>();
-
-            foreach (var feedback in feedbacks)
-            {
-                var user = await _userRepository.GetByIdAsync(feedback.UserId);
-                var profile = await _userProfileRepository.GetByUserIdAsync(feedback.UserId);
-
-                items.Add(new WebsiteFeedbackResponse
-                {
-                    FeedbackId = feedback.Id,
-                    UserId = feedback.UserId,
-                    UserEmail = user?.Email.Value,
-                    UserFullName = profile?.FullName,
-                    Category = feedback.Category,
-                    Rating = feedback.Rating,
-                    Subject = feedback.Subject,
-                    Message = feedback.Message,
-                    PageUrl = feedback.PageUrl,
-                    BrowserInfo = feedback.BrowserInfo,
-                    Status = feedback.Status,
-                    CreatedAt = feedback.CreatedAt
-                });
-            }
+            var authorIds = feedbacks.Select(feedback => feedback.UserId).Distinct().ToList();
+            var authors = await _userRepository.GetByIdsAsync(authorIds);
+            var profiles = await _userProfileRepository.GetByUserIdsAsync(authorIds);
 
             return new PagedData<WebsiteFeedbackResponse>
             {
-                Items = items,
+                Items = feedbacks
+                    .Select(feedback => feedback.ToResponse(
+                        authors.GetValueOrDefault(feedback.UserId),
+                        profiles.GetValueOrDefault(feedback.UserId)))
+                    .ToList(),
                 Meta = new PaginationMeta<WebsiteFeedbackResponse>
                 {
                     PageNumber = query.Page,

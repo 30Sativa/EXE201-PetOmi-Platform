@@ -2,12 +2,11 @@ using MediatR;
 using PetOmiPlatform.Application.Exceptions;
 using PetOmiPlatform.Application.Features.ClinicReview.Command;
 using PetOmiPlatform.Application.Features.ClinicReview.DTOs.Response;
+using PetOmiPlatform.Application.Features.ClinicReview.Mappers;
 using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Domain.Common.Enums;
 using PetOmiPlatform.Domain.Entities;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace PetOmiPlatform.Application.Features.ClinicReview.Handler
 {
@@ -69,18 +68,7 @@ namespace PetOmiPlatform.Application.Features.ClinicReview.Handler
             await _reviewRepository.AddAsync(review);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            return new ClinicReviewResponse
-            {
-                ReviewId = review.Id,
-                ClinicId = review.ClinicId,
-                OwnerUserId = review.OwnerUserId,
-                AppointmentId = review.AppointmentId,
-                Rating = review.Rating,
-                ReviewContent = review.ReviewContent,
-                Status = review.Status,
-                CreatedAt = review.CreatedAt,
-                UpdatedAt = review.UpdatedAt
-            };
+            return review.ToResponse();
         }
     }
 }

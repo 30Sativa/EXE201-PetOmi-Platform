@@ -1,3 +1,4 @@
+using PetOmiPlatform.Application.Common.Models;
 using PetOmiPlatform.Application.Exceptions;
 using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
@@ -8,14 +9,20 @@ public class ChatSubscriptionAccessService : IChatSubscriptionAccessService
 {
     private const string FreePlanCode = "free";
 
+    private readonly IChatSubscriptionPlanRepository _planRepository;
     private readonly IChatSubscriptionRepository _subscriptionRepository;
+    private readonly IChatMessageRepository _messageRepository;
     private readonly IReferralRepository _referralRepository;
 
     public ChatSubscriptionAccessService(
+        IChatSubscriptionPlanRepository planRepository,
         IChatSubscriptionRepository subscriptionRepository,
+        IChatMessageRepository messageRepository,
         IReferralRepository referralRepository)
     {
+        _planRepository = planRepository;
         _subscriptionRepository = subscriptionRepository;
+        _messageRepository = messageRepository;
         _referralRepository = referralRepository;
     }
 
@@ -31,11 +38,11 @@ public class ChatSubscriptionAccessService : IChatSubscriptionAccessService
 
         // Gop chung theo user: chi can 1 subscription Premium dang active la dung cho TAT CA pet.
         // PetId con duoc giu trong tham so de tuong thich, nhung khong con anh huong toi quota/usage.
-        var subscription = await _subscriptionRepository.GetActiveOwnerSubscriptionAsync(ownerUserId, now);
+        var subscription = await _subscriptionRepository.GetActiveByOwnerAsync(ownerUserId, now);
 
         if (subscription != null)
         {
-            var premiumPlan = await _subscriptionRepository.GetPlanByIdAsync(subscription.PlanId)
+            var premiumPlan = await _planRepository.GetByIdAsync(subscription.PlanId)
                 ?? throw new ConflictException("Goi chat cua subscription khong con ton tai.");
 
             var (cycleStart, resetAt) = ResolveRollingCycle(
@@ -45,7 +52,7 @@ public class ChatSubscriptionAccessService : IChatSubscriptionAccessService
                 subscription.ExpiresAt);
 
             // Usage tinh chung tren toan user (khong loc theo pet).
-            var premiumUsage = await _subscriptionRepository.GetUserMessageUsageAsync(
+            var premiumUsage = await _messageRepository.GetUsageAsync(
                 ownerUserId,
                 petId: null,
                 cycleStart,
@@ -69,12 +76,12 @@ public class ChatSubscriptionAccessService : IChatSubscriptionAccessService
                 maxImageUploadsPerMonth: premiumPlan.MaxImageUploadsPerMonth);
         }
 
-        var freePlan = await _subscriptionRepository.GetPlanByCodeAsync(FreePlanCode)
+        var freePlan = await _planRepository.GetByCodeAsync(FreePlanCode)
             ?? throw new ConflictException("Chua cau hinh goi Free cho PetOmi AI.");
 
         var freeCycleStart = new DateTime(now.Year, now.Month, 1, 0, 0, 0, DateTimeKind.Utc);
         var freeResetAt = freeCycleStart.AddMonths(1);
-        var freeUsage = await _subscriptionRepository.GetUserMessageUsageAsync(
+        var freeUsage = await _messageRepository.GetUsageAsync(
             ownerUserId,
             petId: null,
             fromUtc: freeCycleStart,

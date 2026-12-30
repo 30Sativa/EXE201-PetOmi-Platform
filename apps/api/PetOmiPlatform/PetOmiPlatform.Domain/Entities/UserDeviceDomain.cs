@@ -1,8 +1,5 @@
 ﻿using PetOmiPlatform.Domain.Common;
 using PetOmiPlatform.Domain.Exceptions;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace PetOmiPlatform.Domain.Entities
 {
@@ -78,16 +75,6 @@ namespace PetOmiPlatform.Domain.Entities
         {
             LastLoginAt = DateTime.UtcNow;
             if (userAgent != null) UserAgent = userAgent;
-        }
-
-        public void Block()
-        {
-            IsBlocked = true;
-        }
-
-        public void Unblock()
-        {
-            IsBlocked = false;
         }
     }
 }

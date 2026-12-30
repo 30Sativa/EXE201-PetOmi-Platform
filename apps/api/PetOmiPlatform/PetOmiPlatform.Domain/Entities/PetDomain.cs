@@ -1,6 +1,5 @@
 using PetOmiPlatform.Domain.Common;
 using PetOmiPlatform.Domain.Exceptions;
-using System;
 
 namespace PetOmiPlatform.Domain.Entities
 {
@@ -8,8 +7,8 @@ namespace PetOmiPlatform.Domain.Entities
     {
         public Guid OwnerUserId { get; private set; }
         public string? PublicPetCode { get; private set; }
-        public string Name { get; private set; }
-        public string Species { get; private set; }           // "Dog" hoặc "Cat"
+        public string Name { get; private set; } = string.Empty;
+        public string Species { get; private set; } = string.Empty;           // "Dog" hoặc "Cat"
         public string? Breed { get; private set; }
         public string? Gender { get; private set; }           // "Male" / "Female" / "Unknown"
         public DateOnly? DateOfBirth { get; private set; }
@@ -115,15 +114,6 @@ namespace PetOmiPlatform.Domain.Entities
         // === Behavior Methods (Domain Logic) ===
 
         // Cập nhật thông tin hồ sơ pet — chỉ ghi đè field được gửi lên (PATCH semantics)
-        public void AssignPublicPetCode(string publicPetCode)
-        {
-            if (string.IsNullOrWhiteSpace(publicPetCode))
-                throw new DomainException("Ma dinh danh thu cung khong hop le.");
-
-            PublicPetCode = publicPetCode.Trim().ToUpperInvariant();
-            UpdatedAt = DateTime.UtcNow;
-        }
-
         public void UpdateInfo(
             string? name,
             string? species,
@@ -168,14 +158,6 @@ namespace PetOmiPlatform.Domain.Entities
         {
             if (!IsActive)
                 throw new DomainException("Hồ sơ thú cưng này đã bị xóa.");
-        }
-
-        // Cập nhật ảnh đại diện
-        public void SetAvatar(string? avatarUrl, string? avatarCloudinaryPublicId)
-        {
-            AvatarUrl = avatarUrl;
-            AvatarCloudinaryPublicId = avatarCloudinaryPublicId;
-            UpdatedAt = DateTime.UtcNow;
         }
     }
 }

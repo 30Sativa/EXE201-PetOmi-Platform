@@ -4,9 +4,9 @@ using PetOmiPlatform.Application.Features.Clinic.Authorization;
 using PetOmiPlatform.Application.Features.MedicalExamination.Command;
 using PetOmiPlatform.Application.Features.MedicalExamination.DTOs.Response;
 using PetOmiPlatform.Application.Features.MedicalExamination.Mappers;
+using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Domain.Common.Enums;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
-using PetOmiPlatform.Application.Interfaces;
 
 namespace PetOmiPlatform.Application.Features.MedicalExamination.Handler
 {
@@ -49,9 +49,7 @@ namespace PetOmiPlatform.Application.Features.MedicalExamination.Handler
             exam.Complete();
             await _examinationRepository.UpdateAsync(exam);
 
-            // 2. Tự động Complete lịch hẹn theo đề xuất plan
-            // Cần truyền user ID nào? Ở đây là VetUserId (bác sĩ đang đăng nhập)
-            // Lưu ý AppointmentDomain chưa có logic Complete. Sẽ gọi Complete cho Appointment.
+            // 2. Tự động Complete lịch hẹn; người thực hiện là bác sĩ đang đăng nhập
             appointment.Complete(request.VetUserId);
             await _appointmentRepository.UpdateAsync(appointment);
 

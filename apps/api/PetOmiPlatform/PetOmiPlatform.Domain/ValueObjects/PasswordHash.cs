@@ -8,9 +8,9 @@ namespace PetOmiPlatform.Domain.ValueObjects
     public sealed class PasswordHash 
     {
         public string Value { get; }
-        public PasswordHash(string? hash)
+        public PasswordHash(string hash)
         {
-            if (hash != null && string.IsNullOrWhiteSpace(hash))
+            if (string.IsNullOrWhiteSpace(hash))
                 throw new DomainException("PasswordHash không hợp lệ");
             Value = hash;
         }

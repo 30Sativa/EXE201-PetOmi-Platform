@@ -1,8 +1,5 @@
-using PetOmiPlatform.Domain.Common.Models;
 using PetOmiPlatform.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
+using PetOmiPlatform.Domain.Models;
 
 namespace PetOmiPlatform.Domain.Interfaces.Repositories
 {

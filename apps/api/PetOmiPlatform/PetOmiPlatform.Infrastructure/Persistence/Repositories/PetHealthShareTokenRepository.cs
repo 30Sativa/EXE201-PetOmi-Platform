@@ -40,13 +40,6 @@ namespace PetOmiPlatform.Infrastructure.Persistence.Repositories
             return entity?.ToDomain();
         }
 
-        public async Task<PetHealthShareTokenDomain?> GetByTokenHashAsync(string tokenHash)
-        {
-            var entity = await _context.PetHealthShareTokens
-                .FirstOrDefaultAsync(t => t.TokenHash == tokenHash && t.RevokedAt == null);
-            return entity?.ToDomain();
-        }
-
         public async Task<List<PetHealthShareTokenDomain>> GetByPetIdAsync(Guid petId)
         {
             var entities = await _context.PetHealthShareTokens

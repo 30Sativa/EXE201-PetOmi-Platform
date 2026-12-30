@@ -1,0 +1,43 @@
+# Once: Sent after 0 days
+
+# Daily: Sent after 0 days, Pending after 2 days
+
+# Every two weeks: Sent after 0 days, Pending after 14 days
+
+# Monthly: Sent after 0 days, Pending after one month
+
+# Daily until yesterday: Sent after 0 days
+
+# Unreadable rule: Sent after 0 days
+
+# Daily, as the web app writes it: Sent after 0 days
+
+# Muted: Pending after 0 days
+
+# Email to reminded@petomi.test: Daily
+
+# Email to reminded@petomi.test: Daily until yesterday
+
+# Email to reminded@petomi.test: Daily, as the web app writes it
+
+# Email to reminded@petomi.test: Every two weeks
+
+# Email to reminded@petomi.test: Monthly
+
+# Email to reminded@petomi.test: Once
+
+# Email to reminded@petomi.test: Unreadable rule
+
+### Real-time message
+{
+  "userId": "<id1>",
+  "method": "ReceiveReminder",
+  "payload": {
+    "reminderId": "<id2>",
+    "title": "Once",
+    "message": null,
+    "reminderType": "Custom",
+    "entityType": null,
+    "remindAt": "<datetime>"
+  }
+}

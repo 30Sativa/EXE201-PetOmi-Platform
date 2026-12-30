@@ -7,8 +7,7 @@ using PetOmiPlatform.Application.Common.Models;
 using PetOmiPlatform.Application.Features.Clinic.Command;
 using PetOmiPlatform.Application.Features.Clinic.DTOs.Request;
 using PetOmiPlatform.Application.Features.Clinic.DTOs.Response;
-using PetOmiPlatform.Domain.Common.Constants;
-using System.Security.Claims;
+using PetOmiPlatform.Application.Features.Clinic.Query;
 
 namespace PetOmiPlatform.API.Controllers
 {
@@ -39,8 +38,7 @@ namespace PetOmiPlatform.API.Controllers
         [HttpPost("{clinicId:guid}/approve")]
         public async Task<IActionResult> ApproveClinic(Guid clinicId)
         {
-            var adminId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            var result = await Mediator.Send(new ApproveClinicCommand(adminId, clinicId));
+            var result = await Mediator.Send(new ApproveClinicCommand(CurrentUserId, clinicId));
             return Ok(BaseResponse<ReviewClinicResponse>.Ok(result, "Phòng khám đã được duyệt."));
         }
 
@@ -50,8 +48,7 @@ namespace PetOmiPlatform.API.Controllers
         [HttpPost("{clinicId:guid}/reject")]
         public async Task<IActionResult> RejectClinic(Guid clinicId, [FromBody] RejectClinicRequest request)
         {
-            var adminId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            var result = await Mediator.Send(new RejectClinicCommand(adminId, clinicId, request.Reason));
+            var result = await Mediator.Send(new RejectClinicCommand(CurrentUserId, clinicId, request.Reason));
             return Ok(BaseResponse<ReviewClinicResponse>.Ok(result, "Phòng khám đã bị từ chối."));
         }
     }

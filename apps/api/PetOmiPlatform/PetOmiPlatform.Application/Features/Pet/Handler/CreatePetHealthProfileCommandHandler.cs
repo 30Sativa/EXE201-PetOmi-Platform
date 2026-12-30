@@ -2,12 +2,10 @@ using MediatR;
 using PetOmiPlatform.Application.Exceptions;
 using PetOmiPlatform.Application.Features.Pet.Command;
 using PetOmiPlatform.Application.Features.Pet.DTOs.Response;
+using PetOmiPlatform.Application.Features.Pet.Mappers;
 using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Domain.Entities;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
-using System;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace PetOmiPlatform.Application.Features.Pet.Handler
 {
@@ -54,19 +52,7 @@ namespace PetOmiPlatform.Application.Features.Pet.Handler
             await _healthProfileRepository.AddAsync(profile);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            return new PetHealthProfileResponse
-            {
-                PetHealthProfileId = profile.Id,
-                PetId = profile.PetId,
-                CurrentWeightKg = profile.CurrentWeightKg,
-                Color = profile.Color,
-                IsNeutered = profile.IsNeutered,
-                Allergies = profile.Allergies,
-                ChronicConditions = profile.ChronicConditions,
-                MicrochipNumber = profile.MicrochipNumber,
-                CreatedAt = profile.CreatedAt,
-                UpdatedAt = profile.UpdatedAt
-            };
+            return profile.ToResponse();
         }
     }
 }

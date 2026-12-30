@@ -1,11 +1,9 @@
 using MediatR;
 using PetOmiPlatform.Application.Exceptions;
+using PetOmiPlatform.Application.Features.Clinic.Authorization;
 using PetOmiPlatform.Application.Features.Clinic.Command;
-using PetOmiPlatform.Domain.Interfaces.Repositories;
 using PetOmiPlatform.Application.Interfaces;
-using System;
-using System.Threading;
-using System.Threading.Tasks;
+using PetOmiPlatform.Domain.Interfaces.Repositories;
 
 namespace PetOmiPlatform.Application.Features.Clinic.Handler
 {
@@ -32,10 +30,8 @@ namespace PetOmiPlatform.Application.Features.Clinic.Handler
         public async Task<Unit> Handle(
             DeleteDoctorScheduleCommand command, CancellationToken cancellationToken)
         {
-            var clinic = await _clinicRepo.GetByOwnerUserIdAsync(command.UserId)
-                ?? throw new NotFoundException("Không tìm thấy phòng khám.");
-            if (clinic.Id != command.ClinicId)
-                throw new ForbiddenException("Bạn không có quyền thao tác với phòng khám này.");
+            var ownClinic = await _clinicRepo.GetByOwnerUserIdAsync(command.UserId);
+            ClinicRoleGuard.RequireOwnClinic(ownClinic, command.ClinicId);
 
             var schedule = await _scheduleRepo.GetByIdAsync(command.ScheduleId)
                 ?? throw new NotFoundException("Không tìm thấy lịch làm việc.");

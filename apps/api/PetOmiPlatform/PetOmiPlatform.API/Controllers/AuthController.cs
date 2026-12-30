@@ -1,22 +1,20 @@
+using System.Text.RegularExpressions;
 using MediatR;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Caching.Memory;
 using PetOmiPlatform.API.Common;
+using PetOmiPlatform.API.Extensions;
 using PetOmiPlatform.Application.Common.Models;
 using PetOmiPlatform.Application.Exceptions;
-using PetOmiPlatform.Application.Feature.Auth.DTOs.Response;
 using PetOmiPlatform.Application.Features.Auth.Command;
 using PetOmiPlatform.Application.Features.Auth.DTOs.Request;
 using PetOmiPlatform.Application.Features.Auth.DTOs.Response;
-using PetOmiPlatform.Application.Features.Auth.Queries;
+using PetOmiPlatform.Application.Features.Auth.Query;
 using PetOmiPlatform.Application.Features.Auth.Services;
-using System.Security.Claims;
-using System.Text.RegularExpressions;
+using PetOmiPlatform.Infrastructure.Common.Settings;
 
 namespace PetOmiPlatform.API.Controllers
 {
@@ -24,7 +22,6 @@ namespace PetOmiPlatform.API.Controllers
     [ApiController]
     public class AuthController : BaseController
     {
-        private const string GoogleExternalCookieScheme = "GoogleExternal";
         private const string AuthCodeCachePrefix = "auth:code:";
         private static readonly Regex AuthCodePattern = new(@"^[a-f0-9]{32}$", RegexOptions.Compiled);
 
@@ -53,7 +50,7 @@ namespace PetOmiPlatform.API.Controllers
         /// Đăng ký tài khoản mới. User được gán role Owner mặc định và hệ thống gửi email xác minh.
         /// </summary>
         [HttpPost("register")]
-        [EnableRateLimiting("AuthPolicy")]
+        [EnableRateLimiting(RateLimitingExtensions.AuthPolicy)]
         public async Task<IActionResult> Register([FromBody] RegisterRequest request, [FromQuery] string? client)
         {
             var result = await Mediator.Send(new RegisterCommand(request, client));
@@ -64,7 +61,7 @@ namespace PetOmiPlatform.API.Controllers
         /// Đăng nhập bằng email/password, tạo access token, refresh token, device và session.
         /// </summary>
         [HttpPost("login")]
-        [EnableRateLimiting("AuthPolicy")]
+        [EnableRateLimiting(RateLimitingExtensions.AuthPolicy)]
         public async Task<IActionResult> Login(LoginRequest request)
         {
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString();
@@ -81,7 +78,7 @@ namespace PetOmiPlatform.API.Controllers
         /// Làm mới access token bằng refresh token còn hiệu lực.
         /// </summary>
         [HttpPost("refresh-token")]
-        [EnableRateLimiting("AuthPolicy")]
+        [EnableRateLimiting(RateLimitingExtensions.AuthPolicy)]
         public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenRequest request)
         {
             var result = await Mediator.Send(new RefreshTokenCommand(request));
@@ -106,8 +103,7 @@ namespace PetOmiPlatform.API.Controllers
         [Authorize]
         public async Task<IActionResult> LogoutAll()
         {
-            var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            await Mediator.Send(new LogoutAllCommand(userId));
+            await Mediator.Send(new LogoutAllCommand(CurrentUserId));
             return Ok(BaseResponse<object>.Ok(null, "Đăng xuất tất cả thiết bị thành công."));
         }
 
@@ -118,8 +114,7 @@ namespace PetOmiPlatform.API.Controllers
         [Authorize]
         public async Task<IActionResult> GetCurrentUser()
         {
-            var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            var result = await Mediator.Send(new GetCurrentUserQuery(userId));
+            var result = await Mediator.Send(new GetCurrentUserQuery(CurrentUserId));
             return Ok(BaseResponse<GetCurrentUserResponse>.Ok(result));
         }
 
@@ -137,7 +132,7 @@ namespace PetOmiPlatform.API.Controllers
         /// Gửi lại liên kết xác minh cho tài khoản chưa xác thực. Phản hồi luôn giống nhau để không lộ email nào đã đăng ký.
         /// </summary>
         [HttpPost("resend-verification")]
-        [EnableRateLimiting("AuthPolicy")]
+        [EnableRateLimiting(RateLimitingExtensions.AuthPolicy)]
         public async Task<IActionResult> ResendVerification([FromBody] ResendVerificationRequest request, [FromQuery] string? client)
         {
             await Mediator.Send(new ResendVerificationCommand(request, client));
@@ -148,7 +143,7 @@ namespace PetOmiPlatform.API.Controllers
         /// Gửi email đặt lại mật khẩu nếu email tồn tại trong hệ thống.
         /// </summary>
         [HttpPost("forgot-password")]
-        [EnableRateLimiting("AuthPolicy")]
+        [EnableRateLimiting(RateLimitingExtensions.AuthPolicy)]
         public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest request)
         {
             await Mediator.Send(new ForgotPasswordCommand(request));
@@ -172,8 +167,7 @@ namespace PetOmiPlatform.API.Controllers
         [Authorize]
         public async Task<IActionResult> SetPassword([FromBody] SetPasswordRequest request)
         {
-            var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            await Mediator.Send(new SetPasswordCommand(userId, request));
+            await Mediator.Send(new SetPasswordCommand(CurrentUserId, request));
             return Ok(BaseResponse<object>.Ok(null, "Thiết lập mật khẩu thành công."));
         }
 
@@ -184,8 +178,7 @@ namespace PetOmiPlatform.API.Controllers
         [Authorize]
         public async Task<IActionResult> ToggleRole([FromBody] ToggleRoleRequest request)
         {
-            var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            var result = await Mediator.Send(new ToggleRoleCommand(userId, request.TargetRole, request.ClinicId));
+            var result = await Mediator.Send(new ToggleRoleCommand(CurrentUserId, request.TargetRole, request.ClinicId));
             return Ok(BaseResponse<ToggleRoleResponse>.Ok(result));
         }
 
@@ -208,7 +201,7 @@ namespace PetOmiPlatform.API.Controllers
         [HttpGet("google/callback")]
         public async Task<IActionResult> GoogleCallback()
         {
-            var authenticateResult = await HttpContext.AuthenticateAsync(GoogleExternalCookieScheme);
+            var authenticateResult = await HttpContext.AuthenticateAsync(GoogleAuthSettings.ExternalCookieScheme);
 
             if (!authenticateResult.Succeeded)
                 throw new UnauthorizedException("Xác thực Google thất bại.");
@@ -220,7 +213,7 @@ namespace PetOmiPlatform.API.Controllers
             var userAgent = Request.Headers["User-Agent"].ToString();
             var result = await Mediator.Send(new GoogleLoginCommand(accessToken, ipAddress, userAgent));
 
-            await HttpContext.SignOutAsync(GoogleExternalCookieScheme);
+            await HttpContext.SignOutAsync(GoogleAuthSettings.ExternalCookieScheme);
 
             // Lưu vào cache với TTL 30s — token không xuất hiện trong URL, không lọt vào log hay browser history
             var code = Guid.NewGuid().ToString("N");

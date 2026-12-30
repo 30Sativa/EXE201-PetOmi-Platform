@@ -3,9 +3,6 @@ using PetOmiPlatform.Domain.Entities;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
 using PetOmiPlatform.Infrastructure.Mappers;
 using PetOmiPlatform.Infrastructure.Persistence.Contexts;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace PetOmiPlatform.Infrastructure.Persistence.Repositories
 {
@@ -36,14 +33,6 @@ namespace PetOmiPlatform.Infrastructure.Persistence.Repositories
             var entity = await _context.VetProfiles
                 .FindAsync(vetProfileId);
             return entity?.ToDomain();
-        }
-
-        public async Task<List<Guid>> GetAllVetClinicIdsAsync(Guid vetProfileId)
-        {
-            return await _context.VetClinics
-                .Where(vc => vc.VetProfileId == vetProfileId && vc.IsActive)
-                .Select(vc => vc.VetClinicId)
-                .ToListAsync();
         }
     }
 }

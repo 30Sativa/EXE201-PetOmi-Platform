@@ -5,9 +5,6 @@ using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Domain.Entities;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
 using PetOmiPlatform.Domain.ValueObjects;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace PetOmiPlatform.Application.Features.Auth.Handler
 {
@@ -52,7 +49,7 @@ namespace PetOmiPlatform.Application.Features.Auth.Handler
             await _tokenRepository.AddAsync(tokenDomain);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            var resetLink = $"{_frontendUrl}/reset-password?token={rawToken}";
+            var resetLink = $"{_frontendUrl}/reset-password?token={Uri.EscapeDataString(rawToken)}";
             await _emailService.SendPasswordResetAsync(user.Email.Value, resetLink);
         }
     }

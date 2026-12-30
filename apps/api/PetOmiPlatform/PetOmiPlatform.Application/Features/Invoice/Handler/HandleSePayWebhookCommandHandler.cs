@@ -1,8 +1,8 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using MediatR;
-using PetOmiPlatform.Application.Exceptions;
 using PetOmiPlatform.Application.Features.Invoice.Command;
+using PetOmiPlatform.Application.Features.Invoice.Services;
 using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Domain.Common.Enums;
 using PetOmiPlatform.Domain.Entities;
@@ -16,27 +16,21 @@ namespace PetOmiPlatform.Application.Features.Invoice.Handler
         private static readonly Regex PaymentReferenceRegex = new(@"POM\d{8}", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         private readonly IClinicPaymentAccountRepository _clinicPaymentAccountRepository;
-        private readonly IAppointmentRepository _appointmentRepository;
-        private readonly IInventoryRepository _inventoryRepository;
+        private readonly InvoiceSettlement _settlement;
         private readonly IInvoiceRepository _invoiceRepository;
-        private readonly IOrderRepository _orderRepository;
         private readonly IPaymentTransactionRepository _paymentTransactionRepository;
         private readonly IUnitOfWork _unitOfWork;
 
         public HandleSePayWebhookCommandHandler(
             IClinicPaymentAccountRepository clinicPaymentAccountRepository,
-            IAppointmentRepository appointmentRepository,
-            IInventoryRepository inventoryRepository,
+            InvoiceSettlement settlement,
             IInvoiceRepository invoiceRepository,
-            IOrderRepository orderRepository,
             IPaymentTransactionRepository paymentTransactionRepository,
             IUnitOfWork unitOfWork)
         {
             _clinicPaymentAccountRepository = clinicPaymentAccountRepository;
-            _appointmentRepository = appointmentRepository;
-            _inventoryRepository = inventoryRepository;
+            _settlement = settlement;
             _invoiceRepository = invoiceRepository;
-            _orderRepository = orderRepository;
             _paymentTransactionRepository = paymentTransactionRepository;
             _unitOfWork = unitOfWork;
         }
@@ -60,6 +54,9 @@ namespace PetOmiPlatform.Application.Features.Invoice.Handler
             }
 
             var invoice = await ResolveInvoiceAsync(request.Payload.Code, request.Payload.Content);
+            if (invoice != null)
+                invoice = await _invoiceRepository.GetByIdForUpdateAsync(invoice.Id);
+
             var parsedTransactionDateUtc = ParseVietnamTimeToUtc(request.Payload.TransactionDate);
 
             var paymentTransaction = PaymentTransactionDomain.Create(
@@ -87,7 +84,7 @@ namespace PetOmiPlatform.Application.Features.Invoice.Handler
 
                     if (!wasPaidBefore && invoice.Status == InvoiceStatus.Paid)
                     {
-                        await ApplyPostPaymentSideEffectsAsync(invoice);
+                        await _settlement.ApplyAsync(invoice);
                     }
 
                     await _invoiceRepository.UpdateAsync(invoice);
@@ -141,46 +138,6 @@ namespace PetOmiPlatform.Application.Features.Invoice.Handler
             }
 
             return await _invoiceRepository.GetByInvoiceCodeAsync(matched.Value);
-        }
-
-        private async Task ApplyPostPaymentSideEffectsAsync(InvoiceDomain invoice)
-        {
-            var invoiceItems = (await _invoiceRepository.GetItemsByInvoiceIdAsync(invoice.Id)).ToList();
-            foreach (var item in invoiceItems.Where(x => x.InventoryItemId.HasValue))
-            {
-                var inventory = await _inventoryRepository.GetByIdAsync(item.InventoryItemId!.Value)
-                    ?? throw new NotFoundException("InventoryItem", item.InventoryItemId.Value);
-                if (inventory.ClinicId != invoice.ClinicId)
-                    throw new ForbiddenException("Hóa đơn có mặt hàng không thuộc phòng khám.");
-
-                inventory.StockOut(item.Quantity);
-                await _inventoryRepository.UpdateAsync(inventory);
-            }
-
-            if (invoice.OrderId.HasValue)
-            {
-                var order = await _orderRepository.GetByIdAsync(invoice.OrderId.Value)
-                    ?? throw new NotFoundException("Order", invoice.OrderId.Value);
-                if (order.ClinicId != invoice.ClinicId)
-                    throw new ForbiddenException("Hóa đơn gắn với order không thuộc phòng khám.");
-
-                order.MarkPaid();
-                await _orderRepository.UpdateAsync(order);
-            }
-
-            if (invoice.AppointmentId.HasValue)
-            {
-                var appointment = await _appointmentRepository.GetByIdAsync(invoice.AppointmentId.Value)
-                    ?? throw new NotFoundException("Appointment", invoice.AppointmentId.Value);
-                if (appointment.ClinicId != invoice.ClinicId)
-                    throw new ForbiddenException("Hóa đơn gắn với appointment không thuộc phòng khám.");
-
-                if (appointment.Status == AppointmentStatus.CheckedIn)
-                {
-                    appointment.Complete();
-                    await _appointmentRepository.UpdateAsync(appointment);
-                }
-            }
         }
 
         private static DateTime? ParseVietnamTimeToUtc(string transactionDate)

@@ -2,6 +2,7 @@ using MediatR;
 using PetOmiPlatform.Application.Exceptions;
 using PetOmiPlatform.Application.Features.Clinic.Command;
 using PetOmiPlatform.Application.Features.Clinic.DTOs.Response;
+using PetOmiPlatform.Application.Features.Clinic.Mappers;
 using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
 
@@ -34,15 +35,7 @@ namespace PetOmiPlatform.Application.Features.Clinic.Handler
             await _vetClinicRepository.DeactivateByClinicIdAsync(clinic.Id);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            return new ReviewClinicResponse
-            {
-                ClinicId = clinic.Id,
-                ClinicName = clinic.ClinicName,
-                Status = clinic.Status.ToString(),
-                RejectedReason = clinic.RejectedReason,
-                ReviewedByAdminId = clinic.ReviewedByAdminId,
-                UpdatedAt = clinic.UpdatedAt
-            };
+            return clinic.ToReviewResponse();
         }
     }
 }

@@ -2,7 +2,9 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PetOmiPlatform.API.Common;
+using PetOmiPlatform.API.Common.Images;
 using PetOmiPlatform.API.Common.Validators;
+using PetOmiPlatform.API.Models;
 using PetOmiPlatform.Application.Common.Models;
 using PetOmiPlatform.Application.Interfaces;
 
@@ -16,17 +18,6 @@ namespace PetOmiPlatform.API.Controllers
         private readonly ICloudinaryService _cloudinaryService;
         private readonly CloudinaryUploadValidator _validator;
         private readonly ILogger<ImageUploadController> _logger;
-
-        private static readonly Dictionary<string, string> FolderMap = new(StringComparer.OrdinalIgnoreCase)
-        {
-            ["pet_photo"] = "pets/{petId}/photos",
-            ["pet_avatar"] = "pets/{petId}/avatar",
-            ["clinic_logo"] = "clinics/{clinicId}/logo",
-            ["clinic_license"] = "clinics/{clinicId}/license",
-            ["inventory_item"] = "clinics/{clinicId}/inventory-items",
-            ["user_avatar"] = "users/{userId}/avatar",
-            ["medical_attachment"] = "medical-records/{petId}/attachments"
-        };
 
         public ImageUploadController(
             IMediator mediator,
@@ -58,62 +49,17 @@ namespace PetOmiPlatform.API.Controllers
                 return BadRequest(BaseResponse<object>.Fail(error!));
             }
 
-            if (!FolderMap.TryGetValue(request.ImageType, out var folderTemplate))
+            var kind = ImageKind.Find(request.ImageType);
+            if (kind == null)
             {
                 return BadRequest(BaseResponse<object>.Fail(
-                    $"ImageType không hợp lệ. Các loại được hỗ trợ: {string.Join(", ", FolderMap.Keys)}"));
+                    $"ImageType không hợp lệ. Các loại được hỗ trợ: {string.Join(", ", ImageKind.All.Select(supported => supported.Name))}"));
             }
 
-            var userId = CurrentUserId.ToString();
-            string folder;
-
-            if (folderTemplate.Contains("{petId}"))
+            var folder = kind.FolderFor(request.ResourceId, CurrentUserId);
+            if (folder == null)
             {
-                if (string.IsNullOrWhiteSpace(request.ResourceId))
-                {
-                    if (request.ImageType.Equals("pet_avatar", StringComparison.OrdinalIgnoreCase))
-                    {
-                        folder = $"pets/pending/{userId}/avatar";
-                    }
-                    else
-                    {
-                        return BadRequest(BaseResponse<object>.Fail($"Voi imageType '{request.ImageType}', resourceId (petId) la bat buoc."));
-                    }
-                }
-                else
-                {
-                    folder = folderTemplate.Replace("{petId}", request.ResourceId, StringComparison.OrdinalIgnoreCase);
-                }
-            }
-            else if (folderTemplate.Contains("{clinicId}"))
-            {
-                if (string.IsNullOrWhiteSpace(request.ResourceId))
-                {
-                    if (request.ImageType.Equals("clinic_license", StringComparison.OrdinalIgnoreCase))
-                    {
-                        folder = $"clinics/pending/{userId}/license";
-                    }
-                    else if (request.ImageType.Equals("clinic_logo", StringComparison.OrdinalIgnoreCase))
-                    {
-                        folder = $"clinics/pending/{userId}/logo";
-                    }
-                    else
-                    {
-                        return BadRequest(BaseResponse<object>.Fail($"Voi imageType '{request.ImageType}', resourceId (clinicId) la bat buoc."));
-                    }
-                }
-                else
-                {
-                    folder = folderTemplate.Replace("{clinicId}", request.ResourceId, StringComparison.OrdinalIgnoreCase);
-                }
-            }
-            else if (folderTemplate.Contains("{userId}"))
-            {
-                folder = folderTemplate.Replace("{userId}", userId, StringComparison.OrdinalIgnoreCase);
-            }
-            else
-            {
-                folder = folderTemplate;
+                return BadRequest(BaseResponse<object>.Fail($"Voi imageType '{request.ImageType}', resourceId ({kind.ResourceName}) la bat buoc."));
             }
 
             var publicId = $"{Guid.NewGuid()}";
@@ -154,12 +100,5 @@ namespace PetOmiPlatform.API.Controllers
             await _cloudinaryService.DeleteAsync(publicId, cancellationToken);
             return Ok(BaseResponse<object>.Ok(null, "Xóa file thành công."));
         }
-    }
-
-    public record UploadImageRequest
-    {
-        public IFormFile File { get; set; } = null!;
-        public string ImageType { get; set; } = string.Empty;
-        public string? ResourceId { get; set; }
     }
 }

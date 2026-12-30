@@ -127,32 +127,6 @@ namespace PetOmiPlatform.Domain.Entities
             UpdatedAt = DateTime.UtcNow;
         }
 
-        public void UpdateInfo(
-            string? itemName,
-            string? unit,
-            int? lowStockThreshold,
-            decimal? unitPrice,
-            DateOnly? expiryDate)
-        {
-            if (!string.IsNullOrWhiteSpace(itemName)) ItemName = itemName;
-            if (unit != null) Unit = unit;
-            if (lowStockThreshold.HasValue)
-            {
-                if (lowStockThreshold.Value < 0) throw new DomainException("Nguong canh bao khong duoc am.");
-                LowStockThreshold = lowStockThreshold.Value;
-            }
-            if (unitPrice.HasValue) UnitPrice = unitPrice;
-            if (expiryDate.HasValue) ExpiryDate = expiryDate;
-            UpdatedAt = DateTime.UtcNow;
-        }
-
-        public void UpdateImage(string? imageUrl, string? imageCloudinaryPublicId)
-        {
-            ImageUrl = imageUrl;
-            ImageCloudinaryPublicId = imageCloudinaryPublicId;
-            UpdatedAt = DateTime.UtcNow;
-        }
-
         public void Deactivate()
         {
             IsActive = false;

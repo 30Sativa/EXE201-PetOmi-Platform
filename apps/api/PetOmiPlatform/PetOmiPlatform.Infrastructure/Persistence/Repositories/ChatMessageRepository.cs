@@ -1,12 +1,9 @@
 using Microsoft.EntityFrameworkCore;
+using PetOmiPlatform.Domain.Entities;
+using PetOmiPlatform.Domain.Interfaces.Repositories;
+using PetOmiPlatform.Domain.Models;
 using PetOmiPlatform.Infrastructure.Mappers;
 using PetOmiPlatform.Infrastructure.Persistence.Contexts;
-using PetOmiPlatform.Domain.Interfaces.Repositories;
-using PetOmiPlatform.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace PetOmiPlatform.Infrastructure.Persistence.Repositories
 {
@@ -24,24 +21,6 @@ namespace PetOmiPlatform.Infrastructure.Persistence.Repositories
             var entity = await _context.ChatMessages
                 .FirstOrDefaultAsync(m => m.MessageId == messageId && m.IsActive);
             return entity?.ToDomain();
-        }
-
-        public async Task<List<ChatMessageDomain>> GetByConversationIdAsync(Guid conversationId, int skip = 0, int take = 50)
-        {
-            skip = Math.Max(0, skip);
-            take = Math.Clamp(take, 1, 100);
-
-            var entities = await _context.ChatMessages
-                .Where(m => m.ConversationId == conversationId && m.IsActive)
-                .OrderByDescending(m => m.CreatedAt)
-                .Skip(skip)
-                .Take(take)
-                .ToListAsync();
-
-            return entities
-                .OrderBy(e => e.CreatedAt)
-                .Select(e => e.ToDomain())
-                .ToList();
         }
 
         public async Task<(ConversationDomain? Conversation, List<ChatMessageDomain> Messages)?> GetConversationWithMessagesAsync(
@@ -152,6 +131,53 @@ namespace PetOmiPlatform.Infrastructure.Persistence.Repositories
                 .OrderByDescending(item => item.Count)
                 .ThenBy(item => item.Intent)
                 .Take(take)
+                .ToListAsync();
+        }
+
+        public async Task<ChatUsageStats> GetUsageAsync(
+            Guid ownerUserId,
+            Guid? petId,
+            DateTime fromUtc,
+            DateTime toUtc)
+        {
+            var query = _context.ChatMessages
+                .AsNoTracking()
+                .Where(m =>
+                    m.IsActive &&
+                    m.CreatedAt >= fromUtc &&
+                    m.CreatedAt < toUtc &&
+                    m.Conversation != null &&
+                    m.Conversation.UserId == ownerUserId);
+
+            if (petId.HasValue)
+            {
+                query = query.Where(m => m.Conversation!.PetId == petId.Value);
+            }
+
+            var userMessages = await query.CountAsync(m => m.SenderRole == "user" || m.SenderRole == "User");
+            var aiResponses = await query.CountAsync(m => m.SenderRole == "assistant" || m.SenderRole == "AI");
+            var totalTokens = await query.SumAsync(m => m.TokensInput + m.TokensOutput);
+
+            return new ChatUsageStats
+            {
+                UserMessages = userMessages,
+                AiResponses = aiResponses,
+                TotalTokens = totalTokens
+            };
+        }
+
+        public async Task<List<Guid>> GetUserIdsWithMessagesInRangeAsync(DateTime fromUtc, DateTime toUtc)
+        {
+            return await _context.ChatMessages
+                .AsNoTracking()
+                .Where(m =>
+                    m.IsActive &&
+                    m.CreatedAt >= fromUtc &&
+                    m.CreatedAt < toUtc &&
+                    m.Conversation != null &&
+                    (m.SenderRole == "user" || m.SenderRole == "User"))
+                .Select(m => m.Conversation!.UserId)
+                .Distinct()
                 .ToListAsync();
         }
 

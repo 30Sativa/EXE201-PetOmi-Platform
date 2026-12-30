@@ -1,14 +1,10 @@
 using MediatR;
 using PetOmiPlatform.Application.Exceptions;
 using PetOmiPlatform.Application.Features.Pet.DTOs.Response;
+using PetOmiPlatform.Application.Features.Pet.Mappers;
 using PetOmiPlatform.Application.Features.Pet.Query;
 using PetOmiPlatform.Application.Interfaces;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace PetOmiPlatform.Application.Features.Pet.Handler
 {
@@ -37,17 +33,7 @@ namespace PetOmiPlatform.Application.Features.Pet.Handler
 
             var accesses = await _accessRepository.GetByPetIdAsync(query.PetId);
 
-            return accesses.Select(a => new PetUserAccessResponse
-            {
-                PetUserAccessId = a.Id,
-                PetId = a.PetId,
-                UserId = a.UserId,
-                AccessRole = a.AccessRole,
-                GrantedByUserId = a.GrantedByUserId,
-                ExpiresAt = a.ExpiresAt,
-                IsExpired = a.IsExpired(),
-                CreatedAt = a.CreatedAt
-            }).ToList();
+            return accesses.Select(a => a.ToResponse()).ToList();
         }
     }
 }

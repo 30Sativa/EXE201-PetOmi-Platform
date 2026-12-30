@@ -1,0 +1,71 @@
+# Valid signature
+
+### POST /api/webhooks/sepay
+200
+{
+  "success": true
+}
+
+# Signed with another secret
+
+### POST /api/webhooks/sepay
+401
+{
+  "success": false
+}
+
+# Signed for another time
+
+### POST /api/webhooks/sepay
+401
+{
+  "success": false
+}
+
+# Too old
+
+### POST /api/webhooks/sepay
+401
+{
+  "success": false
+}
+
+# Time is not a number
+
+### POST /api/webhooks/sepay
+401
+{
+  "success": false
+}
+
+# No signature
+
+### POST /api/webhooks/sepay
+401
+{
+  "success": false
+}
+
+# Valid signature but wrong key
+
+### POST /api/webhooks/sepay
+401
+{
+  "success": false
+}
+
+# Valid signature and the key in its own header
+
+### POST /api/webhooks/sepay
+200
+{
+  "success": true
+}
+
+# No secret configured
+
+### POST /api/webhooks/sepay
+401
+{
+  "success": false
+}

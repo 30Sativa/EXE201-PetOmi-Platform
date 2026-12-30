@@ -1,8 +1,4 @@
 ﻿using PetOmiPlatform.Domain.Common;
-using PetOmiPlatform.Domain.Exceptions;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace PetOmiPlatform.Domain.Entities
 {
@@ -64,22 +60,5 @@ namespace PetOmiPlatform.Domain.Entities
 
         // behavior methods (e.g., update profile, deactivate profile)
 
-
-        public void Deactivate()
-        {
-            if (!IsActive)
-                throw new DomainException("Hồ sơ bác sĩ thú y đã bị vô hiệu hóa trước đó.");
-            IsActive = false;
-            UpdatedAt = DateTime.UtcNow;
-        }
-
-        public void UpdateInfo(string? licenseNumber, string? specialization)
-        {
-            if (!IsActive)
-                throw new DomainException("Không thể cập nhật hồ sơ bác sĩ thú y đã bị vô hiệu hóa.");
-            if (licenseNumber != null) LicenseNumber = licenseNumber;
-            if (specialization != null) Specialization = specialization;
-            UpdatedAt = DateTime.UtcNow;
-        }
     }
 }

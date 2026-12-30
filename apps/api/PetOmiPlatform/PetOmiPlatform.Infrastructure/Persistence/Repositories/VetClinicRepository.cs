@@ -2,9 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using PetOmiPlatform.Domain.Common.Constants;
 using PetOmiPlatform.Domain.Entities;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
+using PetOmiPlatform.Domain.Models;
 using PetOmiPlatform.Infrastructure.Mappers;
 using PetOmiPlatform.Infrastructure.Persistence.Contexts;
-using PetOmiPlatform.Infrastructure.Persistence.Entities;
 
 namespace PetOmiPlatform.Infrastructure.Persistence.Repositories
 {
@@ -21,23 +21,6 @@ namespace PetOmiPlatform.Infrastructure.Persistence.Repositories
         {
             var entity = vetClinic.ToEntity();
             await _context.VetClinics.AddAsync(entity);
-        }
-
-        public async Task AddClinicOwnerAsync(Guid vetProfileId, Guid clinicId)
-        {
-            var now = DateTime.UtcNow;
-            var vetClinic = new VetClinic
-            {
-                VetClinicId = Guid.NewGuid(),
-                VetProfileId = vetProfileId,
-                ClinicId = clinicId,
-                RoleId = ClinicRoleConstants.ClinicOwnerId,
-                StartDate = DateOnly.FromDateTime(now),
-                IsActive = true,
-                CreatedAt = now
-            };
-
-            await _context.VetClinics.AddAsync(vetClinic);
         }
 
         public async Task DeactivateByClinicIdAsync(Guid clinicId)

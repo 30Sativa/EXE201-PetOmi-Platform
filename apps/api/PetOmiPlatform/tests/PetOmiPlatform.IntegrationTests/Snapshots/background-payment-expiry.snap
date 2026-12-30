@@ -1,0 +1,91 @@
+### GET /api/admin/chat-subscriptions?take=20
+200
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Success",
+  "data": {
+    "plans": [
+      {
+        "planId": "<id1>",
+        "code": "free",
+        "name": "Free",
+        "description": "Trò chuyện cùng PetOmi AI miễn phí, có giới hạn lượt nhắn mỗi tháng.",
+        "priceMonthly": 0.00,
+        "billingCycleDays": 30,
+        "monthlyMessageQuota": 20,
+        "monthlyTokenQuota": 100000,
+        "priorityLevel": 0,
+        "deepRagEnabled": false,
+        "imageUploadEnabled": false,
+        "maxImageUploadsPerMonth": 0,
+        "isActive": true,
+        "sortOrder": 1
+      },
+      {
+        "planId": "<id2>",
+        "code": "premium",
+        "name": "Premium",
+        "description": "Một gói dùng chung cho tất cả thú cưng của bạn: nhiều lượt nhắn hơn, phản hồi nhanh hơn, tư vấn sâu theo hồ sơ và gửi được ảnh cho AI xem.",
+        "priceMonthly": 99000.00,
+        "billingCycleDays": 30,
+        "monthlyMessageQuota": 500,
+        "monthlyTokenQuota": 1000000,
+        "priorityLevel": 10,
+        "deepRagEnabled": true,
+        "imageUploadEnabled": true,
+        "maxImageUploadsPerMonth": 30,
+        "isActive": true,
+        "sortOrder": 2
+      }
+    ],
+    "subscriptions": [],
+    "payments": [
+      {
+        "paymentId": "<id3>",
+        "ownerUserId": "<id4>",
+        "ownerName": "undecided Nguyen",
+        "ownerEmail": "undecided@petomi.test",
+        "petId": null,
+        "petName": null,
+        "planCode": "premium",
+        "planName": "Premium",
+        "status": "Expired",
+        "amount": 19800.00,
+        "originalAmount": 99000.00,
+        "discountAmount": 79200.00,
+        "voucherCode": "HALF",
+        "currency": "VND",
+        "provider": "SePay",
+        "paymentReference": "<code5>",
+        "providerTransactionId": null,
+        "paidAt": null,
+        "expiresAt": "<datetime>",
+        "createdAt": "<datetime>"
+      }
+    ],
+    "vouchers": [
+      {
+        "voucherId": "<id6>",
+        "code": "HALF",
+        "name": "Half",
+        "description": null,
+        "discountType": "Percent",
+        "discountValue": 50.00,
+        "maxDiscountAmount": null,
+        "minOrderAmount": 0.00,
+        "usageLimit": 1,
+        "usedCount": 0,
+        "reservedCount": 0,
+        "startsAt": null,
+        "expiresAt": null,
+        "isActive": true,
+        "createdByAdminId": "<id7>",
+        "createdAt": "<datetime>",
+        "updatedAt": "<datetime>"
+      }
+    ]
+  },
+  "errors": null,
+  "timestamp": "<utc>"
+}

@@ -3,10 +3,6 @@ using PetOmiPlatform.Domain.Entities;
 using PetOmiPlatform.Domain.Interfaces.Repositories;
 using PetOmiPlatform.Infrastructure.Mappers;
 using PetOmiPlatform.Infrastructure.Persistence.Contexts;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace PetOmiPlatform.Infrastructure.Persistence.Repositories
 {
@@ -66,15 +62,6 @@ namespace PetOmiPlatform.Infrastructure.Persistence.Repositories
         public async Task AddAsync(ClinicReviewDomain review)
         {
             await _context.ClinicReviews.AddAsync(review.ToEntity());
-        }
-
-        public async Task UpdateAsync(ClinicReviewDomain review)
-        {
-            var entity = await _context.ClinicReviews.FindAsync(review.Id);
-            if (entity == null) return;
-
-            var updated = review.ToEntity();
-            _context.Entry(entity).CurrentValues.SetValues(updated);
         }
     }
 }

@@ -1,5 +1,4 @@
 using PetOmiPlatform.Domain.Common;
-using System;
 
 namespace PetOmiPlatform.Domain.Entities;
 
@@ -57,13 +56,6 @@ public class ConversationDomain : BaseEntity
         if (!IsActive) return;
         IsActive = false;
         DeletedAt = DateTime.UtcNow;
-        UpdatedAt = DateTime.UtcNow;
-    }
-
-    public void UpdateTitle(string title)
-    {
-        if (string.IsNullOrWhiteSpace(title)) return;
-        Title = title.Length > 200 ? title[..200] : title;
         UpdatedAt = DateTime.UtcNow;
     }
 

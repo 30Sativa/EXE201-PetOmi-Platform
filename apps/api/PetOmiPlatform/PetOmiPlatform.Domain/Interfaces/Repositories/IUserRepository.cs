@@ -1,7 +1,5 @@
 ﻿using PetOmiPlatform.Domain.Entities;
 using PetOmiPlatform.Domain.ValueObjects;
-using System;
-using System.Collections.Generic;
 
 namespace PetOmiPlatform.Domain.Interfaces.Repositories;
 
@@ -12,11 +10,11 @@ public interface IUserRepository
     Task<UserDomain?> GetByNormalizedEmail(string normalizedEmail);
     Task<UserDomain?> GetByIdAsync(Guid userId);
 
+    Task<Dictionary<Guid, UserDomain>> GetByIdsAsync(IReadOnlyCollection<Guid> userIds);
+
     Task AddAsync(UserDomain user);
 
     Task UpdateAsync(UserDomain user);
-
-    Task<(List<UserDomain> Items, int TotalCount)> GetPagedAsync(string? search, bool? isActive, int page, int pageSize);
 
     Task<int> CountAllAsync();
 
@@ -27,10 +25,6 @@ public interface IUserRepository
     Task<int> CountByIsActiveAsync(bool isActive);
 
     Task<int> CountByEmailVerifiedAsync(bool emailVerified);
-
-    Task<List<Guid>> GetAllUserIdsAsync();
-
-    Task<List<Guid>> GetUserIdsByRoleAsync(string roleName);
 
     Task<(List<UserDomain> Items, int TotalCount)> GetAdminPagedAsync(string? search, bool? isActive, string? role, int page, int pageSize);
 }

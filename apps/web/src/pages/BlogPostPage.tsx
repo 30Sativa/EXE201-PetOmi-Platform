@@ -1,17 +1,14 @@
+import { ArrowLeft, Heart, Info } from "lucide-react"
 import { Link, useParams } from "react-router-dom"
-import { ArrowLeft, CalendarDays, Clock, Heart, Info } from "lucide-react"
 
+import PostMeta from "@/components/blog/PostMeta"
+import PostTags from "@/components/blog/PostTags"
 import Seo from "@/components/common/Seo"
 import Footer from "@/components/landing/Footer"
 import Navbar from "@/components/landing/Navbar"
 import { getPostBySlug, getSortedPosts } from "@/config/blogPosts"
 import { buildArticleSchema } from "@/config/structuredData"
 import type { BlogBlock } from "@/types"
-
-function formatDate(iso: string): string {
-  const d = new Date(iso)
-  return d.toLocaleDateString("vi-VN", { day: "numeric", month: "long", year: "numeric" })
-}
 
 function Block({ block }: { block: BlogBlock }) {
   switch (block.type) {
@@ -46,7 +43,6 @@ export default function BlogPostPage() {
   const { slug } = useParams<{ slug: string }>()
   const post = slug ? getPostBySlug(slug) : undefined
 
-  // Slug không tồn tại: hiển thị trạng thái không tìm thấy + noindex.
   if (!post) {
     return (
       <main className="min-h-screen overflow-x-hidden text-po-text">
@@ -97,15 +93,8 @@ export default function BlogPostPage() {
           Cẩm nang
         </Link>
 
-        <div className="mt-6 flex flex-wrap gap-2">
-          {post.tags.map((tag) => (
-            <span
-              key={tag}
-              className="rounded-full bg-po-primary-soft px-2.5 py-1 text-[11px] font-semibold text-po-primary"
-            >
-              {tag}
-            </span>
-          ))}
+        <div className="mt-6">
+          <PostTags tags={post.tags} />
         </div>
 
         <h1 className="mt-4 text-3xl font-bold leading-tight text-po-text sm:text-4xl">
@@ -114,14 +103,7 @@ export default function BlogPostPage() {
 
         <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-po-text-subtle">
           <span>{post.author}</span>
-          <span className="inline-flex items-center gap-1.5">
-            <CalendarDays className="size-4" />
-            {formatDate(post.date)}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Clock className="size-4" />
-            {post.readingMinutes} phút đọc
-          </span>
+          <PostMeta post={post} />
         </div>
 
         <div className="mt-8 overflow-hidden rounded-3xl border border-po-border">
@@ -138,12 +120,10 @@ export default function BlogPostPage() {
           ))}
         </div>
 
-        {/* Khuyến cáo y tế */}
         <p className="mt-10 rounded-2xl bg-po-surface-muted p-4 text-xs leading-6 text-po-text-subtle">
           Nội dung trong bài chỉ mang tính tham khảo, không thay thế chẩn đoán và điều trị của bác sĩ thú y. Khi thú cưng có dấu hiệu bất thường, hãy đưa bé đến cơ sở thú y để được khám trực tiếp.
         </p>
 
-        {/* CTA về sản phẩm */}
         <div className="mt-10 rounded-3xl border border-po-border bg-po-bg p-6 text-center sm:p-8">
           <h2 className="text-xl font-bold text-po-text sm:text-2xl">
             Theo dõi sức khỏe thú cưng cùng PetOmi
@@ -160,8 +140,7 @@ export default function BlogPostPage() {
           </Link>
         </div>
 
-        {/* Bài liên quan */}
-        {related.length > 0 && (
+        {related.length > 0 ? (
           <div className="mt-14">
             <h2 className="text-lg font-bold text-po-text">Bài viết khác</h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -179,7 +158,7 @@ export default function BlogPostPage() {
               ))}
             </div>
           </div>
-        )}
+        ) : null}
       </article>
 
       <Footer />

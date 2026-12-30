@@ -7,12 +7,10 @@ export interface PetResponse {
   species: string
   breed: string | null
   gender: string | null
-  isNeutered: string | null   // "Yes" | "No" | "Unknown"
   dateOfBirth: string | null  // DateOnly ISO string: "2023-01-15"
   isBirthDateEstimated: boolean
   avatarUrl: string | null
   avatarCloudinaryPublicId: string | null
-  color: string | null
   createdAt: string
   updatedAt: string | null
 }
@@ -163,11 +161,6 @@ export interface CreatePetPhotoRequest {
   takenAt?: string
 }
 
-export interface UpdatePetPhotoRequest {
-  caption?: string | null
-  setAsAvatar?: boolean | null
-}
-
 export interface SetPetAvatarRequest {
   photoId: string
 }
@@ -189,11 +182,6 @@ export interface GrantPetAccessRequest {
   userEmail: string
   accessRole: string  // "Viewer" | "Editor"
   expiresAt?: string  // DateTime ISO
-}
-
-export interface UpdatePetAccessRequest {
-  accessRole: string
-  expiresAt?: string | null
 }
 
 // ==================== PET TIMELINE ====================

@@ -1,44 +1,84 @@
 import { api } from "@/lib/axios"
+import { unwrapResponse } from "@/services/api-response"
 import type {
   AdminAlertsResponse,
   AdminDashboardResponse,
-  AdminUserBehaviorResponse,
   AdminRolesResponse,
+  AdminUserBehaviorResponse,
   AdminUserListResponse,
   AuditLogItemResponse,
   ClinicListItemResponse,
   PagedData,
+  ReviewClinicResponse,
   SystemSettingResponse,
 } from "@/types"
 
-const unwrapResponse = <T>(response: { data: T | { data: T } }): T => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const data = response.data as any
-  if ("data" in data && data.data != null) {
-    return data.data
-  }
-  return data
+interface PageRequest {
+  page: number
+  pageSize: number
 }
 
-// --- Dashboard ---
 export const getAdminDashboardApi = async (): Promise<AdminDashboardResponse> => {
   const response = await api.get("/admin/dashboard")
   return unwrapResponse<AdminDashboardResponse>(response)
 }
 
-export const getAdminUserBehaviorApi = async (params?: {
-  fromDate?: string
-  toDate?: string
-  origin?: "all" | "real" | "synthetic"
+export const getAdminUserBehaviorApi = async (params: {
+  fromDate: string
+  toDate: string
+  origin: "all" | "real" | "synthetic"
 }): Promise<AdminUserBehaviorResponse> => {
-  const response = await api.get("/admin/user-behavior", {
-    params: {
-      fromDate: params?.fromDate || undefined,
-      toDate: params?.toDate || undefined,
-      origin: params?.origin ?? "all",
-    },
-  })
+  const response = await api.get("/admin/user-behavior", { params })
   return unwrapResponse<AdminUserBehaviorResponse>(response)
+}
+
+export const getAdminAlertsApi = async (params: { maxItems: number }): Promise<AdminAlertsResponse> => {
+  const response = await api.get("/admin/alerts", { params })
+  return unwrapResponse<AdminAlertsResponse>(response)
+}
+
+export const getAuditLogsApi = async ({
+  category,
+  action,
+  ...params
+}: PageRequest & { category?: string; action?: string; fromDate?: string }): Promise<PagedData<AuditLogItemResponse>> => {
+  const response = await api.get("/admin/audit-logs", {
+    params: { ...params, category: category || undefined, action: action || undefined },
+  })
+  return unwrapResponse<PagedData<AuditLogItemResponse>>(response)
+}
+
+export const getAdminClinicsApi = async (
+  params: PageRequest & { status: string },
+): Promise<PagedData<ClinicListItemResponse>> => {
+  const response = await api.get("/admin/clinics", { params })
+  return unwrapResponse<PagedData<ClinicListItemResponse>>(response)
+}
+
+export const approveClinicApi = async (clinicId: string): Promise<ReviewClinicResponse> => {
+  const response = await api.post(`/admin/clinics/${clinicId}/approve`)
+  return unwrapResponse<ReviewClinicResponse>(response)
+}
+
+export const rejectClinicApi = async (clinicId: string, reason: string): Promise<ReviewClinicResponse> => {
+  const response = await api.post(`/admin/clinics/${clinicId}/reject`, { reason })
+  return unwrapResponse<ReviewClinicResponse>(response)
+}
+
+export const getAdminUsersApi = async ({
+  search,
+  role,
+  ...params
+}: PageRequest & { search?: string; role?: string; isActive?: boolean }): Promise<PagedData<AdminUserListResponse>> => {
+  const response = await api.get("/admin/users", {
+    params: { ...params, search: search || undefined, role: role || undefined },
+  })
+  return unwrapResponse<PagedData<AdminUserListResponse>>(response)
+}
+
+export const toggleUserStatusApi = async (userId: string, isActive: boolean): Promise<AdminUserListResponse> => {
+  const response = await api.post(`/admin/users/${userId}/toggle-status`, { isActive })
+  return unwrapResponse<AdminUserListResponse>(response)
 }
 
 export const getAdminRolesApi = async (): Promise<AdminRolesResponse> => {
@@ -46,128 +86,22 @@ export const getAdminRolesApi = async (): Promise<AdminRolesResponse> => {
   return unwrapResponse<AdminRolesResponse>(response)
 }
 
-// --- Clinics ---
-export const getAdminClinicsApi = async (params?: {
-  status?: string
-  page?: number
-  pageSize?: number
-}): Promise<PagedData<ClinicListItemResponse>> => {
-  const response = await api.get("/admin/clinics", {
-    params: {
-      status: params?.status ?? "Pending",
-      page: params?.page ?? 1,
-      pageSize: params?.pageSize ?? 10,
-    },
-  })
-  return unwrapResponse<PagedData<ClinicListItemResponse>>(response)
-}
-
-// --- Users ---
-export const getAdminUsersApi = async (params?: {
-  search?: string
-  isActive?: boolean
-  role?: string
-  page?: number
-  pageSize?: number
-}): Promise<PagedData<AdminUserListResponse>> => {
-  const response = await api.get("/admin/users", {
-    params: {
-      search: params?.search || undefined,
-      isActive: params?.isActive ?? undefined,
-      role: params?.role || undefined,
-      page: params?.page ?? 1,
-      pageSize: params?.pageSize ?? 10,
-    },
-  })
-  return unwrapResponse<PagedData<AdminUserListResponse>>(response)
-}
-
-export const toggleUserStatusApi = async (
-  userId: string,
-  isActive: boolean,
-): Promise<AdminUserListResponse> => {
-  const response = await api.post(`/admin/users/${userId}/toggle-status`, {
-    isActive,
-  })
-  return unwrapResponse<AdminUserListResponse>(response)
-}
-
-export const assignAdminRoleApi = async (
-  userId: string,
-): Promise<AdminUserListResponse> => {
+export const assignAdminRoleApi = async (userId: string): Promise<AdminUserListResponse> => {
   const response = await api.post(`/admin/users/${userId}/assign-admin`)
   return unwrapResponse<AdminUserListResponse>(response)
 }
 
-export const revokeAdminRoleApi = async (
-  userId: string,
-): Promise<AdminUserListResponse> => {
+export const revokeAdminRoleApi = async (userId: string): Promise<AdminUserListResponse> => {
   const response = await api.post(`/admin/users/${userId}/revoke-admin`)
   return unwrapResponse<AdminUserListResponse>(response)
 }
 
-// --- Clinic Review ---
-export const approveClinicApi = async (
-  clinicId: string,
-): Promise<import("@/types").ReviewClinicResponse> => {
-  const response = await api.post(`/admin/clinics/${clinicId}/approve`)
-  return unwrapResponse<import("@/types").ReviewClinicResponse>(response)
-}
-
-export const rejectClinicApi = async (
-  clinicId: string,
-  reason: string,
-): Promise<import("@/types").ReviewClinicResponse> => {
-  const response = await api.post(`/admin/clinics/${clinicId}/reject`, { reason })
-  return unwrapResponse<import("@/types").ReviewClinicResponse>(response)
-}
-
-// --- Audit Logs ---
-export const getAuditLogsApi = async (params?: {
-  category?: string
-  action?: string
-  userId?: string
-  fromDate?: string
-  toDate?: string
-  page?: number
-  pageSize?: number
-}): Promise<PagedData<AuditLogItemResponse>> => {
-  const response = await api.get("/admin/audit-logs", {
-    params: {
-      category: params?.category || undefined,
-      action: params?.action || undefined,
-      userId: params?.userId || undefined,
-      fromDate: params?.fromDate || undefined,
-      toDate: params?.toDate || undefined,
-      page: params?.page ?? 1,
-      pageSize: params?.pageSize ?? 20,
-    },
-  })
-  return unwrapResponse<PagedData<AuditLogItemResponse>>(response)
-}
-
-// --- System Settings ---
 export const getSystemSettingsApi = async (): Promise<SystemSettingResponse[]> => {
   const response = await api.get("/admin/settings")
   return unwrapResponse<SystemSettingResponse[]>(response)
 }
 
-export const updateSystemSettingApi = async (
-  key: string,
-  value: string,
-): Promise<SystemSettingResponse> => {
+export const updateSystemSettingApi = async (key: string, value: string): Promise<SystemSettingResponse> => {
   const response = await api.put(`/admin/settings/${encodeURIComponent(key)}`, { value })
   return unwrapResponse<SystemSettingResponse>(response)
-}
-
-// --- Alerts ---
-export const getAdminAlertsApi = async (params?: {
-  maxItems?: number
-}): Promise<AdminAlertsResponse> => {
-  const response = await api.get("/admin/alerts", {
-    params: {
-      maxItems: params?.maxItems ?? 50,
-    },
-  })
-  return unwrapResponse<AdminAlertsResponse>(response)
 }

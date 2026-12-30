@@ -2,7 +2,7 @@ import { useRef } from "react"
 import { CheckCircle2, Headset, Stethoscope } from "lucide-react"
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react"
 
-import { useInView } from "@/hooks"
+import { useInView } from "@/hooks/useInView"
 
 const benefits = [
   "Xem triệu chứng và hồ sơ thú cưng trước khi tiếp nhận",
@@ -22,7 +22,7 @@ export default function VetConsultation() {
   const imgY = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["-6%", "6%"])
 
   return (
-    <section ref={ref as React.RefObject<HTMLElement>} id="veterinary" className="py-20 md:py-28">
+    <section ref={ref} id="veterinary" className="py-20 md:py-28">
       <div className="mx-auto grid w-[calc(100%_-_24px)] max-w-[1200px] gap-10 md:grid-cols-[1.05fr_0.95fr] md:items-center">
         <div className={`relative transition-all duration-500 ${inView ? "opacity-100 translate-x-0 scale-100" : "opacity-0 -translate-x-6 scale-95"}`}>
           <div ref={imgWrapRef} className="aspect-[4/3] w-full overflow-hidden rounded-[30px] shadow-xl shadow-orange-200/25">

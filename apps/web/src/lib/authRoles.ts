@@ -4,8 +4,6 @@ export const AUTH_ROLES = {
   VET: "Vet",
 } as const
 
-export type AuthRole = (typeof AUTH_ROLES)[keyof typeof AUTH_ROLES] | string
-
 function normalizeRole(role?: string | null) {
   return (role ?? "").trim().toLowerCase()
 }
@@ -41,4 +39,20 @@ export function getDashboardPathForRole(activeRole?: string | null) {
     default:
       return "/dashboard/owner"
   }
+}
+
+interface SignInOutcome {
+  isProfileCompleted: boolean
+  requiresPasswordSetup?: boolean
+  activeRole?: string | null
+  roles?: string[]
+}
+
+/** New accounts choose a password and complete their profile before they see a dashboard. */
+export function getPathAfterSignIn({ isProfileCompleted, requiresPasswordSetup, activeRole, roles }: SignInOutcome) {
+  const next = isProfileCompleted
+    ? getDashboardPathForRole(resolvePreferredRole(activeRole, roles))
+    : "/complete-profile"
+
+  return requiresPasswordSetup ? `/set-password?next=${encodeURIComponent(next)}` : next
 }

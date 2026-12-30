@@ -1,87 +1,41 @@
-import { useQuery } from "@tanstack/react-query"
+import { useEffect, useRef, useState } from "react"
 import { Crown, X } from "lucide-react"
-import { useEffect, useMemo, useRef, useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 
 import { useAuth } from "@/contexts/AuthContext"
 import { useNotifications } from "@/contexts/NotificationContext"
-import { getChatSubscriptionStatusApi } from "@/services/chat-subscription.service"
+import { usePremiumStatus } from "@/hooks/usePremium"
+
+const PLANS_PATH = "/dashboard/owner/ai-plan"
 
 /**
- * Banner "Abandoned Upgrade": hien khi user dang dung goi Free da HET muc su dung
- * AI thang nay nhung CHUA nang cap Premium.
- *
- * Yeu cau nghiep vu:
- *  - Moi lan dang nhap nhac lai 1 lan (du user da tat nhac o cai dat).
- *  - Trong cung 1 phien (sau khi bam "de sau"), khong hien lai de tranh phien.
- *
- * Cach lam "1 lan / login": dung sessionStorage (xoa khi dong tab / dang xuat lam moi phien),
- * key gan voi userId. Khi user dang nhap lai -> phien moi -> banner hien lai.
+ * Shown to owners who have used up the free plan and not upgraded. Once closed it stays away until the browser tab is
+ * closed, whatever the reminder preferences say.
  */
-
-function dismissKey(userId: string | undefined) {
-  return `petomi.abandonedUpgrade.dismissed.${userId ?? "anon"}`
-}
-
 export default function AbandonedUpgradeBanner() {
-  const { user, isAuthenticated } = useAuth()
+  const { user } = useAuth()
+  const navigate = useNavigate()
   const { notifications } = useNotifications()
-  const [dismissed, setDismissed] = useState(false)
+  const { data: status } = usePremiumStatus()
 
-  // In-app pop-up (SignalR): khi background job day reminder AbandonedUpgrade real-time,
-  // no chay vao notifications -> hien toast 1 lan.
-  const toastedRef = useRef<Set<string>>(new Set())
+  const storageKey = `petomi.abandonedUpgrade.dismissed.${user?.id}`
+  const [isDismissed, setIsDismissed] = useState(() => sessionStorage.getItem(storageKey) === "1")
+
+  const shownIds = useRef(new Set<string>())
   useEffect(() => {
-    for (const n of notifications) {
-      const rt = (n.data?.reminderType as string | undefined) ?? ""
-      if (rt !== "AbandonedUpgrade") continue
-      if (toastedRef.current.has(n.id)) continue
-      toastedRef.current.add(n.id)
-      toast(n.title || "Bạn đã bỏ dở nâng cấp Premium", {
-        description: n.message,
-        action: {
-          label: "Nâng cấp",
-          onClick: () => {
-            window.location.href = "/dashboard/owner/ai-plan"
-          },
-        },
-      })
+    for (const { id, title, message, data, isRead } of notifications) {
+      if (isRead || data?.reminderType !== "AbandonedUpgrade" || shownIds.current.has(id)) continue
+      shownIds.current.add(id)
+      toast(title, { id, description: message, action: { label: "Nâng cấp", onClick: () => navigate(PLANS_PATH) } })
     }
-  }, [notifications])
+  }, [navigate, notifications])
 
-  // Doc trang thai "da bo qua trong phien nay".
-  useEffect(() => {
-    try {
-      const v = sessionStorage.getItem(dismissKey(user?.id))
-      setDismissed(v === "1")
-    } catch {
-      setDismissed(false)
-    }
-  }, [user?.id])
-
-  const { data: status } = useQuery({
-    queryKey: ["owner-chat-subscription", "account"],
-    queryFn: getChatSubscriptionStatusApi,
-    enabled: isAuthenticated,
-    staleTime: 60_000,
-  })
-
-  const shouldShow = useMemo(() => {
-    if (!status) return false
-    const remaining = status.usage?.remainingMessages ?? 0
-    return !status.isPremium && remaining <= 0
-  }, [status])
-
-  if (!shouldShow || dismissed) return null
+  if (isDismissed || !status || status.isPremium || status.usage.remainingMessages > 0) return null
 
   const handleDismiss = () => {
-    try {
-      sessionStorage.setItem(dismissKey(user?.id), "1")
-    } catch {
-      /* ignore */
-    }
-    setDismissed(true)
+    sessionStorage.setItem(storageKey, "1")
+    setIsDismissed(true)
   }
 
   return (
@@ -94,9 +48,7 @@ export default function AbandonedUpgradeBanner() {
       </span>
 
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-extrabold text-po-text">
-          Bạn đã bỏ dở nâng cấp Premium
-        </p>
+        <p className="text-sm font-extrabold text-po-text">Bạn đã bỏ dở nâng cấp Premium</p>
         <p className="mt-0.5 text-xs font-medium text-po-text-muted">
           Bạn đã dùng hết mức sử dụng Free trong chu kỳ này. Nâng cấp Premium để mở rộng mức sử dụng và tiếp tục tư vấn.
         </p>
@@ -104,7 +56,7 @@ export default function AbandonedUpgradeBanner() {
 
       <div className="flex items-center gap-2">
         <Link
-          to="/dashboard/owner/ai-plan"
+          to={PLANS_PATH}
           className="inline-flex h-9 items-center gap-2 rounded-full bg-po-primary px-4 text-sm font-semibold text-white shadow-sm shadow-orange-200/40 transition hover:-translate-y-0.5 hover:bg-po-primary-hover"
         >
           Tiếp tục ngay

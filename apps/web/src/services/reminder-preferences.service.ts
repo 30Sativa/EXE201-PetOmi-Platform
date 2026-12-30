@@ -1,17 +1,9 @@
 import { api } from "@/lib/axios"
+import { unwrapResponse } from "@/services/api-response"
 import type {
   ReminderPreferenceResponse,
   UpdateReminderPreferenceRequest,
 } from "@/types"
-
-const unwrapResponse = <T>(response: { data: T | { data: T } }): T => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const data = response.data as any
-  if ("data" in data && data.data != null) {
-    return data.data
-  }
-  return data
-}
 
 export const getReminderPreferencesApi = async (): Promise<
   ReminderPreferenceResponse[]

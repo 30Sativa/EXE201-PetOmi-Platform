@@ -1,6 +1,6 @@
 import { Star } from "lucide-react"
 
-import { useInView } from "@/hooks"
+import { useInView } from "@/hooks/useInView"
 import type { Testimonial } from "@/types"
 
 const testimonials: Testimonial[] = [
@@ -27,7 +27,7 @@ export default function Testimonials() {
   const supporting = testimonials.slice(1)
 
   return (
-    <section ref={ref as React.RefObject<HTMLElement>} id="testimonials" className="py-20 md:py-24">
+    <section ref={ref} id="testimonials" className="py-20 md:py-24">
       <div className="mx-auto w-[calc(100%_-_24px)] max-w-[1200px]">
         <div className="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
           <div className={`transition-all duration-500 ${inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>

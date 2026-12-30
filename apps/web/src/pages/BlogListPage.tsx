@@ -1,16 +1,13 @@
+import { ArrowRight } from "lucide-react"
 import { Link } from "react-router-dom"
-import { CalendarDays, Clock, ArrowRight } from "lucide-react"
 
+import PostMeta from "@/components/blog/PostMeta"
+import PostTags from "@/components/blog/PostTags"
 import Seo from "@/components/common/Seo"
 import Footer from "@/components/landing/Footer"
 import Navbar from "@/components/landing/Navbar"
 import { getSortedPosts } from "@/config/blogPosts"
 import { buildBlogSchema } from "@/config/structuredData"
-
-function formatDate(iso: string): string {
-  const d = new Date(iso)
-  return d.toLocaleDateString("vi-VN", { day: "numeric", month: "long", year: "numeric" })
-}
 
 export default function BlogListPage() {
   const posts = getSortedPosts()
@@ -56,16 +53,7 @@ export default function BlogListPage() {
                 />
               </div>
               <div className="flex flex-1 flex-col p-5">
-                <div className="flex flex-wrap gap-2">
-                  {post.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-full bg-po-primary-soft px-2.5 py-1 text-[11px] font-semibold text-po-primary"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
+                <PostTags tags={post.tags} />
                 <h2 className="mt-3 text-lg font-bold leading-snug text-po-text transition group-hover:text-po-primary">
                   {post.title}
                 </h2>
@@ -73,14 +61,7 @@ export default function BlogListPage() {
                   {post.description}
                 </p>
                 <div className="mt-4 flex items-center gap-4 text-xs text-po-text-subtle">
-                  <span className="inline-flex items-center gap-1.5">
-                    <CalendarDays className="size-3.5" />
-                    {formatDate(post.date)}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Clock className="size-3.5" />
-                    {post.readingMinutes} phút đọc
-                  </span>
+                  <PostMeta post={post} />
                 </div>
                 <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-po-primary">
                   Đọc tiếp

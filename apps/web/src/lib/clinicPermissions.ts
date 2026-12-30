@@ -1,20 +1,15 @@
 import type { MyClinicResponse } from "@/types"
 
+/** The permissions a page asks for. The API knows more of them. */
 export const CLINIC_PERMISSIONS = {
   MANAGE_STAFF: "clinic:manage-staff",
   EDIT_INFO: "clinic:edit-info",
-  VIEW_REPORTS: "clinic:view-reports",
-  MANAGE_APPOINTMENTS: "appointment:manage",
   VIEW_APPOINTMENTS: "appointment:view",
   WRITE_MEDICAL_RECORD: "medical-record:write",
-  READ_MEDICAL_RECORD: "medical-record:read",
-  CREATE_PRESCRIPTION: "prescription:create",
-  CREATE_DIAGNOSIS: "diagnosis:create",
   VIEW_INVENTORY: "inventory:view",
   MANAGE_INVENTORY: "inventory:manage",
   VIEW_INVOICE: "invoice:view",
   MANAGE_INVOICE: "invoice:manage",
-  MANAGE_ORDER: "order:manage",
   RECONCILE_PAYMENT: "payment:reconcile",
   CONFIGURE_PAYMENT: "payment:configure",
 } as const

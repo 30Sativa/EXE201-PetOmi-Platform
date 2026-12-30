@@ -1,403 +1,130 @@
-import { Navigate, createBrowserRouter } from "react-router-dom"
+import type { ComponentType } from "react"
+import { Navigate, Outlet, ScrollRestoration, createBrowserRouter, type RouteObject } from "react-router-dom"
 
-import App from "@/App"
-
-import { RequireAuth } from "@/components/guards/RequireAuth"
 import { DashboardRedirect } from "@/components/guards/DashboardRedirect"
+import { RequireAuth } from "@/components/guards/RequireAuth"
 import { RequireClinicPermission } from "@/components/guards/RequireClinicPermission"
-
-import AdminDashboardLayout from "@/components/dashboard/AdminDashboardLayout"
-import ClinicDashboardLayout from "@/components/dashboard/ClinicDashboardLayout"
-import OwnerDashboardLayout from "@/components/dashboard/OwnerDashboardLayout"
-
+import { RequireRole } from "@/components/guards/RequireRole"
+import { AUTH_ROLES } from "@/lib/authRoles"
+import { CLINIC_PERMISSIONS, type ClinicPermission } from "@/lib/clinicPermissions"
 import AuthPage from "@/pages/AuthPage"
-import BlogListPage from "@/pages/BlogListPage"
-import BlogPostPage from "@/pages/BlogPostPage"
-import CompleteProfilePage from "@/pages/CompleteProfilePage"
 import ErrorPage from "@/pages/ErrorPage"
-import ForClinicsPage from "@/pages/ForClinicsPage"
-import ForgotPasswordPage from "@/pages/ForgotPasswordPage"
-import GoogleCallbackPage from "@/pages/GoogleCallbackPage"
-import LandingPage from "@/pages/LandingPage"
 import NotFoundPage from "@/pages/NotFoundPage"
-import ResetPasswordPage from "@/pages/ResetPasswordPage"
-import SetPasswordPage from "@/pages/SetPasswordPage"
-import VerifyEmailPage from "@/pages/VerifyEmailPage"
 
-import AdminDashboardPage from "@/pages/dashboard/AdminDashboardPage"
-import AdminAiPage from "@/pages/dashboard/AdminAiPage"
-import AdminAlertsPage from "@/pages/dashboard/AdminAlertsPage"
-import AdminAuditLogsPage from "@/pages/dashboard/AdminAuditLogsPage"
-import AdminChatSubscriptionsPage from "@/pages/dashboard/AdminChatSubscriptionsPage"
-import AdminChatVouchersPage from "@/pages/dashboard/AdminChatVouchersPage"
-import AdminClinicsPage from "@/pages/dashboard/AdminClinicsPage"
-import AdminCtaReportPage from "@/pages/dashboard/AdminCtaReportPage"
-import AdminWebsiteFeedbackPage from "@/pages/dashboard/AdminWebsiteFeedbackPage"
-import AdminProfilePage from "@/pages/dashboard/AdminProfilePage"
-import AdminRolesPage from "@/pages/dashboard/AdminRolesPage"
-import AdminSettingsPage from "@/pages/dashboard/AdminSettingsPage"
-import AdminUserBehaviorPage from "@/pages/dashboard/AdminUserBehaviorPage"
-import AdminUsersPage from "@/pages/dashboard/AdminUsersPage"
-import WebsiteFeedbackPage from "@/pages/dashboard/WebsiteFeedbackPage"
-import ClinicDashboardPage from "@/pages/dashboard/ClinicDashboardPage"
-import ClinicAppointmentsPage from "@/pages/dashboard/clinic/ClinicAppointmentsPage"
-import ClinicBillingPage from "@/pages/dashboard/clinic/ClinicBillingPage"
-import ClinicDoctorsPage from "@/pages/dashboard/clinic/ClinicDoctorsPage"
-import ClinicInventoryPage from "@/pages/dashboard/clinic/ClinicInventoryPage"
-import ClinicPaymentSettingsPage from "@/pages/dashboard/clinic/ClinicPaymentSettingsPage"
-import ClinicPetIntakePage from "@/pages/dashboard/clinic/ClinicPetIntakePage"
-import ClinicProfilePage from "@/pages/dashboard/clinic/ClinicProfilePage"
-import ClinicReconciliationPage from "@/pages/dashboard/clinic/ClinicReconciliationPage"
-import ClinicServicesPage from "@/pages/dashboard/clinic/ClinicServicesPage"
-import ClinicVisitPage from "@/pages/dashboard/clinic/ClinicVisitPage"
-import OwnerDashboardPage from "@/pages/dashboard/owner/OwnerDashboardPage"
-import OwnerAppointmentsPage from "@/pages/dashboard/owner/OwnerAppointmentsPage"
-import OwnerAiPlanPage from "@/pages/dashboard/owner/OwnerAiPlanPage"
-import OwnerChatPage from "@/pages/dashboard/owner/OwnerChatPage"
-import OwnerClinicRegistrationPage from "@/pages/dashboard/owner/OwnerClinicRegistrationPage"
-import OwnerHistoryPage from "@/pages/dashboard/owner/OwnerHistoryPage"
-import OwnerNotificationsPage from "@/pages/dashboard/owner/OwnerNotificationsPage"
-import OwnerPetSharingPage from "@/pages/dashboard/owner/OwnerPetSharingPage"
-import OwnerPetDetailPage from "@/pages/dashboard/owner/OwnerPetDetailPage"
-import OwnerPetsPage from "@/pages/dashboard/owner/OwnerPetsPage"
-import OwnerProfilePage from "@/pages/dashboard/owner/OwnerProfilePage"
-import OwnerRemindersPage from "@/pages/dashboard/owner/OwnerRemindersPage"
-import OwnerReviewsPage from "@/pages/dashboard/owner/OwnerReviewsPage"
-import { CLINIC_PERMISSIONS } from "@/lib/clinicPermissions"
+type PageModule = () => Promise<{ default: ComponentType }>
+
+/** Downloads a page when somebody opens it, not with the first page they see. */
+const lazy = (load: PageModule) => async () => ({ Component: (await load()).default })
+
+const page = (path: string, load: PageModule): RouteObject => ({ path, lazy: lazy(load) })
+
+const redirect = (path: string, to: string): RouteObject => ({ path, element: <Navigate to={to} replace /> })
+
+/** A page of the clinic for staff with this permission. */
+const clinicPage = (path: string, permission: ClinicPermission, load: PageModule): RouteObject => ({
+  element: <RequireClinicPermission permission={permission} />,
+  children: [page(path, load)],
+})
+
+const publicRoutes: RouteObject[] = [
+  { index: true, lazy: lazy(() => import("@/pages/LandingPage")) },
+  redirect("auth", "/login"),
+  { path: "login", element: <AuthPage initialMode="login" /> },
+  { path: "register", element: <AuthPage initialMode="register" /> },
+  page("for-clinics", () => import("@/pages/ForClinicsPage")),
+  page("blog", () => import("@/pages/BlogListPage")),
+  page("blog/:slug", () => import("@/pages/BlogPostPage")),
+  page("forgot-password", () => import("@/pages/ForgotPasswordPage")),
+  page("reset-password", () => import("@/pages/ResetPasswordPage")),
+  page("verify-email", () => import("@/pages/VerifyEmailPage")),
+  page("auth/callback", () => import("@/pages/GoogleCallbackPage")),
+]
+
+const ownerRoutes: RouteObject[] = [
+  { index: true, lazy: lazy(() => import("@/pages/dashboard/owner/OwnerDashboardPage")) },
+  page("pets", () => import("@/pages/dashboard/owner/OwnerPetsPage")),
+  page("pets/:petId", () => import("@/pages/dashboard/owner/OwnerPetDetailPage")),
+  page("appointments", () => import("@/pages/dashboard/owner/OwnerAppointmentsPage")),
+  page("chat", () => import("@/pages/dashboard/owner/OwnerChatPage")),
+  page("ai-plan", () => import("@/pages/dashboard/owner/OwnerAiPlanPage")),
+  page("register-clinic", () => import("@/pages/dashboard/owner/OwnerClinicRegistrationPage")),
+  page("history", () => import("@/pages/dashboard/owner/OwnerHistoryPage")),
+  page("reviews", () => import("@/pages/dashboard/owner/OwnerReviewsPage")),
+  page("feedback", () => import("@/pages/dashboard/WebsiteFeedbackPage")),
+  page("reminders", () => import("@/pages/dashboard/owner/OwnerRemindersPage")),
+  redirect("reminder-preferences", "/dashboard/owner/reminders"),
+  page("sharing", () => import("@/pages/dashboard/owner/OwnerPetSharingPage")),
+  page("notifications", () => import("@/pages/dashboard/owner/OwnerNotificationsPage")),
+  page("profile", () => import("@/pages/dashboard/owner/OwnerProfilePage")),
+]
+
+const clinicRoutes: RouteObject[] = [
+  { index: true, lazy: lazy(() => import("@/pages/dashboard/ClinicDashboardPage")) },
+  page("pet-intake", () => import("@/pages/dashboard/clinic/ClinicPetIntakePage")),
+  page("feedback", () => import("@/pages/dashboard/WebsiteFeedbackPage")),
+  clinicPage("appointments", CLINIC_PERMISSIONS.VIEW_APPOINTMENTS, () => import("@/pages/dashboard/clinic/ClinicAppointmentsPage")),
+  clinicPage("appointments/:appointmentId/visit", CLINIC_PERMISSIONS.WRITE_MEDICAL_RECORD, () => import("@/pages/dashboard/clinic/ClinicVisitPage")),
+  clinicPage("doctors", CLINIC_PERMISSIONS.MANAGE_STAFF, () => import("@/pages/dashboard/clinic/ClinicDoctorsPage")),
+  clinicPage("services", CLINIC_PERMISSIONS.EDIT_INFO, () => import("@/pages/dashboard/clinic/ClinicServicesPage")),
+  clinicPage("inventory", CLINIC_PERMISSIONS.VIEW_INVENTORY, () => import("@/pages/dashboard/clinic/ClinicInventoryPage")),
+  clinicPage("billing", CLINIC_PERMISSIONS.VIEW_INVOICE, () => import("@/pages/dashboard/clinic/ClinicBillingPage")),
+  clinicPage("billing/reconciliation", CLINIC_PERMISSIONS.RECONCILE_PAYMENT, () => import("@/pages/dashboard/clinic/ClinicReconciliationPage")),
+  clinicPage("profile", CLINIC_PERMISSIONS.EDIT_INFO, () => import("@/pages/dashboard/clinic/ClinicProfilePage")),
+  clinicPage("payments", CLINIC_PERMISSIONS.CONFIGURE_PAYMENT, () => import("@/pages/dashboard/clinic/ClinicPaymentSettingsPage")),
+]
+
+const adminRoutes: RouteObject[] = [
+  { index: true, lazy: lazy(() => import("@/pages/dashboard/AdminDashboardPage")) },
+  page("ai", () => import("@/pages/dashboard/AdminAiPage")),
+  page("behavior", () => import("@/pages/dashboard/AdminUserBehaviorPage")),
+  redirect("synthetic-activity", "/dashboard/admin/behavior"),
+  page("chat-subscriptions", () => import("@/pages/dashboard/AdminChatSubscriptionsPage")),
+  page("chat-vouchers", () => import("@/pages/dashboard/AdminChatVouchersPage")),
+  page("cta-report", () => import("@/pages/dashboard/AdminCtaReportPage")),
+  page("feedback", () => import("@/pages/dashboard/AdminWebsiteFeedbackPage")),
+  page("clinics", () => import("@/pages/dashboard/AdminClinicsPage")),
+  page("users", () => import("@/pages/dashboard/AdminUsersPage")),
+  page("roles", () => import("@/pages/dashboard/AdminRolesPage")),
+  page("alerts", () => import("@/pages/dashboard/AdminAlertsPage")),
+  page("audit-logs", () => import("@/pages/dashboard/AdminAuditLogsPage")),
+  page("settings", () => import("@/pages/dashboard/AdminSettingsPage")),
+  page("profile", () => import("@/pages/dashboard/AdminProfilePage")),
+]
+
+const signedInRoutes: RouteObject[] = [
+  page("set-password", () => import("@/pages/SetPasswordPage")),
+  page("complete-profile", () => import("@/pages/CompleteProfilePage")),
+  {
+    path: "dashboard",
+    lazy: async () => ({ Component: (await import("@/contexts/NotificationProvider")).NotificationProvider }),
+    children: [
+      { index: true, element: <DashboardRedirect /> },
+      { path: "owner", lazy: lazy(() => import("@/components/dashboard/OwnerDashboardLayout")), children: ownerRoutes },
+      { path: "clinic", lazy: lazy(() => import("@/components/dashboard/ClinicDashboardLayout")), children: clinicRoutes },
+      {
+        element: <RequireRole role={AUTH_ROLES.ADMIN} />,
+        children: [
+          { path: "admin", lazy: lazy(() => import("@/components/dashboard/AdminDashboardLayout")), children: adminRoutes },
+        ],
+      },
+    ],
+  },
+]
 
 const router = createBrowserRouter([
   {
     path: "/",
-    element: <App />,
+    element: (
+      <>
+        <ScrollRestoration />
+        <Outlet />
+      </>
+    ),
     errorElement: <ErrorPage />,
-
     children: [
-      {
-        index: true,
-        element: <LandingPage />,
-      },
-
-      {
-        path: "auth",
-        element: <Navigate to="/login" replace />,
-      },
-
-      {
-        path: "login",
-        element: <AuthPage initialMode="login" />,
-      },
-
-      {
-        path: "register",
-        element: <AuthPage initialMode="register" />,
-      },
-
-      {
-        path: "for-clinics",
-        element: <ForClinicsPage />,
-      },
-
-      {
-        path: "blog",
-        element: <BlogListPage />,
-      },
-
-      {
-        path: "blog/:slug",
-        element: <BlogPostPage />,
-      },
-
-      {
-        path: "forgot-password",
-        element: <ForgotPasswordPage />,
-      },
-
-      {
-        path: "verify-email",
-        element: <VerifyEmailPage />,
-      },
-
-      {
-        path: "auth/callback",
-        element: <GoogleCallbackPage />,
-      },
-
-      {
-        path: "reset-password",
-        element: <ResetPasswordPage />,
-      },
-
-      {
-        path: "set-password",
-        element: (
-          <RequireAuth>
-            <SetPasswordPage />
-          </RequireAuth>
-        ),
-      },
-
-      {
-        path: "complete-profile",
-        element: (
-          <RequireAuth>
-            <CompleteProfilePage />
-          </RequireAuth>
-        ),
-      },
-
-      {
-        path: "dashboard",
-        element: (
-          <RequireAuth>
-            <DashboardRedirect />
-          </RequireAuth>
-        ),
-      },
-
-      {
-        path: "dashboard/owner",
-        element: (
-          <RequireAuth>
-            <OwnerDashboardLayout />
-          </RequireAuth>
-        ),
-
-        children: [
-          {
-            index: true,
-            element: <OwnerDashboardPage />,
-          },
-          {
-            path: "pets",
-            element: <OwnerPetsPage />,
-          },
-          {
-            path: "pets/:petId",
-            element: <OwnerPetDetailPage />,
-          },
-          {
-            path: "appointments",
-            element: <OwnerAppointmentsPage />,
-          },
-          {
-            path: "chat",
-            element: <OwnerChatPage />,
-          },
-          {
-            path: "ai-plan",
-            element: <OwnerAiPlanPage />,
-          },
-          {
-            path: "register-clinic",
-            element: <OwnerClinicRegistrationPage />,
-          },
-          {
-            path: "history",
-            element: <OwnerHistoryPage />,
-          },
-          {
-            path: "reviews",
-            element: <OwnerReviewsPage />,
-          },
-          {
-            path: "feedback",
-            element: <WebsiteFeedbackPage />,
-          },
-          {
-            path: "reminders",
-            element: <OwnerRemindersPage />,
-          },
-          {
-            path: "reminder-preferences",
-            element: <Navigate to="/dashboard/owner/reminders" replace />,
-          },
-          {
-            path: "sharing",
-            element: <OwnerPetSharingPage />,
-          },
-          {
-            path: "notifications",
-            element: <OwnerNotificationsPage />,
-          },
-          {
-            path: "profile",
-            element: <OwnerProfilePage />,
-          },
-        ],
-      },
-
-      {
-        path: "dashboard/clinic",
-        element: (
-          <RequireAuth>
-            <ClinicDashboardLayout />
-          </RequireAuth>
-        ),
-
-        children: [
-          {
-            index: true,
-            element: <ClinicDashboardPage />,
-          },
-          {
-            path: "appointments",
-            element: (
-              <RequireClinicPermission permissions={[CLINIC_PERMISSIONS.VIEW_APPOINTMENTS]}>
-                <ClinicAppointmentsPage />
-              </RequireClinicPermission>
-            ),
-          },
-          {
-            path: "pet-intake",
-            element: <ClinicPetIntakePage />,
-          },
-          {
-            path: "appointments/:appointmentId/visit",
-            element: (
-              <RequireClinicPermission permissions={[CLINIC_PERMISSIONS.WRITE_MEDICAL_RECORD]}>
-                <ClinicVisitPage />
-              </RequireClinicPermission>
-            ),
-          },
-          {
-            path: "doctors",
-            element: (
-              <RequireClinicPermission permissions={[CLINIC_PERMISSIONS.MANAGE_STAFF]}>
-                <ClinicDoctorsPage />
-              </RequireClinicPermission>
-            ),
-          },
-          {
-            path: "services",
-            element: (
-              <RequireClinicPermission permissions={[CLINIC_PERMISSIONS.EDIT_INFO]}>
-                <ClinicServicesPage />
-              </RequireClinicPermission>
-            ),
-          },
-          {
-            path: "inventory",
-            element: (
-              <RequireClinicPermission permissions={[CLINIC_PERMISSIONS.VIEW_INVENTORY]}>
-                <ClinicInventoryPage />
-              </RequireClinicPermission>
-            ),
-          },
-          {
-            path: "billing",
-            element: (
-              <RequireClinicPermission permissions={[CLINIC_PERMISSIONS.VIEW_INVOICE]}>
-                <ClinicBillingPage />
-              </RequireClinicPermission>
-            ),
-          },
-          {
-            path: "billing/reconciliation",
-            element: (
-              <RequireClinicPermission permissions={[CLINIC_PERMISSIONS.RECONCILE_PAYMENT]}>
-                <ClinicReconciliationPage />
-              </RequireClinicPermission>
-            ),
-          },
-          {
-            path: "profile",
-            element: (
-              <RequireClinicPermission permissions={[CLINIC_PERMISSIONS.EDIT_INFO]}>
-                <ClinicProfilePage />
-              </RequireClinicPermission>
-            ),
-          },
-          {
-            path: "payments",
-            element: (
-              <RequireClinicPermission permissions={[CLINIC_PERMISSIONS.CONFIGURE_PAYMENT]}>
-                <ClinicPaymentSettingsPage />
-              </RequireClinicPermission>
-            ),
-          },
-          {
-            path: "feedback",
-            element: <WebsiteFeedbackPage />,
-          },
-        ],
-      },
-
-      {
-        path: "dashboard/admin",
-        element: (
-          <RequireAuth>
-            <AdminDashboardLayout />
-          </RequireAuth>
-        ),
-
-        children: [
-          {
-            index: true,
-            element: <AdminDashboardPage />,
-          },
-          {
-            path: "ai",
-            element: <AdminAiPage />,
-          },
-          {
-            path: "behavior",
-            element: <AdminUserBehaviorPage />,
-          },
-          {
-            path: "synthetic-activity",
-            element: <Navigate to="/dashboard/admin/behavior" replace />,
-          },
-          {
-            path: "chat-subscriptions",
-            element: <AdminChatSubscriptionsPage />,
-          },
-          {
-            path: "chat-vouchers",
-            element: <AdminChatVouchersPage />,
-          },
-          {
-            path: "cta-report",
-            element: <AdminCtaReportPage />,
-          },
-          {
-            path: "feedback",
-            element: <AdminWebsiteFeedbackPage />,
-          },
-          {
-            path: "clinics",
-            element: <AdminClinicsPage />,
-          },
-          {
-            path: "users",
-            element: <AdminUsersPage />,
-          },
-          {
-            path: "roles",
-            element: <AdminRolesPage />,
-          },
-          {
-            path: "alerts",
-            element: <AdminAlertsPage />,
-          },
-          {
-            path: "audit-logs",
-            element: <AdminAuditLogsPage />,
-          },
-          {
-            path: "settings",
-            element: <AdminSettingsPage />,
-          },
-          {
-            path: "profile",
-            element: <AdminProfilePage />,
-          },
-        ],
-      },
-
-      {
-        path: "*",
-        element: <NotFoundPage />,
-      },
+      ...publicRoutes,
+      { element: <RequireAuth />, children: signedInRoutes },
+      { path: "*", element: <NotFoundPage /> },
     ],
   },
 ])

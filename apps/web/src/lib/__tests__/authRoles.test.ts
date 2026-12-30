@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { resolvePreferredRole, getDashboardPathForRole, AUTH_ROLES } from '@/lib/authRoles'
+import { resolvePreferredRole, getDashboardPathForRole, AUTH_ROLES, getPathAfterSignIn } from '@/lib/authRoles'
 
 describe('resolvePreferredRole', () => {
   it('returns Admin when roles include admin (case-insensitive)', () => {
@@ -50,5 +50,24 @@ describe('getDashboardPathForRole', () => {
 
   it('defaults to /dashboard/owner for undefined', () => {
     expect(getDashboardPathForRole(undefined)).toBe('/dashboard/owner')
+  })
+})
+
+describe('getPathAfterSignIn', () => {
+  const owner = { isProfileCompleted: true, activeRole: 'Owner', roles: ['Owner'] }
+
+  it('opens the dashboard of the role', () => {
+    expect(getPathAfterSignIn(owner)).toBe('/dashboard/owner')
+    expect(getPathAfterSignIn({ ...owner, roles: ['Owner', 'Admin'] })).toBe('/dashboard/admin')
+  })
+
+  it('asks for the profile first when it is not complete', () => {
+    expect(getPathAfterSignIn({ ...owner, isProfileCompleted: false })).toBe('/complete-profile')
+  })
+
+  it('asks for a password first and remembers where to go afterwards', () => {
+    expect(getPathAfterSignIn({ ...owner, requiresPasswordSetup: true })).toBe('/set-password?next=%2Fdashboard%2Fowner')
+    expect(getPathAfterSignIn({ ...owner, isProfileCompleted: false, requiresPasswordSetup: true }))
+      .toBe('/set-password?next=%2Fcomplete-profile')
   })
 })

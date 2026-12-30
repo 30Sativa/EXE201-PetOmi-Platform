@@ -1,6 +1,6 @@
 import { AlertTriangle, Layers, ShieldCheck, Users } from "lucide-react"
 
-import { useInView } from "@/hooks"
+import { useInView } from "@/hooks/useInView"
 import AnimatedStat from "./AnimatedStat"
 
 interface StatItemFull {
@@ -20,7 +20,7 @@ export default function TrustedStats() {
   const { ref, inView } = useInView({ threshold: 0.2 })
 
   return (
-    <section ref={ref as React.RefObject<HTMLElement>} className="bg-white/55 py-14">
+    <section ref={ref} className="bg-white/55 py-14">
       <div className={`mx-auto grid w-[calc(100%_-_24px)] max-w-[1200px] gap-8 transition-all duration-500 md:grid-cols-[0.9fr_1.4fr] md:items-center ${inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-po-text-subtle">Niềm tin vận hành</p>

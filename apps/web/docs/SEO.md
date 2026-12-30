@@ -1,125 +1,63 @@
-# SEO cho PetOmi (apps/web)
+# SEO của PetOmi Web
 
-Tài liệu này mô tả phần SEO đã được thiết lập cho frontend PetOmi và các việc cần làm tiếp theo.
+PetOmi là ứng dụng một trang (Vite, React 19) chạy trên Vercel tại **https://www.petomi.cloud**. Trình duyệt dựng nội dung bằng JavaScript, nên các trang công khai cần thêm thẻ meta riêng và bản HTML ghi sẵn cho công cụ tìm kiếm và mạng xã hội.
 
-PetOmi là một **SPA (Vite + React 19)** deploy trên Vercel. SPA render bằng JavaScript phía client, nên cần thiết lập thêm để công cụ tìm kiếm và mạng xã hội đọc được nội dung. Toàn bộ cấu hình dùng domain **https://www.petomi.cloud**.
+## Thẻ meta của từng trang
 
----
+- `src/components/common/Seo.tsx` đặt `<title>`, mô tả, `robots`, `canonical`, Open Graph, Twitter Card và JSON-LD. React 19 tự đưa các thẻ này lên `<head>`, không cần thư viện ngoài.
+- `src/config/seo.ts` giữ `SITE_URL`, tên thương hiệu, mô tả và ảnh chia sẻ mặc định. Đổi domain thì sửa ở đây, trong `index.html`, `public/robots.txt` và `public/sitemap.xml`.
+- `src/config/structuredData.ts` giữ các schema JSON-LD: `Organization`, `WebSite`, `SoftwareApplication`, `FAQPage`, `Blog` và `Article`.
+- `index.html` có thẻ mặc định cho công cụ không chạy JavaScript. `removeFallbackMetadata()` trong `src/lib/startup.ts` xóa chúng khi ứng dụng khởi động, để mỗi thẻ chỉ có một bản. Biểu tượng của trang là `public/logo.jpg`.
 
-## 1. Những gì đã được thêm
-
-### Component quản lý meta theo từng trang
-
-- `src/components/common/Seo.tsx` — component đặt `<title>`, `<meta description>`, `robots`, `canonical`, Open Graph, Twitter Card và JSON-LD cho từng trang. Tận dụng cơ chế *hoist metadata* sẵn có của React 19 (các thẻ render trong component được React tự đưa lên `<head>`), nên **không cần thư viện ngoài** như react-helmet.
-- `src/config/seo.ts` — cấu hình dùng chung: `SITE_URL`, tên thương hiệu, mô tả mặc định, ảnh chia sẻ, hàm tạo title/URL tuyệt đối. **Đổi domain ở đây nếu cần.**
-- `src/config/structuredData.ts` — các schema JSON-LD: `Organization`, `WebSite`, `SoftwareApplication`, và hàm dựng `FAQPage` từ danh sách câu hỏi.
-
-### Meta đã gắn vào từng trang
-
-| Trang | Route | Index? | Ghi chú |
+| Trang | Đường dẫn | Cho index | Ghi chú |
 |---|---|---|---|
-| Landing | `/` | ✅ | Title + description riêng; JSON-LD Organization/WebSite/Software/FAQ |
-| Cho phòng khám | `/for-clinics` | ✅ | Title + description riêng |
-| Đăng nhập | `/login` | ✅ | Meta theo mode |
-| Đăng ký | `/register` | ✅ | Meta theo mode |
-| Quên mật khẩu | `/forgot-password` | ⛔ noindex | |
-| Dashboard (owner/clinic/admin) | `/dashboard/*` | ⛔ noindex | Đặt ở 3 layout, bao trùm mọi trang con |
-| 404 | `*` | ⛔ noindex | |
+| Trang chủ | `/` | Có | JSON-LD Organization, WebSite, SoftwareApplication, FAQPage |
+| Cho phòng khám | `/for-clinics` | Có | |
+| Cẩm nang | `/blog` | Có | JSON-LD Blog |
+| Bài viết | `/blog/:slug` | Có | JSON-LD Article |
+| Đăng nhập, đăng ký | `/login`, `/register` | Có | |
+| Mật khẩu, xác minh email, hoàn thiện hồ sơ, đăng nhập Google | `/forgot-password`, `/reset-password`, `/set-password`, `/verify-email`, `/complete-profile`, `/auth/callback` | Không | |
+| Khu quản lý | `/dashboard/*` | Không | Đặt một lần trong `DashboardShell` |
+| Không tìm thấy | `*` | Không | |
 
-### Tệp tĩnh
-
-- `public/robots.txt` — cho phép index trang công khai, chặn `/dashboard` và các route luồng xác thực; khai báo sitemap.
-- `public/sitemap.xml` — liệt kê 4 URL công khai với độ ưu tiên.
-
-### index.html
-
-Đã bổ sung `lang="vi"`, meta description mặc định, `theme-color`, Open Graph/Twitter mặc định, canonical và sửa favicon trỏ về `favicon.svg` (trước đây trỏ nhầm vào `image.png` 359 KB). Đây là phần fallback hiển thị khi React chưa kịp render.
-
-### Prerender cho bot
-
-- `scripts/prerender.mjs` — sau khi `vite build`, script dùng headless Chrome render trước các trang public và ghi HTML tĩnh đầy đủ vào `dist/`. Bot đọc được nội dung ngay; người dùng vẫn nhận SPA bình thường.
-  - **Trên Vercel** (serverless): tự dùng `puppeteer-core` + `@sparticuz/chromium` (Chromium nén sẵn, đã gói đủ thư viện hệ thống — tránh lỗi `libnspr4.so` khi dùng puppeteer thường).
-  - **Ở local**: dùng `puppeteer` thường (tự tải Chromium đầy đủ).
-  - Script tự phát hiện môi trường qua biến `VERCEL`/`AWS_REGION`.
-- Script trong `package.json`:
-  - `npm run build` — build SPA như cũ (không đổi).
-  - `npm run build:prerender` — build rồi prerender (cần `puppeteer`).
-  - `npm run prerender` — chỉ chạy prerender trên `dist/` có sẵn.
-- `puppeteer` đã được thêm vào `devDependencies`. Nếu chưa cài, script tự bỏ qua mà không làm hỏng build.
-
----
-
-## 2. Cần làm tiếp (theo thứ tự ưu tiên)
-
-1. **Cài dependency mới và build thử** trên máy (Windows):
-
-   ```bash
-   cd apps/web
-   npm install
-   npm run build          # kiểm tra SPA build sạch
-   npm run build:prerender # nếu muốn bật prerender (sẽ tải Chromium lần đầu)
-   ```
-
-   > Lưu ý: phần thay đổi đã được kiểm tra ở mức cú pháp/cấu trúc, nhưng `npm run build` **chưa chạy được trong môi trường tạo bản vá này** (thiếu native binary của rolldown cho Linux). Hãy chạy build trên máy bạn để xác nhận xanh trước khi deploy.
-
-2. **Bật prerender khi deploy Vercel** (đã chọn bật):
-   - Vào project web trên Vercel → **Settings → Build & Development Settings → Build Command**, bật Override và đổi thành:
-
-     ```
-     npm run build:prerender
-     ```
-
-   - `vercel.json` đã được cấu hình `cleanUrls: true` và rewrite có loại trừ, để các trang đã prerender (`for-clinics`, `login`, `register`) và file tĩnh (`robots.txt`, `sitemap.xml`, ảnh) được phục vụ trực tiếp thay vì bị đẩy về `index.html`. Các route SPA còn lại (vd `/dashboard/...`) vẫn fallback về `index.html` như cũ.
-   - Root Directory của project trên Vercel phải là `apps/web` (giữ nguyên như hiện tại).
-   - Lần build đầu sẽ lâu hơn vì Vercel tải Chromium cho puppeteer.
-
-3. **Google Search Console**: thêm property `https://www.petomi.cloud`, xác minh sở hữu, gửi `sitemap.xml`. Theo dõi phần Coverage và Enhancements (FAQ rich result).
-
-4. **Ảnh OG riêng** (1200×630): hiện đang dùng `hero-pets-new.png`. Nên tạo một ảnh OG có logo + slogan để link chia sẻ trên Facebook/Zalo đẹp hơn, rồi cập nhật `DEFAULT_OG_IMAGE` trong `src/config/seo.ts`.
-
-5. **Liên kết mạng xã hội**: điền mảng `sameAs` trong `organizationSchema` (`src/config/structuredData.ts`) khi có Facebook/Instagram/Zalo OA — giúp Google liên kết thương hiệu.
-
-6. **Nội dung**: trang chủ tiếng Việt đã có heading rõ ràng. Cân nhắc thêm trang nội dung (blog/cẩm nang chăm sóc thú cưng) để có thêm từ khóa và backlink tự nhiên — đây là yếu tố tăng trưởng SEO dài hạn lớn nhất cho sản phẩm dạng này.
-
----
-
-## 2b. Blog / Cẩm nang (đã thêm)
-
-Đã dựng sẵn khu blog để tăng từ khóa và SEO dài hạn:
-
-- `src/types/blog.types.ts` — kiểu dữ liệu bài viết.
-- `src/config/blogPosts.ts` — **nội dung các bài** (hiện có 3 bài mẫu). Đây là nơi thêm/sửa bài.
-- `src/pages/BlogListPage.tsx` — trang danh sách `/blog`.
-- `src/pages/BlogPostPage.tsx` — trang chi tiết `/blog/:slug`, có JSON-LD `Article`, CTA về đăng ký, khuyến cáo y tế, bài liên quan.
-- Link "Cẩm nang" đã thêm vào Navbar (cả mobile) và Footer.
-
-### Cách thêm một bài blog mới
-
-1. Mở `src/config/blogPosts.ts`, copy một object trong mảng `blogPosts` và sửa: `slug` (duy nhất, không dấu, nối bằng `-`), `title`, `description`, `date`, `tags`, `cover`, và `content`.
-2. `content` là mảng block: `heading`, `paragraph`, `list` (mảng `items`), `callout`.
-3. Thêm URL bài vào `public/sitemap.xml`.
-4. Thêm route bài vào `scripts/prerender.mjs` (mảng `ROUTES`) với `expectTitle` = `"<title bài> | PetOmi"` để bài được prerender cho bot.
-5. Build + deploy. Sau đó vào Search Console → URL Inspection → Request Indexing cho URL bài mới.
-
-> Lưu ý: nội dung y tế thú cưng nên được người có chuyên môn review trước khi xuất bản rộng rãi.
-
-## 3. Cách dùng component Seo cho trang mới
+Cách dùng cho trang mới:
 
 ```tsx
-import Seo from "@/components/common/Seo"
-
-export default function MyPage() {
-  return (
-    <main>
-      <Seo
-        title="Tiêu đề trang"          // sẽ thành "Tiêu đề trang | PetOmi"
-        description="Mô tả 150-160 ký tự."
-        path="/duong-dan"             // dùng cho canonical + OG url
-        // noindex                    // bật cho trang không muốn Google index
-        // jsonLd={[...]}             // structured data nếu có
-      />
-      {/* ... */}
-    </main>
-  )
-}
+<Seo
+  title="Tiêu đề trang"             // thành "Tiêu đề trang | PetOmi"
+  description="Mô tả 150-160 ký tự."
+  path="/duong-dan"                 // cho canonical và Open Graph
+  // noindex                        // trang không đưa lên Google
+  // jsonLd={...}                   // dữ liệu có cấu trúc
+/>
 ```
+
+## Tệp tĩnh
+
+- `public/robots.txt` chặn `/dashboard` và các đường dẫn đăng nhập, khai báo sitemap.
+- `public/sitemap.xml` liệt kê 13 địa chỉ: trang chủ, `/for-clinics`, `/blog`, 8 bài viết, `/register`, `/login`.
+- `public/google50c212d5258a7fbd.html` xác minh quyền sở hữu với Google Search Console. Không xóa.
+
+## Prerender
+
+`scripts/prerender.mjs` mở 13 đường dẫn công khai bằng Chrome không giao diện và ghi HTML đầy đủ vào `dist/`.
+
+- `npm run build` **không** prerender. `npm run build:prerender` build rồi prerender, `npm run prerender` chỉ chạy trên `dist/` có sẵn.
+- Trên Vercel script dùng `puppeteer-core` với `@sparticuz/chromium`, ở máy dùng `puppeteer`. Thiếu trình duyệt thì script bỏ qua và build vẫn thành công, nên hãy xem log.
+- Muốn dùng khi triển khai, đặt Build Command của dự án trên Vercel thành `npm run build:prerender`.
+- `vercel.json` chỉ có một rewrite: mọi đường dẫn ngoài `assets/` về `index.html`. Sau khi triển khai, xem mã nguồn của `/for-clinics` để chắc chắn Vercel trả về bản ghi sẵn chứ không phải trang chủ.
+
+## Thêm một bài viết
+
+1. Thêm một mục vào `src/config/blogPosts.ts`: `slug` không trùng, không dấu, nối bằng `-`; `title`, `description`, `date`, `tags`, `cover` và `content`. `content` gồm các khối `heading`, `paragraph`, `list`, `callout`.
+2. Thêm địa chỉ của bài vào `public/sitemap.xml`.
+3. Thêm đường dẫn vào `ROUTES` trong `scripts/prerender.mjs`, với `expectTitle` là `"<tiêu đề> | PetOmi"`.
+4. Sau khi triển khai, yêu cầu lập chỉ mục trong Search Console.
+
+Nội dung y tế nên được người có chuyên môn đọc lại trước khi đăng.
+
+## Có thể làm thêm
+
+- Ảnh chia sẻ riêng 1200×630 có logo thay cho `hero-pets-new.png`, đặt trong `DEFAULT_OG_IMAGE` của `src/config/seo.ts` và trong `index.html`.
+- Điền `sameAs` trong `organizationSchema` khi có trang Facebook, Instagram hoặc Zalo OA.
+- Theo dõi mục Trang và Kết quả nhiều định dạng trong Search Console.

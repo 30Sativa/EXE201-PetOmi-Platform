@@ -41,14 +41,6 @@ export interface CreateGuestWalkInIntakeRequest {
   notes?: string | null
 }
 
-export interface GuestWalkInIntakeResponse {
-  temporaryOwnerUserId: string
-  temporaryOwnerEmail: string
-  petId: string
-  appointmentId: string
-  appointment: AppointmentResponse
-}
-
 export interface AppointmentListItemResponse {
   appointmentId: string
   clinicId: string
@@ -89,7 +81,6 @@ export interface BookAppointmentRequest {
   serviceId?: string
   appointmentDate: string
   startTime: string
-  endTime: string
   appointmentType: string
   notes?: string
 }
@@ -102,11 +93,4 @@ export interface RescheduleAppointmentRequest {
   newDate: string
   newStartTime: string
   newEndTime: string
-  reason?: string
-}
-
-// Clinic info attached to appointment
-export interface AppointmentWithClinic extends AppointmentListItemResponse {
-  clinicName: string
-  clinicAddress: string
 }

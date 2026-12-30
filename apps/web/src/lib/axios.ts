@@ -1,99 +1,49 @@
-import axios from "axios"
+import axios, { type AxiosResponse } from "axios"
 
-import { decodeJwt, tokenStorage } from "./tokenStorage"
+import { API_BASE_URL } from "./apiConfig"
+import { withUtcTimes } from "./apiDates"
+import { renewSession } from "./session"
+import { tokenStorage } from "./tokenStorage"
 
-export const AUTH_EVENTS = {
-  TOKEN_REFRESHED: "auth:tokenRefreshed",
-  LOGOUT: "auth:logout",
-} as const
+declare module "axios" {
+  interface InternalAxiosRequestConfig {
+    isRetry?: boolean
+  }
+}
 
-const baseURL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:5273/api"
+/** For signing in and for account links from an email: a refusal is an answer to the user, not an expired session. */
+export const publicApi = axios.create({ baseURL: API_BASE_URL, withCredentials: true })
 
-export const api = axios.create({
-  baseURL,
-  withCredentials: true,
-})
+export const api = axios.create({ baseURL: API_BASE_URL, withCredentials: true })
+
+function readUtcTimes(response: AxiosResponse) {
+  response.data = withUtcTimes(response.data)
+  return response
+}
+
+publicApi.interceptors.response.use(readUtcTimes)
 
 api.interceptors.request.use((config) => {
   const token = tokenStorage.getAccessToken()
-
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`
-  }
+  if (token) config.headers.Authorization = `Bearer ${token}`
 
   return config
 })
 
-api.interceptors.response.use(
-  (response) => response,
-  async (error) => {
-    const originalRequest = error.config
+api.interceptors.response.use(readUtcTimes, async (error) => {
+  const request = error.config
+  if (error.response?.status !== 401 || !request || request.isRetry) throw error
 
-    if (error.response?.status === 401 && originalRequest && !originalRequest._retry) {
-      originalRequest._retry = true
+  try {
+    await renewSession(sentToken(request.headers.Authorization))
+  } catch {
+    throw error
+  }
 
-      try {
-        const refreshToken = tokenStorage.getRefreshToken()
+  request.isRetry = true
+  return api(request)
+})
 
-        if (!refreshToken) {
-          tokenStorage.clearTokens()
-          window.dispatchEvent(new CustomEvent(AUTH_EVENTS.LOGOUT))
-          window.location.href = "/auth"
-          return Promise.reject(error)
-        }
-
-        const response = await axios.post(`${baseURL}/auth/refresh-token`, {
-          refreshToken,
-        })
-
-        const data = response.data?.data ?? response.data
-
-        const accessToken = data?.accessToken
-        const newRefreshToken = data?.refreshToken
-
-        if (!accessToken) {
-          tokenStorage.clearTokens()
-          window.dispatchEvent(new CustomEvent(AUTH_EVENTS.LOGOUT))
-          window.location.href = "/auth"
-          return Promise.reject(error)
-        }
-
-        tokenStorage.setAccessToken(accessToken)
-
-        if (newRefreshToken) {
-          tokenStorage.setRefreshToken(newRefreshToken)
-        }
-
-        originalRequest.headers.Authorization = `Bearer ${accessToken}`
-
-        const refreshedPayload = decodeJwt(accessToken)
-
-        window.dispatchEvent(
-          new CustomEvent(AUTH_EVENTS.TOKEN_REFRESHED, {
-            detail: {
-              accessToken,
-              refreshToken: newRefreshToken,
-              userId:
-                refreshedPayload?.sub ??
-                refreshedPayload?.nameid ??
-                refreshedPayload?.nameidentifier ??
-                "",
-              email: refreshedPayload?.email ?? "",
-              activeRole: data?.activeRole ?? refreshedPayload?.activeRole ?? "",
-              roles: Array.isArray(data?.roles) ? data.roles : [],
-            },
-          })
-        )
-
-        return api(originalRequest)
-      } catch {
-        tokenStorage.clearTokens()
-        window.dispatchEvent(new CustomEvent(AUTH_EVENTS.LOGOUT))
-        window.location.href = "/auth"
-        return Promise.reject(error)
-      }
-    }
-
-    return Promise.reject(error)
-  },
-)
+function sentToken(authorization: unknown) {
+  return typeof authorization === "string" ? authorization.replace(/^Bearer /, "") : null
+}

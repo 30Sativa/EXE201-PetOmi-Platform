@@ -1,8 +1,8 @@
 import { HeartPulse, PawPrint, ShieldPlus, Sparkles } from "lucide-react"
 import { Link } from "react-router-dom"
 
-import { useInView } from "@/hooks"
-import { TiltCard } from "./motion-primitives"
+import TiltCard from "@/components/landing/TiltCard"
+import { useInView } from "@/hooks/useInView"
 
 interface ServiceItem {
   title: string
@@ -42,7 +42,7 @@ export default function Services() {
   const { ref, inView } = useInView({ threshold: 0.1 })
 
   return (
-    <section ref={ref as React.RefObject<HTMLElement>} id="services" className="py-20 md:py-24">
+    <section ref={ref} id="services" className="py-20 md:py-24">
       <div className="mx-auto w-[calc(100%_-_24px)] max-w-[1200px]">
         <div id="clinic" className="relative -top-24" aria-hidden="true" />
         <div className="grid gap-5 md:grid-cols-[0.9fr_0.7fr] md:items-end md:justify-between">

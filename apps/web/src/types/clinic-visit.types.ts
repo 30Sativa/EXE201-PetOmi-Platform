@@ -48,15 +48,6 @@ export interface AddPrescriptionItemRequest {
   inventoryItemId?: string | null
 }
 
-export interface UpdatePrescriptionItemRequest {
-  medicationName?: string | null
-  dosage?: string | null
-  frequency?: string | null
-  durationDays?: number | null
-  instructions?: string | null
-  inventoryItemId?: string | null
-}
-
 export interface PrescriptionItemResponse {
   id: string
   examinationId: string

@@ -1,192 +1,151 @@
-import { useMemo, useState } from "react"
+import { useState } from "react"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useMutation } from "@tanstack/react-query"
+import { Controller, useForm } from "react-hook-form"
+import { useNavigate } from "react-router-dom"
+import { toast } from "sonner"
+
+import AuthCard from "@/components/auth/AuthCard"
+import AuthSubmitButton from "@/components/auth/AuthSubmitButton"
+import Seo from "@/components/common/Seo"
+import { SelectField, TextField } from "@/components/ui/fields"
+import FormStatusMessage from "@/components/ui/FormStatusMessage"
 import ImageUploadField from "@/components/ui/ImageUploadField"
-import { useCompleteProfileForm } from "@/hooks"
+import { getErrorMessage } from "@/lib/apiError"
 import { getVietnamCity, VIETNAM_CITY_OPTIONS } from "@/lib/vietnamAddress"
+import { CompleteProfileSchema, type CompleteProfileForm } from "@/schemas/profile.schema"
+import { completeProfileApi } from "@/services/profile.service"
+
+const GENDERS = [
+  { value: "Male", label: "Nam" },
+  { value: "Female", label: "Nữ" },
+  { value: "Other", label: "Khác" },
+]
 
 export default function CompleteProfilePage() {
-  const { register, handleSubmit, errors, isSubmitting, status, message, onSubmit } = useCompleteProfileForm()
-  const [avatarUrl, setAvatarUrl] = useState("")
+  const navigate = useNavigate()
+  const {
+    control,
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<CompleteProfileForm>({
+    resolver: zodResolver(CompleteProfileSchema),
+    defaultValues: { fullName: "", phone: "", dateOfBirth: "" },
+  })
+  const [avatar, setAvatar] = useState({ url: "", publicId: "" })
   const [isAvatarUploading, setIsAvatarUploading] = useState(false)
-  const [selectedCity, setSelectedCity] = useState("")
-  const [selectedWard, setSelectedWard] = useState("")
-  const currentCity = useMemo(() => getVietnamCity(selectedCity), [selectedCity])
-  const composedAddress = [
-    currentCity?.wards.find((ward) => ward.value === selectedWard)?.label,
-    currentCity?.label,
-  ].filter(Boolean).join(", ")
-  const isSaving = isSubmitting || isAvatarUploading
+  const [cityCode, setCityCode] = useState("")
+  const [wardCode, setWardCode] = useState("")
+  const city = getVietnamCity(cityCode)
+  const ward = city?.wards.find(({ value }) => value === wardCode)
+
+  const completeProfile = useMutation({
+    mutationFn: (values: CompleteProfileForm) =>
+      completeProfileApi({
+        ...values,
+        dateOfBirth: values.dateOfBirth || undefined,
+        address: [ward?.label, city?.label].filter(Boolean).join(", ") || undefined,
+        avatarUrl: avatar.url || undefined,
+        avatarCloudinaryPublicId: avatar.publicId || undefined,
+      }),
+    onSuccess: () => {
+      toast.success("Hoàn thiện hồ sơ thành công!")
+      navigate("/dashboard")
+    },
+  })
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-8">
-      <div className="w-full max-w-lg rounded-2xl bg-white p-8 shadow-xl">
-        <div className="mb-6 text-center">
-          <h1 className="mb-2 text-2xl font-extrabold text-po-text">Hoàn thiện hồ sơ</h1>
-          <p className="text-sm text-po-text-subtle">
-            Vui lòng điền thông tin cá nhân để hoàn tất đăng ký.
-          </p>
-        </div>
-
-        <form
-          className="grid gap-5"
-          onSubmit={handleSubmit((data) =>
-            onSubmit({ ...data, address: composedAddress || undefined }, avatarUrl)
-          )}
-        >
-          <div className="grid gap-2">
-            <label htmlFor="fullName" className="text-sm font-extrabold text-po-text">
-              Họ tên <span className="text-po-danger">*</span>
-            </label>
-            <input
-              id="fullName"
-              type="text"
-              placeholder="Nguyễn Văn A"
-              className="h-12 w-full rounded-lg border border-po-border bg-white px-4 text-[15px] text-po-text transition focus:border-po-primary"
-              {...register("fullName")}
-            />
-            {errors.fullName?.message && (
-              <p className="text-sm font-semibold text-po-danger">{errors.fullName.message}</p>
-            )}
-          </div>
-
-          <div className="grid gap-2">
-            <label htmlFor="phone" className="text-sm font-extrabold text-po-text">
-              Số điện thoại <span className="text-po-danger">*</span>
-            </label>
-            <input
-              id="phone"
-              type="tel"
-              placeholder="0912345678"
-              className="h-12 w-full rounded-lg border border-po-border bg-white px-4 text-[15px] text-po-text transition focus:border-po-primary"
-              {...register("phone")}
-            />
-            {errors.phone?.message && (
-              <p className="text-sm font-semibold text-po-danger">{errors.phone.message}</p>
-            )}
-          </div>
-
-          <div className="grid gap-2">
-            <label htmlFor="gender" className="text-sm font-extrabold text-po-text">
-              Giới tính <span className="text-po-danger">*</span>
-            </label>
-            <select
-              id="gender"
-              className="h-12 w-full rounded-lg border border-po-border bg-white px-4 text-[15px] text-po-text transition focus:border-po-primary"
-              {...register("gender")}
-            >
-              <option value="">Chọn giới tính</option>
-              <option value="Male">Nam</option>
-              <option value="Female">Nữ</option>
-              <option value="Other">Khác</option>
-            </select>
-            {errors.gender?.message && (
-              <p className="text-sm font-semibold text-po-danger">{errors.gender.message}</p>
-            )}
-          </div>
-
-          <div className="grid gap-2">
-            <label htmlFor="dateOfBirth" className="text-sm font-extrabold text-po-text">
-              Ngày sinh
-            </label>
-            <input
-              id="dateOfBirth"
-              type="date"
-              className="h-12 w-full rounded-lg border border-po-border bg-white px-4 text-[15px] text-po-text transition focus:border-po-primary"
-              {...register("dateOfBirth")}
-            />
-            {errors.dateOfBirth?.message && (
-              <p className="text-sm font-semibold text-po-danger">{errors.dateOfBirth.message}</p>
-            )}
-          </div>
-
-          <div className="grid gap-2">
-            <label htmlFor="city" className="text-sm font-extrabold text-po-text">
-              Tỉnh / thành phố
-            </label>
-            <select
-              id="city"
-              value={selectedCity}
-              onChange={(event) => {
-                setSelectedCity(event.target.value)
-                setSelectedWard("")
-              }}
-              disabled={isSaving}
-              className="h-12 w-full rounded-lg border border-po-border bg-white px-4 text-[15px] text-po-text transition focus:border-po-primary disabled:bg-po-surface-muted disabled:text-po-text-subtle"
-            >
-              <option value="">Chọn tỉnh / thành phố</option>
-              {VIETNAM_CITY_OPTIONS.map((city) => (
-                <option key={city.value} value={city.value}>
-                  {city.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="grid gap-2">
-            <label htmlFor="ward" className="text-sm font-extrabold text-po-text">
-              Phường / xã
-            </label>
-            <select
-              id="ward"
-              value={selectedWard}
-              onChange={(event) => setSelectedWard(event.target.value)}
-              disabled={isSaving || !currentCity}
-              className="h-12 w-full rounded-lg border border-po-border bg-white px-4 text-[15px] text-po-text transition focus:border-po-primary disabled:bg-po-surface-muted disabled:text-po-text-subtle"
-            >
-              <option value="">Chọn phường / xã</option>
-              {currentCity?.wards.map((ward) => (
-                <option key={ward.value} value={ward.value}>
-                  {ward.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="hidden">
-            <label htmlFor="address" className="text-sm font-extrabold text-po-text">
-              Địa chỉ
-            </label>
-            <input
-              id="address"
-              type="text"
-              placeholder="123 Đường ABC, Phường Bến Nghé, TP. Hồ Chí Minh"
-              className="h-12 w-full rounded-lg border border-po-border bg-white px-4 text-[15px] text-po-text transition focus:border-po-primary"
-              {...register("address")}
-            />
-            {errors.address?.message && (
-              <p className="text-sm font-semibold text-po-danger">{errors.address.message}</p>
-            )}
-          </div>
-
-          <ImageUploadField
-            label="Ảnh đại diện"
-            value={avatarUrl}
-            onChange={setAvatarUrl}
-            imageType="user_avatar"
-            disabled={isSaving}
-            onUploadStateChange={setIsAvatarUploading}
-          />
-
-          {message && (
-            <p
-              className={`rounded-lg px-3 py-2 text-sm font-bold ${
-                status === "success"
-                  ? "bg-po-success-soft text-po-success"
-                  : "bg-po-danger-soft text-po-danger"
-              }`}
-            >
-              {message}
-            </p>
-          )}
-
-          <button
-            className="h-12 w-full rounded-lg bg-po-primary text-[15px] font-extrabold text-white shadow-lg shadow-teal-900/10 transition hover:-translate-y-0.5 hover:bg-po-primary-hover hover:shadow-xl disabled:translate-y-0 disabled:opacity-60"
-            type="submit"
-            disabled={isSaving}
-          >
-            {isSubmitting ? "Đang lưu..." : "Hoàn tất hồ sơ"}
-          </button>
-        </form>
+    <AuthCard>
+      <Seo title="Hoàn thiện hồ sơ" path="/complete-profile" noindex />
+      <div className="mb-6 text-center">
+        <h1 className="text-2xl font-extrabold text-po-text">Hoàn thiện hồ sơ</h1>
+        <p className="mt-2 text-sm text-po-text-subtle">Vui lòng điền thông tin cá nhân để hoàn tất đăng ký.</p>
       </div>
-    </div>
+
+      <form
+        noValidate
+        className="grid gap-5"
+        onSubmit={handleSubmit((values) => completeProfile.mutate(values))}
+      >
+        <TextField
+          label="Họ tên"
+          required
+          autoComplete="name"
+          placeholder="Nguyễn Văn A"
+          error={errors.fullName?.message}
+          {...register("fullName")}
+        />
+        <TextField
+          label="Số điện thoại"
+          required
+          type="tel"
+          autoComplete="tel"
+          placeholder="0912345678"
+          error={errors.phone?.message}
+          {...register("phone")}
+        />
+        <Controller
+          control={control}
+          name="gender"
+          render={({ field }) => (
+            <SelectField
+              label="Giới tính"
+              required
+              name={field.name}
+              ref={field.ref}
+              value={field.value ?? ""}
+              onValueChange={field.onChange}
+              onBlur={field.onBlur}
+              options={GENDERS}
+              placeholder="Chọn giới tính"
+              error={errors.gender?.message}
+            />
+          )}
+        />
+        <TextField label="Ngày sinh" type="date" error={errors.dateOfBirth?.message} {...register("dateOfBirth")} />
+        <SelectField
+          label="Tỉnh / thành phố"
+          value={cityCode}
+          onValueChange={(code) => {
+            setCityCode(code)
+            setWardCode("")
+          }}
+          options={VIETNAM_CITY_OPTIONS}
+          placeholder="Chọn tỉnh / thành phố"
+        />
+        <SelectField
+          label="Phường / xã"
+          value={wardCode}
+          onValueChange={setWardCode}
+          options={city?.wards ?? []}
+          placeholder="Chọn phường / xã"
+          disabled={!city}
+        />
+        <ImageUploadField
+          label="Ảnh đại diện"
+          value={avatar.url}
+          onChange={(url) => setAvatar({ url, publicId: "" })}
+          onUploadComplete={({ secureUrl, publicId }) => setAvatar({ url: secureUrl, publicId })}
+          imageType="user_avatar"
+          disabled={completeProfile.isPending || isAvatarUploading}
+          onUploadStateChange={setIsAvatarUploading}
+        />
+
+        {completeProfile.isError ? (
+          <FormStatusMessage
+            status="error"
+            title="Chưa thể lưu hồ sơ"
+            message={getErrorMessage(completeProfile.error, "Có lỗi xảy ra. Vui lòng thử lại.")}
+          />
+        ) : null}
+
+        <AuthSubmitButton
+          label="Hoàn tất hồ sơ"
+          busyLabel={isAvatarUploading ? "Đang tải ảnh lên..." : "Đang lưu..."}
+          isBusy={completeProfile.isPending || isAvatarUploading}
+        />
+      </form>
+    </AuthCard>
   )
 }

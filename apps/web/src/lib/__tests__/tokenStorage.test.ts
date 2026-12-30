@@ -32,25 +32,31 @@ describe('tokenStorage', () => {
     expect(tokenStorage.getRefreshToken()).toBe('test-refresh-token')
   })
 
-  it('hasValidToken returns false when no token', () => {
-    expect(tokenStorage.hasValidToken()).toBe(false)
+  it('hasSession is false when no token', () => {
+    expect(tokenStorage.hasSession()).toBe(false)
   })
 
-  it('hasValidToken returns true for a valid non-expired JWT', () => {
+  it('hasSession is true for a valid non-expired JWT', () => {
     const futureExp = Math.floor(Date.now() / 1000) + 3600
     tokenStorage.setAccessToken(makeJwt({ sub: 'u1', exp: futureExp }))
-    expect(tokenStorage.hasValidToken()).toBe(true)
+    expect(tokenStorage.hasSession()).toBe(true)
   })
 
-  it('hasValidToken returns false for an expired JWT', () => {
+  it('hasSession is false for an expired JWT without a refresh token', () => {
     const pastExp = Math.floor(Date.now() / 1000) - 1
     tokenStorage.setAccessToken(makeJwt({ sub: 'u1', exp: pastExp }))
-    expect(tokenStorage.hasValidToken()).toBe(false)
+    expect(tokenStorage.hasSession()).toBe(false)
   })
 
-  it('hasValidToken returns false for a non-JWT string', () => {
+  it('hasSession is true with a refresh token, however old the access token is', () => {
+    tokenStorage.setAccessToken(makeJwt({ exp: Math.floor(Date.now() / 1000) - 3600 }))
+    tokenStorage.setRefreshToken('refresh')
+    expect(tokenStorage.hasSession()).toBe(true)
+  })
+
+  it('hasSession is false for a non-JWT string', () => {
     tokenStorage.setAccessToken('not-a-real-jwt')
-    expect(tokenStorage.hasValidToken()).toBe(false)
+    expect(tokenStorage.hasSession()).toBe(false)
   })
 
   it('clearTokens removes both tokens', () => {
@@ -62,11 +68,11 @@ describe('tokenStorage', () => {
     expect(tokenStorage.getRefreshToken()).toBeNull()
   })
 
-  it('hasValidToken returns false after clearTokens', () => {
+  it('hasSession is false after clearTokens', () => {
     const exp = Math.floor(Date.now() / 1000) + 3600
     tokenStorage.setAccessToken(makeJwt({ exp }))
     tokenStorage.clearTokens()
-    expect(tokenStorage.hasValidToken()).toBe(false)
+    expect(tokenStorage.hasSession()).toBe(false)
   })
 })
 

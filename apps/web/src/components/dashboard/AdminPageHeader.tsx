@@ -1,10 +1,12 @@
 import type { ElementType } from "react"
 
+import { formatNumber } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 type HeaderMetric = {
   label: string
-  value: string
+  /** Leave it undefined while the number is not known. */
+  value: string | number | undefined
   icon: ElementType
   tone?: "primary" | "success" | "warning" | "danger" | "muted"
 }
@@ -66,7 +68,7 @@ export default function AdminPageHeader({
                   <div className="flex items-center gap-2">
                     <MetricIcon className={cn("size-3.5", toneClasses[tone])} />
                     <p className="text-lg font-extrabold tabular-nums text-po-text">
-                      {metric.value}
+                      {typeof metric.value === "number" ? formatNumber(metric.value) : (metric.value ?? "-")}
                     </p>
                   </div>
                   <p className="mt-0.5 text-[11px] font-semibold leading-4 text-po-text-muted">

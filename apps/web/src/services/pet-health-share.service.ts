@@ -20,8 +20,7 @@ export const getPetHealthSharesApi = async (
   petId: string,
 ): Promise<PetHealthShareResponse[]> => {
   const response = await api.get(`/pets/${petId}/health-shares`)
-  const result = unwrapResponse<PetHealthShareResponse[]>(response)
-  return Array.isArray(result) ? result : []
+  return unwrapResponse<PetHealthShareResponse[]>(response)
 }
 
 export const revokePetHealthShareApi = async (

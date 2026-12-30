@@ -9,28 +9,22 @@ import {
 } from "@/config/seo"
 
 export interface SeoProps {
-  /** Tiêu đề trang (chưa kèm tên thương hiệu). Để trống sẽ dùng title mặc định. */
+  /** Without the name of the brand, which is added. */
   title?: string
-  /** Mô tả ~150-160 ký tự cho thẻ meta description và OG. */
+  /** About 150 characters. */
   description?: string
-  /** Path tương đối của trang, vd "/for-clinics". Dùng cho canonical + OG url. */
+  /** For example "/for-clinics"; the address that search engines keep. */
   path?: string
-  /** Ảnh chia sẻ mạng xã hội (URL tuyệt đối hoặc path). */
+  /** Shown when the page is shared. */
   image?: string
-  /** "website" (mặc định) hoặc "article". */
   type?: "website" | "article"
-  /** Đặt true cho các trang không muốn Google lập chỉ mục (dashboard, auth...). */
+  /** For pages that search engines leave out. */
   noindex?: boolean
-  /** Structured data JSON-LD bổ sung (object hoặc mảng object). */
+  /** Structured data (JSON-LD). */
   jsonLd?: Record<string, unknown> | Record<string, unknown>[]
 }
 
-/**
- * Quản lý các thẻ <title>, <meta>, <link> cho từng trang.
- *
- * Tận dụng cơ chế hoist metadata sẵn có của React 19: các thẻ này được render
- * trong component nhưng React sẽ tự động đưa lên <head>. Không cần thư viện ngoài.
- */
+/** Title and metadata of a page. React puts these tags into the head by itself. */
 export default function Seo({
   title,
   description = DEFAULT_DESCRIPTION,
@@ -75,7 +69,6 @@ export default function Seo({
         <script
           key={i}
           type="application/ld+json"
-          // eslint-disable-next-line react/no-danger
           dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
         />
       ))}

@@ -1,9 +1,10 @@
-import { useRef, useState, useEffect } from "react"
+import { useRef } from "react"
 import { CalendarCheck, Info, MessageCircleHeart, ShieldCheck, Sparkles } from "lucide-react"
 import { Link } from "react-router-dom"
 import { motion, useReducedMotion, useScroll, useTransform, type Variants } from "motion/react"
 
-import AnimatedStat from "./AnimatedStat"
+import AnimatedStat from "@/components/landing/AnimatedStat"
+import { useMounted } from "@/hooks/useMounted"
 
 interface Highlight {
   title: string
@@ -42,21 +43,15 @@ const item: Variants = {
 
 export default function Hero() {
   const reduce = useReducedMotion()
-  const [mounted, setMounted] = useState(false)
+  const mounted = useMounted()
   const sectionRef = useRef<HTMLElement>(null)
 
-  // Parallax: ảnh nền dịch nhẹ khi cuộn qua hero
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start start", "end start"],
   })
   const imgY = useTransform(scrollYProgress, [0, 1], ["0%", reduce ? "0%" : "14%"])
   const imgScale = useTransform(scrollYProgress, [0, 1], [1, reduce ? 1 : 1.08])
-
-  useEffect(() => {
-    const timer = setTimeout(() => setMounted(true), 50)
-    return () => clearTimeout(timer)
-  }, [])
 
   return (
     <section ref={sectionRef} className="relative isolate overflow-hidden bg-po-bg">
@@ -102,12 +97,12 @@ export default function Hero() {
               <MessageCircleHeart className="size-4" />
               Chat với AI ngay
             </Link>
-            <a
-              href="#services"
+            <Link
+              to="/#services"
               className="inline-flex h-12 items-center justify-center rounded-full border border-po-border bg-white/80 px-6 text-sm font-semibold text-po-text transition hover:-translate-y-0.5 hover:bg-white hover:shadow-md focus-visible:shadow-[var(--po-focus-ring)] active:translate-y-0 max-[480px]:w-full"
             >
               Xem cách PetOmi hỗ trợ
-            </a>
+            </Link>
           </motion.div>
           <motion.p
             variants={reduce ? undefined : item}

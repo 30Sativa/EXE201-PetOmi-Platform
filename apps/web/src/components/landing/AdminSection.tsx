@@ -1,6 +1,6 @@
 import { BadgeCheck, Lock, UsersRound } from "lucide-react"
 
-import { useInView } from "@/hooks"
+import { useInView } from "@/hooks/useInView"
 
 interface AdminHighlight {
   title: string
@@ -30,7 +30,7 @@ export default function AdminSection() {
   const { ref, inView } = useInView({ threshold: 0.1 })
 
   return (
-    <section ref={ref as React.RefObject<HTMLElement>} id="admin" className="bg-po-surface-muted/70 py-20 md:py-24">
+    <section ref={ref} id="admin" className="bg-po-surface-muted/70 py-20 md:py-24">
       <div className="mx-auto grid w-[calc(100%_-_24px)] max-w-[1200px] gap-10 md:grid-cols-[0.95fr_1.05fr] md:items-start">
         <div className={`grid gap-5 transition-all duration-500 ${inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-po-text-subtle">Quản trị viên</p>

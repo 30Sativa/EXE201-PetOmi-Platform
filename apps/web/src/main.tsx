@@ -1,13 +1,12 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { AlertTriangle, CheckCircle2, Info } from "lucide-react"
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { RouterProvider } from "react-router-dom"
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { Toaster } from "sonner"
-import { AlertTriangle, CheckCircle2, Info } from "lucide-react"
 
-import { AuthProvider } from "@/contexts/AuthContext"
-import { NotificationProvider } from "@/contexts/NotificationContext"
-import { SignalRConnector } from "@/components/SignalRConnector"
+import { AuthProvider } from "@/contexts/AuthProvider"
+import { reloadWhenOutdated, removeFallbackMetadata, whenFirstPageIsLoaded } from "@/lib/startup"
 import router from "@/routes"
 
 import "./index.css"
@@ -15,18 +14,22 @@ import "./index.css"
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 1000 * 60 * 5,
+      // Colleagues and customers change the same data, so a page that is opened again asks again.
+      staleTime: 30_000,
       retry: 1,
     },
   },
 })
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <NotificationProvider>
-          <SignalRConnector />
+reloadWhenOutdated()
+
+whenFirstPageIsLoaded(router).then(() => {
+  removeFallbackMetadata()
+
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
           <Toaster
             position="top-right"
             offset={88}
@@ -55,8 +58,8 @@ createRoot(document.getElementById("root")!).render(
             }}
           />
           <RouterProvider router={router} />
-        </NotificationProvider>
-      </AuthProvider>
-    </QueryClientProvider>
-  </StrictMode>,
-)
+        </AuthProvider>
+      </QueryClientProvider>
+    </StrictMode>,
+  )
+})

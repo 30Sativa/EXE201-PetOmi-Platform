@@ -1,47 +1,37 @@
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
 import Lenis from "lenis"
+import { useLocation } from "react-router-dom"
 
 /**
- * Bật smooth scroll toàn trang bằng Lenis.
- * - Tự tắt nếu người dùng bật prefers-reduced-motion.
- * - Xử lý click vào anchor (#id) để cuộn mượt, chừa offset cho navbar sticky.
+ * Smooth scrolling for the whole page, and to the section that the address names (`/#faq`), also when somebody comes
+ * from another page. `scroll-margin-top` in index.css leaves room for the menu.
  */
-export const useSmoothScroll = (offsetTop = 88) => {
+export function useSmoothScroll() {
+  const { hash, key } = useLocation()
+  const lenis = useRef<Lenis | null>(null)
+
   useEffect(() => {
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    if (prefersReduced) return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
 
-    const lenis = new Lenis({
+    const smoothScroll = new Lenis({
+      autoRaf: true,
       duration: 1.1,
-      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
+      easing: (progress) => Math.min(1, 1.001 - Math.pow(2, -10 * progress)),
     })
-
-    let rafId = 0
-    const raf = (time: number) => {
-      lenis.raf(time)
-      rafId = requestAnimationFrame(raf)
-    }
-    rafId = requestAnimationFrame(raf)
-
-    // Bắt click vào link nội bộ dạng #anchor để cuộn mượt qua Lenis
-    const onClick = (e: MouseEvent) => {
-      const target = (e.target as HTMLElement).closest('a[href^="#"]') as HTMLAnchorElement | null
-      if (!target) return
-      const id = target.getAttribute("href")
-      if (!id || id === "#") return
-      const el = document.querySelector(id)
-      if (!el) return
-      e.preventDefault()
-      lenis.scrollTo(el as HTMLElement, { offset: -offsetTop })
-    }
-
-    document.addEventListener("click", onClick)
+    lenis.current = smoothScroll
 
     return () => {
-      cancelAnimationFrame(rafId)
-      document.removeEventListener("click", onClick)
-      lenis.destroy()
+      smoothScroll.destroy()
+      lenis.current = null
     }
-  }, [offsetTop])
+  }, [])
+
+  // `key` changes with every click, so a link works again after the user has scrolled away.
+  useEffect(() => {
+    const section = document.getElementById(hash.slice(1))
+    if (!section) return
+
+    if (lenis.current) lenis.current.scrollTo(section)
+    else section.scrollIntoView()
+  }, [hash, key])
 }

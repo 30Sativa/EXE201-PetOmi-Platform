@@ -1,11 +1,6 @@
 import type { BlogPost } from "@/types"
 
-// Dữ liệu các bài viết cẩm nang chăm sóc thú cưng.
-// Thêm bài mới: copy một object trong mảng và sửa nội dung. Nhớ slug là duy nhất.
-//
-// LƯU Ý NỘI DUNG Y TẾ: các bài này mang tính tham khảo, không thay thế chẩn đoán
-// của bác sĩ thú y. Nên nhờ người có chuyên môn review trước khi xuất bản rộng rãi.
-
+/** How to add a post: docs/SEO.md. A veterinarian should read medical advice before it is published. */
 export const blogPosts: BlogPost[] = [
   {
     slug: "cho-bo-an-khi-nao-can-di-kham",
@@ -468,7 +463,7 @@ export function getPostBySlug(slug: string): BlogPost | undefined {
   return blogPosts.find((p) => p.slug === slug)
 }
 
-// Sắp xếp bài mới nhất lên đầu.
+/** Newest first. */
 export function getSortedPosts(): BlogPost[] {
-  return [...blogPosts].sort((a, b) => (a.date < b.date ? 1 : -1))
+  return [...blogPosts].sort((a, b) => b.date.localeCompare(a.date))
 }

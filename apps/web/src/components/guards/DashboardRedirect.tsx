@@ -1,19 +1,11 @@
 import { Navigate } from "react-router-dom"
 
-import { useAuth } from "@/contexts/AuthContext"
+import { useRoles } from "@/hooks/useAuthQueries"
 import { getDashboardPathForRole, resolvePreferredRole } from "@/lib/authRoles"
 
 export function DashboardRedirect() {
-  const { user } = useAuth()
-  const preferredRole = resolvePreferredRole(
-    user?.activeRole ?? user?.role,
-    user?.roles,
-  )
+  // Not the role in the access token: it may have been taken away since, and then `RequireRole` would send people back here.
+  const preferredRole = resolvePreferredRole(null, useRoles())
 
-  return (
-    <Navigate
-      to={getDashboardPathForRole(preferredRole)}
-      replace
-    />
-  )
+  return <Navigate to={getDashboardPathForRole(preferredRole)} replace />
 }

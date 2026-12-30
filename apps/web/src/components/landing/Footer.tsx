@@ -1,34 +1,34 @@
 import { ArrowUpRight } from "lucide-react"
 import { Link } from "react-router-dom"
 
-import { useInView } from "@/hooks"
+import { useInView } from "@/hooks/useInView"
 
 const footerLinks = [
   {
     title: "Chức năng",
     links: [
-      { label: "Tư vấn AI", href: "#services" },
-      { label: "Hồ sơ thú cưng", href: "#services" },
-      { label: "Đặt lịch khám", href: "#booking" },
-      { label: "Cẩm nang chăm sóc", href: "/blog" },
+      { label: "Tư vấn AI", to: "/#services" },
+      { label: "Hồ sơ thú cưng", to: "/#services" },
+      { label: "Đặt lịch khám", to: "/#booking" },
+      { label: "Cẩm nang chăm sóc", to: "/blog" },
     ],
   },
   {
     title: "Phòng khám",
     links: [
-      { label: "Cổng cho bác sĩ", href: "#veterinary" },
-      { label: "Quản lý lịch hẹn", href: "#booking" },
-      { label: "Hàng đợi", href: "#booking" },
-      { label: "Kết quả khám", href: "#veterinary" },
+      { label: "Cổng cho bác sĩ", to: "/#veterinary" },
+      { label: "Quản lý lịch hẹn", to: "/#booking" },
+      { label: "Hàng đợi", to: "/#booking" },
+      { label: "Kết quả khám", to: "/#veterinary" },
     ],
   },
   {
     title: "Quản trị",
     links: [
-      { label: "Duyệt phòng khám", href: "#admin" },
-      { label: "Quản lý người dùng", href: "#admin" },
-      { label: "Nhật ký hoạt động", href: "#admin" },
-      { label: "Bảo mật dữ liệu", href: "#admin" },
+      { label: "Duyệt phòng khám", to: "/#admin" },
+      { label: "Quản lý người dùng", to: "/#admin" },
+      { label: "Nhật ký hoạt động", to: "/#admin" },
+      { label: "Bảo mật dữ liệu", to: "/#admin" },
     ],
   },
 ]
@@ -37,7 +37,7 @@ export default function Footer() {
   const { ref, inView } = useInView({ threshold: 0.1 })
 
   return (
-    <footer ref={ref as React.RefObject<HTMLElement>} className="border-t border-po-border bg-white">
+    <footer ref={ref} className="border-t border-po-border bg-white">
       <div className="mx-auto w-[calc(100%_-_24px)] max-w-[1200px] py-14">
         <div className={`relative overflow-hidden rounded-[30px] bg-po-text px-6 py-12 text-white shadow-xl shadow-orange-200/25 transition-all duration-500 md:px-10 md:py-14 ${inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>
           <img
@@ -84,17 +84,11 @@ export default function Footer() {
             {footerLinks.map((column) => (
               <div key={column.title} className="grid gap-2 text-sm">
                 <p className="font-semibold text-po-text">{column.title}</p>
-                {column.links.map((link) =>
-                  link.href.startsWith("/") ? (
-                    <Link key={link.label} to={link.href} className="text-po-text-muted transition hover:text-po-text">
-                      {link.label}
-                    </Link>
-                  ) : (
-                    <a key={link.label} href={link.href} className="text-po-text-muted transition hover:text-po-text">
-                      {link.label}
-                    </a>
-                  ),
-                )}
+                {column.links.map((link) => (
+                  <Link key={link.label} to={link.to} className="text-po-text-muted transition hover:text-po-text">
+                    {link.label}
+                  </Link>
+                ))}
               </div>
             ))}
           </div>
@@ -103,13 +97,13 @@ export default function Footer() {
         <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-po-border pt-6 text-xs text-po-text-subtle sm:flex-row sm:items-center">
           <span>© 2026 PetOmi Platform. All rights reserved.</span>
           <div className="flex gap-4">
-            <a href="#faq" className="transition hover:text-po-text">
-              Privacy
-            </a>
-            <a href="#faq" className="transition hover:text-po-text">
-              Terms
-            </a>
-            <span>Built for EXE201 clinic operations.</span>
+            <Link to="/#faq" className="transition hover:text-po-text">
+              Quyền riêng tư
+            </Link>
+            <Link to="/#faq" className="transition hover:text-po-text">
+              Điều khoản
+            </Link>
+            <span>Xây dựng cho hoạt động phòng khám, EXE201.</span>
           </div>
         </div>
       </div>

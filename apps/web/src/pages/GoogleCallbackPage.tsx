@@ -1,18 +1,22 @@
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 
-import { useGoogleLogin } from "@/hooks"
+import AuthLinkFailure from "@/components/auth/AuthLinkFailure"
+import Seo from "@/components/common/Seo"
+import { reportToOpener, useSignIn } from "@/hooks/useGoogleLogin"
+import { getErrorMessage } from "@/lib/apiError"
 import { exchangeAuthCodeApi } from "@/services/auth.service"
 
 export default function GoogleCallbackPage() {
   const navigate = useNavigate()
+  const signIn = useSignIn()
   const [searchParams] = useSearchParams()
-  const { handleCallback } = useGoogleLogin()
+  const [failure, setFailure] = useState<string | null>(null)
 
   useEffect(() => {
     const code = searchParams.get("code")
 
-    // Xoá code khỏi URL ngay lập tức — tránh lưu vào browser history
+    // The code must not stay in the history of the browser.
     window.history.replaceState({}, "", window.location.pathname)
 
     if (!code) {
@@ -22,58 +26,23 @@ export default function GoogleCallbackPage() {
 
     exchangeAuthCodeApi(code)
       .then((result) => {
-        const payload = {
-          type: "GOOGLE_AUTH_SUCCESS" as const,
-          accessToken: result.accessToken,
-          refreshToken: result.refreshToken,
-          email: result.email,
-          userId: result.userId,
-          isProfileCompleted: result.isProfileCompleted,
-          requiresPasswordSetup: result.requiresPasswordSetup,
-          activeRole: result.activeRole,
-          roles: result.roles,
-        }
-
-        if (window.opener && !window.opener.closed) {
-          // Gửi về đúng origin của cửa sổ cha. Dùng "*" làm fallback khi
-          // không đọc được origin của opener do lệch host (apex vs www),
-          // payload chỉ là token cho chính app nên an toàn.
-          let targetOrigin = window.location.origin
-          try {
-            if (window.opener.location?.origin) {
-              targetOrigin = window.opener.location.origin
-            }
-          } catch {
-            targetOrigin = "*"
-          }
-
-          window.opener.postMessage(payload, targetOrigin)
-          window.close()
-          return
-        }
-
-        handleCallback({
-          accessToken: result.accessToken,
-          refreshToken: result.refreshToken,
-          email: result.email,
-          userId: result.userId,
-          isProfileCompleted: result.isProfileCompleted,
-          requiresPasswordSetup: result.requiresPasswordSetup,
-          activeRole: result.activeRole,
-          roles: result.roles,
-        })
+        if (reportToOpener(result)) window.close()
+        else signIn(result)
       })
-      .catch(() => {
-        navigate("/login", { replace: true })
-      })
-  }, [navigate, searchParams, handleCallback])
+      .catch((error) => setFailure(getErrorMessage(error, "Phiên đăng nhập với Google đã hết hạn. Vui lòng thử lại.")))
+  }, [navigate, searchParams, signIn])
 
   return (
-    <div className="flex min-h-screen items-center justify-center">
-      <div className="text-center">
-        <div className="mx-auto mb-4 size-10 animate-spin rounded-full border-4 border-po-border border-t-po-primary" />
-        <p className="text-sm text-po-text-muted">Đang đăng nhập với Google...</p>
-      </div>
+    <div className="flex min-h-screen items-center justify-center px-4">
+      <Seo title="Đăng nhập với Google" path="/auth/callback" noindex />
+      {failure ? (
+        <AuthLinkFailure title="Không thể đăng nhập với Google" reason={failure} />
+      ) : (
+        <div className="text-center">
+          <div className="mx-auto mb-4 size-10 animate-spin rounded-full border-4 border-po-border border-t-po-primary" />
+          <p className="text-sm text-po-text-muted">Đang đăng nhập với Google...</p>
+        </div>
+      )}
     </div>
   )
 }

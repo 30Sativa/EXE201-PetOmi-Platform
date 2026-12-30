@@ -66,8 +66,7 @@ export default function ForClinicsPage() {
   const navigate = useNavigate()
   const { isAuthenticated } = useAuth()
 
-  // Đã đăng nhập thì vào thẳng form đăng ký phòng khám,
-  // chưa thì tạo tài khoản trước (xong sẽ vào khu quản lý để đăng ký phòng khám).
+  // Only a signed-in user can register a clinic, so everybody else creates an account first.
   const handleStart = () => {
     if (isAuthenticated) {
       navigate("/dashboard/owner/register-clinic")
@@ -123,7 +122,6 @@ export default function ForClinicsPage() {
         </div>
       </section>
 
-      {/* Lợi ích */}
       <section className="bg-white">
         <div className="mx-auto w-[calc(100%_-_24px)] max-w-[1100px] py-16">
           <div className="text-center">
@@ -152,7 +150,6 @@ export default function ForClinicsPage() {
         </div>
       </section>
 
-      {/* Cách hoạt động */}
       <section id="how-it-works" className="bg-po-bg">
         <div className="mx-auto w-[calc(100%_-_24px)] max-w-[900px] py-16">
           <div className="text-center">

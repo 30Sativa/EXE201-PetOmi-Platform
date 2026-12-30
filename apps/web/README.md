@@ -1,197 +1,89 @@
-# PetOmi Web — Frontend
+# PetOmi Web
 
-## Tech Stack
+Ứng dụng web của PetOmi cho chủ nuôi, phòng khám và quản trị viên. Quy ước viết code nằm trong [CLAUDE.md](CLAUDE.md), phần SEO trong [docs/SEO.md](docs/SEO.md).
 
-| Category | Library | Purpose |
-|---|---|---|
-| Framework | React 19 + TypeScript | UI |
-| Routing | React Router v7 | SPA routing |
-| Styling | Tailwind CSS v4 + CSS Custom Properties | Design system |
-| UI Components | shadcn/ui (base-ui) | Accessible primitives |
-| Forms | React Hook Form + Zod v4 | Validation |
-| HTTP | Axios + Interceptors | API calls + token refresh |
-| Server State | TanStack Query v5 | Caching, loading, error states |
-| Icons | Lucide React | Consistent icon set |
+## Công nghệ
 
-## Setup
+| Phần | Thư viện |
+|---|---|
+| Giao diện | React 19 (React Compiler), TypeScript, Vite |
+| Điều hướng | React Router 7 |
+| Kiểu dáng | Tailwind CSS 4, biến màu `po-*` trong `src/index.css` |
+| Thành phần nền | Base UI, Lucide (icon), Sonner (thông báo) |
+| Biểu mẫu | React Hook Form, Zod 4 |
+| Dữ liệu từ API | TanStack Query 5, Axios |
+| Thời gian thực | SignalR |
+| Kiểm thử | Vitest, Testing Library |
+
+## Bắt đầu
+
+Cần Node 22.4 trở lên.
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Scripts
+Trang chạy ở http://localhost:5173, một trong số ít địa chỉ mà API chấp nhận.
+
+Muốn dùng API khác thì tạo file `.env` theo `.env.example`:
 
 ```bash
-npm run dev      # chạy local (http://localhost:5173)
-npm run build    # build production
-npm run preview  # xem bản production build
-npm run lint     # lint code
+VITE_API_BASE_URL=http://localhost:5273/api
 ```
 
-## Environment Variables
+Khi không có biến này, web gọi http://localhost:5273/api.
 
-Tạo `.env` ở thư mục `apps/web/`:
+## Lệnh
 
-```bash
-VITE_API_BASE_URL=http://localhost:5273/api  # API base URL
-VITE_USE_MOCK_AUTH=true                     # dùng mock auth thay vì gọi API thật
-```
+| Lệnh | Việc làm |
+|---|---|
+| `npm run dev` | Chạy ở máy |
+| `npm run build` | Kiểm tra kiểu rồi build vào `dist/` |
+| `npm run preview` | Xem bản đã build |
+| `npm run build:prerender` | Build rồi ghi sẵn HTML của các trang công khai |
+| `npm run prerender` | Chỉ ghi sẵn HTML, trên `dist/` có sẵn |
+| `npm run lint` | Kiểm tra bằng ESLint |
+| `npm test` | Chạy toàn bộ test một lần |
+| `npm run test:watch` | Chạy lại test khi file thay đổi |
 
-## Folder Structure
+CI chạy lint, test và build cho mỗi thay đổi.
+
+## Cấu trúc
 
 ```
 src/
-├── main.tsx                    # Entry point, QueryClientProvider, AuthProvider
-├── App.tsx                     # Root layout (Outlet)
-├── index.css                   # Tailwind config, CSS variables, animations
-│
+├── main.tsx        Điểm bắt đầu: router, QueryClient, phiên đăng nhập
+├── index.css       Tailwind, biến màu, hiệu ứng
+├── routes/         Bảng đường dẫn; mỗi trang chỉ được tải khi mở
+├── pages/          Mỗi đường dẫn một trang, chỉ ghép các phần lại với nhau
 ├── components/
-│   ├── ui/                    # shadcn/ui primitives (Button, Accordion...)
-│   ├── guards/
-│   │   └── RequireAuth.tsx   # Protected route wrapper
-│   ├── landing/               # Landing page sections (Hero, Navbar, FAQ...)
-│   └── dashboard/             # Dashboard layout components
-│
-├── pages/
-│   ├── LandingPage.tsx
-│   ├── AuthPage.tsx           # Login / Register container
-│   ├── LoginPage.tsx          # Login form (pure UI)
-│   ├── RegisterPage.tsx       # Register form (pure UI)
-│   ├── VerifyEmailPage.tsx
-│   ├── CompleteProfilePage.tsx
-│   ├── ForgotPasswordPage.tsx
-│   ├── ErrorPage.tsx
-│   ├── NotFoundPage.tsx
-│   └── dashboard/             # Role-specific dashboard pages
-│
-├── hooks/
-│   ├── index.ts
-│   ├── useInView.ts          # Intersection observer
-│   ├── useMounted.ts         # Mount guard (hydration)
-│   ├── useLoginForm.ts
-│   ├── useRegisterForm.ts
-│   ├── useCompleteProfileForm.ts
-│   ├── useForgotPasswordForm.ts
-│   └── useAuthQueries.ts      # TanStack Query mutations
-│
-├── services/
-│   ├── auth.service.ts        # Login, register, logout, forgot-password, verify-email
-│   └── profile.service.ts     # Profile CRUD
-│
-├── contexts/
-│   └── AuthContext.tsx        # user, isAuthenticated, logout
-│
-├── lib/
-│   ├── axios.ts               # Axios instance + interceptors
-│   ├── tokenStorage.ts        # localStorage token helpers
-│   ├── device.ts              # Device fingerprint (ua-parser-js)
-│   └── utils.ts               # cn(), getErrorMessage()
-│
-├── types/
-│   ├── index.ts
-│   ├── auth.types.ts          # User, AuthContextType, LoginResponse, VerifyEmailResponse...
-│   ├── page.types.ts          # AuthMode, FormStatus
-│   ├── profile.types.ts       # ProfileResponse, CompleteProfileResponse...
-│   ├── device.types.ts         # DeviceInfo
-│   ├── landing.types.ts        # NavLink, Testimonial, FaqItem...
-│   └── dashboard.types.ts      # StatCardProps, DashboardSectionProps
-│
-├── schemas/
-│   ├── auth.schema.ts         # Zod schemas for auth forms
-│   ├── profile.schema.ts      # Zod schemas for profile forms
-│   └── dashboard.schema.ts     # Zod schemas for dashboard forms
-│
-└── routes/
-    └── index.tsx              # React Router setup
+│   ├── ui/         Phần dùng chung: Modal, fields, Pagination, ErrorState...
+│   ├── auth/       Trang đăng nhập, đăng ký, mật khẩu
+│   ├── landing/    Trang chủ và trang cho phòng khám
+│   ├── blog/       Cẩm nang
+│   ├── guards/     Kiểm tra đăng nhập, vai trò và quyền trong phòng khám
+│   └── dashboard/  Khung chung (DashboardShell) và các phần theo khu vực: owner, clinic, admin
+├── hooks/          Truy vấn và thao tác mà nhiều thành phần dùng chung
+├── contexts/       Phiên đăng nhập và thông báo
+├── services/       Mỗi endpoint của API một hàm
+├── lib/            Phần không phụ thuộc React: định dạng, lỗi, token, khóa truy vấn
+├── schemas/        Kiểm tra dữ liệu biểu mẫu bằng Zod
+├── types/          Kiểu dữ liệu của API
+├── config/         Nội dung tĩnh: blog, câu hỏi thường gặp, SEO
+└── test/           Công cụ cho test: fakeApi, renderPage
+tests/              So sánh services với snapshot của API
 ```
 
-## Architecture
+Test của từng phần nằm trong thư mục `__tests__` bên cạnh code.
 
-### Pages — Pure UI
+## Phiên đăng nhập và lỗi
 
-Pages chỉ render JSX, không chứa logic nghiệp vụ. Logic được tách vào `hooks/`.
+- `lib/axios.ts` gắn access token vào mỗi yêu cầu. Khi token hết hạn, `lib/session.ts` làm mới phiên; nếu không được thì người dùng quay về trang đăng nhập.
+- Mọi đường dẫn `/dashboard` cần đăng nhập, `/dashboard/admin` cần thêm vai trò Admin. API vẫn là nơi quyết định quyền.
+- Lỗi từ API được hiển thị ngay tại chỗ, với lý do lấy từ `getErrorMessage()` trong `lib/apiError.ts`. Danh sách không tải được hiện `ErrorState` với nút thử lại.
+- Lỗi khi hiển thị trang hiện `pages/ErrorPage.tsx`, đường dẫn không tồn tại hiện `pages/NotFoundPage.tsx`.
 
-```tsx
-// LoginPage.tsx — chỉ render, không có logic
-const { register, handleSubmit, errors, isSubmitting, message, onSubmit } = useLoginForm()
-return <form onSubmit={handleSubmit(onSubmit)}>...</form>
-```
+## Triển khai
 
-### Hooks — Business Logic
-
-| Hook | Purpose |
-|---|---|
-| `useLoginForm` | form state + API call + token storage + navigation |
-| `useRegisterForm` | form state + register API call |
-| `useCompleteProfileForm` | form state + auth guard + complete profile API |
-| `useForgotPasswordForm` | form state + forgot password API |
-| `useVerifyEmail` | TanStack Query mutation cho email verification |
-| `useProfile` | TanStack Query query cho profile fetch |
-| `useInView` | Intersection Observer cho scroll animations |
-| `useMounted` | Trì hoãn mount để tránh hydration mismatch |
-
-### Services — API Layer
-
-Tất cả gọi API phải qua `services/`. Interceptors trong `lib/axios.ts` tự động:
-
-- Gắn `Authorization: Bearer <token>` vào request
-- Refresh token khi nhận 401
-
-### Types — Single Source of Truth
-
-- **Interface thuần túy** (User, DeviceInfo...) → `types/`
-- **Zod-inferred types** (LoginRequest, CompleteProfileForm...) → `schemas/`
-- **Auth domain types** (VerifyEmailResponse, LoginResponse...) → `types/auth.types.ts`
-- **Profile domain types** (ProfileResponse...) → `types/profile.types.ts`
-
-### Protected Routes
-
-```tsx
-<RequireAuth redirectTo="/login">
-  <OwnerDashboardLayout />
-</RequireAuth>
-```
-
-### TanStack Query
-
-- Setup ở `main.tsx` với `staleTime: 5 phút`, `retry: 1`
-- Dùng cho mutations (verify email, profile fetch)
-
-## API Conventions
-
-| Pattern | Example |
-|---|---|
-| Method naming | `loginApi`, `registerApi`, `getProfileApi`, `verifyEmailApi` |
-| Response unwrap | Service unwraps `response.data.data` → trả về body trực tiếp |
-| Error handling | Dùng `getErrorMessage()` từ `lib/utils.ts` |
-| Token refresh | Axios interceptor tự động refresh khi 401 |
-
-## Error Handling
-
-Mọi lỗi từ API được xử lý tập trung theo từng HTTP status code:
-
-| Status Code | Behavior |
-|---|---|
-| 400 / 404 / 409 | Interceptor trả nguyên `error.response.data.message` cho component hiển thị |
-| 401 | Interceptor tự động refresh token; nếu refresh thất bại → redirect `/auth` |
-| 500 | Redirect `/error-page` |
-
-## Code Style
-
-- **Identifier**: Tiếng Anh
-- **Comments**: Tiếng Anh (chỉ khi cần thiết, không commentary hiển nhiên)
-- **Naming conventions**:
-  - Hooks: `useCamelCase` (e.g. `useLoginForm`)
-  - Types/Interfaces: `PascalCase` (e.g. `UserProfile`)
-  - Services: `camelCase` (e.g. `loginApi`)
-  - CSS classes: kebab-case (e.g. `bg-po-primary`)
-- **Imports**: Dùng `@/` alias cho `src/`
-
-## Running
-
-```bash
-npm run dev       # development
-npm run build     # production build
-npm run preview   # preview production build
-```
+Web chạy trên Vercel với Root Directory là `apps/web`. `vercel.json` chuyển mọi đường dẫn ngoài `assets/` về `index.html`.

@@ -1,25 +1,3 @@
-export interface InvoiceItemRequest {
-  itemType: "Service" | "Medication" | "Product" | "Other" | string
-  description: string
-  quantity: number
-  unitPrice: number
-  serviceId?: string | null
-  inventoryItemId?: string | null
-  orderItemId?: string | null
-  prescriptionId?: string | null
-}
-
-export interface CreateInvoiceRequest {
-  appointmentId?: string | null
-  orderId?: string | null
-  examinationId?: string | null
-  invoiceSource?: "Appointment" | "Order" | "Mixed" | string | null
-  totalAmount: number
-  discountAmount: number
-  notes?: string | null
-  items: InvoiceItemRequest[]
-}
-
 export interface AutoComposeInvoiceRequest {
   appointmentId?: string | null
   orderId?: string | null
@@ -79,24 +57,8 @@ export interface InvoiceResponse {
   items: InvoiceItemResponse[]
 }
 
-export interface PayInvoiceRequest {
-  paymentMethod: "Cash" | "BankTransfer" | "SePayBankTransfer" | string
-  paidAmount?: number | null
-}
-
-export interface RequestSePayPaymentRequest {
-  paymentReference?: string | null
-}
-
-export interface SePayPaymentRequestResponse {
-  invoiceId: string
-  invoiceCode: string
-  paymentReference: string
-  finalAmount: number
-  qrCodeUrl: string
-  bankAccountNo: string
-  bankCode: string
-}
+/** What the cashier can record by hand. A payment by QR code records itself. */
+export type ManualPaymentMethod = "Cash" | "BankTransfer"
 
 export interface SePayPaymentStatusResponse {
   invoiceId: string
@@ -112,14 +74,6 @@ export interface SePayPaymentStatusResponse {
   providerTransactionId: string | null
   transferContent: string | null
   transactionDate: string | null
-}
-
-export interface CancelInvoiceRequest {
-  cancelReason?: string | null
-}
-
-export interface ConfirmManualRefundRequest {
-  refundNote: string
 }
 
 export interface BillingAgingBucketResponse {
@@ -217,15 +171,6 @@ export interface SePayReconciliationItemResponse {
   pendingMinutes: number
   alertAfterMinutes: number
   needsAttention: boolean
-}
-
-export interface ManualMatchSePayTransactionRequest {
-  invoiceId: string
-  reviewNote?: string | null
-}
-
-export interface DismissSePayTransactionRequest {
-  reviewNote: string
 }
 
 export interface CreateOrderItemRequest {

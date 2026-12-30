@@ -13,13 +13,7 @@ export type ChatMessageResponse = {
   intent?: string | null
   urgencyLevel?: string | null
   vetRecommendation?: string | null
-  ragUsed: boolean
-  chunksUsed: number
-  model?: string | null
-  tokensInput: number
-  tokensOutput: number
   sources: SourceEntry[]
-  isActive: boolean
   createdAt: string
 }
 
@@ -38,10 +32,7 @@ export type SendChatMessageResponse = {
 
 export type ChatConversationResponse = {
   conversationId: string
-  userId: string
   petId?: string | null
   title?: string | null
-  isActive: boolean
   createdAt: string
-  updatedAt?: string | null
 }

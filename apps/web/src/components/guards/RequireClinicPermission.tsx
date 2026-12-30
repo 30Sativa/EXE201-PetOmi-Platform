@@ -1,35 +1,32 @@
 import { ShieldAlert } from "lucide-react"
-import { Navigate } from "react-router-dom"
+import { Navigate, Outlet } from "react-router-dom"
 
 import EmptyState from "@/components/ui/EmptyState"
+import ErrorState from "@/components/ui/ErrorState"
 import { LoadingSpinner } from "@/components/ui/LoadingStates"
 import { useMyClinic } from "@/hooks/useClinicQueries"
-import { hasAnyClinicPermission, type ClinicPermission } from "@/lib/clinicPermissions"
+import { hasClinicPermission, type ClinicPermission } from "@/lib/clinicPermissions"
 
-interface RequireClinicPermissionProps {
-  children: React.ReactNode
-  permissions?: ClinicPermission[]
-}
-
-export function RequireClinicPermission({
-  children,
-  permissions = [],
-}: RequireClinicPermissionProps) {
-  const { data: clinic, isLoading } = useMyClinic()
+export function RequireClinicPermission({ permission }: { permission: ClinicPermission }) {
+  const { data: clinic, isLoading, isError, error, refetch } = useMyClinic()
 
   if (isLoading) {
     return (
-      <div className="rounded-[30px] bg-white/88 py-16 text-center ring-1 ring-po-border/80">
+      <div className="grid place-items-center rounded-[30px] bg-white/88 py-16 ring-1 ring-po-border/80">
         <LoadingSpinner />
       </div>
     )
+  }
+
+  if (isError && !clinic) {
+    return <ErrorState title="Chưa tải được thông tin phòng khám" error={error} onRetry={refetch} />
   }
 
   if (!clinic) {
     return <Navigate to="/dashboard/owner/register-clinic" replace />
   }
 
-  if (!hasAnyClinicPermission(clinic, permissions)) {
+  if (!hasClinicPermission(clinic, permission)) {
     return (
       <EmptyState
         icon={ShieldAlert}
@@ -39,5 +36,5 @@ export function RequireClinicPermission({
     )
   }
 
-  return <>{children}</>
+  return <Outlet />
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 
 import { cn } from "@/lib/utils"
 
@@ -32,15 +32,10 @@ export default function Avatar({
   shape = "circle",
   className,
 }: AvatarProps) {
-  const [imageFailed, setImageFailed] = useState(false)
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
   const initials = fallback ?? getInitials(alt)
-  const shouldUseFallback = !src || imageFailed
 
-  useEffect(() => {
-    setImageFailed(false)
-  }, [src])
-
-  if (shouldUseFallback) {
+  if (!src || src === failedSrc) {
     return (
       <div
         className={cn(
@@ -60,7 +55,7 @@ export default function Avatar({
     <img
       src={src}
       alt={alt}
-      onError={() => setImageFailed(true)}
+      onError={() => setFailedSrc(src)}
       className={cn(
         "object-cover",
         shape === "circle" ? "rounded-full" : "rounded-2xl",

@@ -1,15 +1,3 @@
-export interface CreateVetProfileRequest {
-  licenseNumber?: string | null
-  specialization?: string | null
-}
-
-export interface CreateVetProfileResponse {
-  vetProfileId: string
-  userId: string
-  licenseNumber: string | null
-  specialization: string | null
-}
-
 export interface CreateClinicRequest {
   clinicName: string
   address?: string | null
@@ -59,21 +47,24 @@ export interface MyClinicResponse {
   clinicPermissions: string[]
 }
 
+/** The API leaves out what is null, so an emptied field has to be sent as an empty text. */
+/** What is null stays as it is. */
 export interface UpdateClinicInfoRequest {
-  clinicName?: string | null
-  address?: string | null
-  phone?: string | null
-  email?: string | null
-  logoUrl?: string | null
-  logoCloudinaryPublicId?: string | null
-  description?: string | null
-  openingHours?: string | null
+  clinicName: string | null
+  address: string | null
+  phone: string | null
+  email: string | null
+  logoUrl: string | null
+  logoCloudinaryPublicId: string | null
+  description: string | null
+  openingHours: string | null
 }
 
+/** What is null stays as it is. */
 export interface UpdateClinicLocationRequest {
-  latitude?: number | null
-  longitude?: number | null
-  appointmentBufferMins?: number | null
+  latitude: number | null
+  longitude: number | null
+  appointmentBufferMins: number | null
 }
 
 export interface ClinicLocationResponse {
@@ -89,6 +80,8 @@ export interface ClinicSearchResult {
   address: string | null
   logoUrl: string | null
   description: string | null
+  latitude: number | null
+  longitude: number | null
   openingHours: string | null
   distanceKm: number | null
   appointmentBufferMins: number
@@ -103,18 +96,11 @@ export interface ClinicServiceResponse {
   isActive: boolean
 }
 
-export interface AddClinicServiceRequest {
+export interface ClinicServiceRequest {
   serviceName: string
-  description?: string | null
+  description: string
   price: number
   durationMins: number
-}
-
-export interface UpdateClinicServiceRequest {
-  serviceName?: string | null
-  description?: string | null
-  price?: number | null
-  durationMins?: number | null
 }
 
 export interface ClinicPublicResponse {
@@ -155,19 +141,7 @@ export interface ClinicPetSearchItemResponse {
   lastAppointmentStatus: string | null
 }
 
-export interface AssignStaffRequest {
-  vetEmail?: string
-  vetProfileId?: string
-  role: "PrimaryVet" | "Assistant" | "Cashier" | string
-}
-
-export interface UpdateClinicStaffRoleRequest {
-  role: "PrimaryVet" | "Assistant" | "Cashier" | string
-}
-
-export interface DeactivateClinicStaffRequest {
-  reason: string
-}
+export type AssignableStaffRole = "PrimaryVet" | "Assistant" | "Cashier"
 
 export interface DoctorScheduleResponse {
   scheduleId: string

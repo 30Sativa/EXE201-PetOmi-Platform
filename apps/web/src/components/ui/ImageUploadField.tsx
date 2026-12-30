@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from "react"
+import { useRef, useState, type ChangeEvent } from "react"
 import { Camera, FileText, Upload, X } from "lucide-react"
 
-import { getErrorMessage } from "@/lib/utils"
+import { getErrorMessage } from "@/lib/apiError"
+import { isPdfUrl } from "@/lib/isPdfUrl"
+import { cn } from "@/lib/utils"
 import { uploadImageApi, type CloudinaryUploadResult, type ImageType } from "@/services/upload.service"
 
 interface ImageUploadFieldProps {
@@ -25,26 +27,23 @@ interface ImageUploadFieldProps {
   onUploadStateChange?: (isUploading: boolean) => void
 }
 
-const DEFAULT_MAX_SIZE_MB = 5
+interface Preview {
+  url: string
+  isPdf: boolean
+}
 
-function getUploadErrorMessage(error: unknown, imageType: ImageType) {
-  const message = getErrorMessage(error, "Upload that bai. Vui long thu lai.")
-  const normalized = message.toLowerCase()
+const BUTTON =
+  "inline-flex h-10 items-center gap-2 rounded-full border border-po-border bg-white px-4 text-sm font-semibold transition disabled:opacity-60"
+const SMALL_BUTTON = "h-8 gap-1.5 px-3 text-xs [&_svg]:size-3"
 
-  if (
-    normalized.includes("resourceid") ||
-    normalized.includes("clinicid") ||
-    normalized.includes("petid") ||
-    normalized.includes("imagetype")
-  ) {
-    if (imageType === "clinic_license") {
-      return "Chua the upload file giay phep. Vui long tai lai trang hoac thu lai sau."
-    }
+/** The API names the field that is missing, which means nothing to the user. */
+function describeFailure(error: unknown, imageType: ImageType) {
+  const reason = getErrorMessage(error, "Tải lên thất bại. Vui lòng thử lại.")
+  if (!/resourceid|clinicid|petid|imagetype/i.test(reason)) return reason
 
-    return "Chua the upload file do thieu thong tin lien ket. Vui long thu lai sau."
-  }
-
-  return message
+  return imageType === "clinic_license"
+    ? "Chưa thể tải lên giấy phép. Vui lòng tải lại trang hoặc thử lại sau."
+    : "Chưa thể tải lên do thiếu thông tin liên kết. Vui lòng thử lại sau."
 }
 
 export default function ImageUploadField({
@@ -55,218 +54,171 @@ export default function ImageUploadField({
   resourceId,
   disabled,
   accept = "image/jpeg,image/png,image/webp",
-  maxSizeMb = DEFAULT_MAX_SIZE_MB,
+  maxSizeMb = 5,
   previewClassName,
   buttonOnly = false,
   buttonLabel,
   buttonClassName,
   showHelpText = true,
-  helpText,
-  emptyLabel,
-  replaceLabel,
+  helpText = `JPG, PNG, WEBP, tối đa ${maxSizeMb}MB`,
+  emptyLabel = "Tải file lên",
+  replaceLabel = "Thay file",
   onUploadComplete,
   onUploadStateChange,
 }: ImageUploadFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null)
-  const [preview, setPreview] = useState<string | null>(value ?? null)
-  const [previewFormat, setPreviewFormat] = useState<string | null>(null)
-  const [isUploading, setIsUploading] = useState(false)
+  const [sending, setSending] = useState<Preview | null>(null)
+  const [uploaded, setUploaded] = useState<Preview | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const currentPreview = preview ?? value ?? null
-  const isPdfPreview = previewFormat === "pdf" || currentPreview?.toLowerCase().includes(".pdf")
-  const uploadHelpText = helpText ?? `JPG, PNG, WEBP, toi da ${maxSizeMb}MB`
-  const uploadLabel = emptyLabel ?? "Tai file len"
-  const replaceText = replaceLabel ?? "Thay file"
+  const [brokenUrl, setBrokenUrl] = useState<string | null>(null)
 
-  useEffect(() => {
-    queueMicrotask(() => {
-      setPreview(value ?? null)
-      setPreviewFormat(value?.toLowerCase().includes(".pdf") ? "pdf" : null)
-      setError(null)
-    })
-  }, [value])
+  const isUploading = sending !== null
+  const saved = value ? { url: value, isPdf: isPdfUrl(value) || (uploaded?.url === value && uploaded.isPdf) } : null
+  const preview = sending ?? saved
+  const message = error ?? (preview && preview.url === brokenUrl ? "Không thể tải ảnh xem trước." : null)
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
+  const upload = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    // Without this the browser reports no change when the same file is chosen again.
+    event.target.value = ""
     if (!file) return
 
     if (file.size > maxSizeMb * 1024 * 1024) {
-      setError(`Dung luong toi da la ${maxSizeMb}MB.`)
+      setError(`Dung lượng tối đa là ${maxSizeMb}MB.`)
       return
     }
 
-    const objectUrl = URL.createObjectURL(file)
-    const selectedFormat = file.type === "application/pdf" ? "pdf" : null
-    setPreview(objectUrl)
-    setPreviewFormat(selectedFormat)
+    const isPdf = file.type === "application/pdf"
+    const localUrl = URL.createObjectURL(file)
+    setSending({ url: localUrl, isPdf })
     setError(null)
-
-    setIsUploading(true)
     onUploadStateChange?.(true)
     try {
-      const result: CloudinaryUploadResult = await uploadImageApi(
-        file,
-        imageType,
-        resourceId,
-      )
-      URL.revokeObjectURL(objectUrl)
-      setPreview(result.secureUrl)
-      setPreviewFormat(result.format?.toLowerCase() ?? selectedFormat)
+      const result = await uploadImageApi(file, imageType, resourceId)
+      setUploaded({ url: result.secureUrl, isPdf: result.format ? result.format.toLowerCase() === "pdf" : isPdf })
       onChange(result.secureUrl)
       onUploadComplete?.(result)
-    } catch (error) {
-      setError(getUploadErrorMessage(error, imageType))
-      URL.revokeObjectURL(objectUrl)
-      setPreview(null)
-      setPreviewFormat(null)
+    } catch (failure) {
+      setError(describeFailure(failure, imageType))
     } finally {
-      setIsUploading(false)
+      URL.revokeObjectURL(localUrl)
+      setSending(null)
       onUploadStateChange?.(false)
-      if (inputRef.current) inputRef.current.value = ""
     }
   }
 
-  const handleRemove = () => {
-    setPreview(null)
-    setPreviewFormat(null)
+  const chooseFile = () => inputRef.current?.click()
+
+  const remove = () => {
     setError(null)
     onChange("")
-    if (inputRef.current) inputRef.current.value = ""
   }
 
-  const handleReplaceClick = () => {
-    inputRef.current?.click()
-  }
-
-  const fileInput = (
-    <input
-      ref={inputRef}
-      type="file"
-      accept={accept}
-      onChange={handleFileChange}
-      className="hidden"
-    />
+  const removeButton = (className?: string) => (
+    <button
+      type="button"
+      onClick={remove}
+      disabled={isUploading}
+      className={cn(BUTTON, "text-po-danger hover:bg-po-danger-soft", className)}
+    >
+      <X className="size-4" />
+      Xóa
+    </button>
   )
 
+  const uploadingLabel = (
+    <>
+      <Upload className="size-4 animate-pulse" />
+      Đang tải lên...
+    </>
+  )
+
+  let content
   if (buttonOnly) {
-    return (
-      <div className="grid gap-1.5">
-        {label && <span className="text-sm font-semibold text-po-text">{label}</span>}
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={handleReplaceClick}
-            disabled={disabled || isUploading}
-            className={buttonClassName ?? "inline-flex h-10 items-center gap-2 rounded-full border border-po-border bg-white px-4 text-sm font-semibold text-po-text transition hover:bg-po-surface-muted disabled:opacity-60"}
-          >
-            {isUploading ? (
-              <>
-                <Upload className="size-4 animate-pulse" />
-                Dang upload...
-              </>
-            ) : (
-              <>
-                <Camera className="size-4" />
-                {buttonLabel ?? (currentPreview ? replaceText : uploadLabel)}
-              </>
-            )}
-          </button>
-          {currentPreview && !disabled && (
-            <button
-              type="button"
-              onClick={handleRemove}
-              disabled={isUploading}
-              className="inline-flex h-10 items-center gap-2 rounded-full border border-po-border bg-white px-4 text-sm font-semibold text-po-danger transition hover:bg-po-danger-soft disabled:opacity-60"
-            >
-              <X className="size-4" />
-              Xoa
-            </button>
+    content = (
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={chooseFile}
+          disabled={disabled || isUploading}
+          className={buttonClassName ?? cn(BUTTON, "text-po-text hover:bg-po-surface-muted")}
+        >
+          {isUploading ? (
+            uploadingLabel
+          ) : (
+            <>
+              <Camera className="size-4" />
+              {buttonLabel ?? (preview ? replaceLabel : emptyLabel)}
+            </>
           )}
-        </div>
-        {error && <p className="text-xs text-po-danger">{error}</p>}
-        {showHelpText && <p className="text-xs text-po-text-subtle">{uploadHelpText}</p>}
-        {fileInput}
+        </button>
+        {preview && !disabled ? removeButton() : null}
       </div>
     )
-  }
-
-  if (currentPreview) {
-    return (
-      <div className="grid gap-1.5">
-        {label && <span className="text-sm font-semibold text-po-text">{label}</span>}
-        <div className="relative inline-block w-full">
-          {isPdfPreview ? (
-            <a
-              href={currentPreview}
-              target="_blank"
-              rel="noreferrer"
-              className={previewClassName ?? "flex h-24 w-full items-center justify-center gap-2 rounded-xl border border-po-border bg-white text-sm font-semibold text-po-primary"}
+  } else if (preview) {
+    content = (
+      <>
+        {preview.isPdf ? (
+          <a
+            href={preview.url}
+            target="_blank"
+            rel="noreferrer"
+            className={
+              previewClassName ??
+              "flex h-24 w-full items-center justify-center gap-2 rounded-xl border border-po-border bg-white text-sm font-semibold text-po-primary"
+            }
+          >
+            <FileText className="size-5" />
+            PDF đã tải lên
+          </a>
+        ) : (
+          <img
+            src={preview.url}
+            alt="Ảnh xem trước"
+            className={previewClassName ?? "h-24 w-full rounded-xl border border-po-border object-cover"}
+            onError={() => setBrokenUrl(preview.url)}
+          />
+        )}
+        {disabled ? null : (
+          <div className="mt-0.5 flex gap-2">
+            <button
+              type="button"
+              onClick={chooseFile}
+              disabled={isUploading}
+              className={cn(BUTTON, "text-po-text hover:bg-po-surface-muted", SMALL_BUTTON)}
             >
-              <FileText className="size-5" />
-              PDF da upload
-            </a>
-          ) : (
-            <img
-              src={currentPreview}
-              alt="Preview"
-              className={previewClassName ?? "h-24 w-full rounded-xl border border-po-border object-cover"}
-              onError={() => setError("Khong the tai file preview.")}
-            />
-          )}
-          {!disabled && (
-            <div className="mt-2 flex gap-2">
-              <button
-                type="button"
-                onClick={handleReplaceClick}
-                disabled={isUploading}
-                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-po-border bg-white px-3 text-xs font-semibold text-po-text transition hover:bg-po-surface-muted disabled:opacity-60"
-              >
-                <Camera className="size-3" />
-                {replaceText}
-              </button>
-              <button
-                type="button"
-                onClick={handleRemove}
-                disabled={isUploading}
-                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-po-border bg-white px-3 text-xs font-semibold text-po-danger transition hover:bg-po-danger-soft disabled:opacity-60"
-              >
-                <X className="size-3" />
-                Xoa
-              </button>
-            </div>
-          )}
-        </div>
-        {isUploading && <p className="text-xs text-po-text-muted">Dang upload...</p>}
-        {error && <p className="text-xs text-po-danger">{error}</p>}
-        {fileInput}
-      </div>
+              <Camera />
+              {replaceLabel}
+            </button>
+            {removeButton(SMALL_BUTTON)}
+          </div>
+        )}
+        {isUploading ? <p className="text-xs text-po-text-muted">Đang tải lên...</p> : null}
+      </>
+    )
+  } else {
+    content = (
+      <button
+        type="button"
+        onClick={chooseFile}
+        disabled={disabled}
+        className="flex h-24 w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-po-border bg-po-surface-muted text-sm font-semibold text-po-text-muted transition hover:border-po-primary hover:text-po-primary disabled:opacity-60"
+      >
+        <Camera className="size-4" />
+        {emptyLabel}
+      </button>
     )
   }
 
   return (
     <div className="grid gap-1.5">
-      {label && <span className="text-sm font-semibold text-po-text">{label}</span>}
-      <button
-        type="button"
-        onClick={() => inputRef.current?.click()}
-        disabled={disabled || isUploading}
-        className="flex h-24 w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-po-border bg-po-surface-muted text-sm font-semibold text-po-text-muted transition hover:border-po-primary hover:text-po-primary disabled:opacity-60"
-      >
-        {isUploading ? (
-          <>
-            <Upload className="size-4 animate-pulse" />
-            Dang upload...
-          </>
-        ) : (
-          <>
-            <Camera className="size-4" />
-            {uploadLabel}
-          </>
-        )}
-      </button>
-      {error && <p className="text-xs text-po-danger">{error}</p>}
-      {showHelpText && <p className="text-xs text-po-text-subtle">{uploadHelpText}</p>}
-      {fileInput}
+      {label ? <span className="text-sm font-semibold text-po-text">{label}</span> : null}
+      {content}
+      {message ? <p role="alert" className="text-xs text-po-danger">{message}</p> : null}
+      {showHelpText && (buttonOnly || !preview) ? (
+        <p className="text-xs text-po-text-subtle">{helpText}</p>
+      ) : null}
+      <input ref={inputRef} type="file" accept={accept} onChange={upload} className="hidden" />
     </div>
   )
 }

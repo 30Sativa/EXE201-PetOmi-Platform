@@ -1,11 +1,27 @@
-// Notification types for SignalR real-time
-// Note: NotificationPayload is defined in src/lib/signalR.ts and re-exported here
+export interface NotificationPayload {
+  id: string
+  type: "reminder" | "appointment" | "system" | "review"
+  title: string
+  message: string
+  data?: Record<string, unknown>
+  createdAt: string
+  isRead: boolean
+}
 
-import type { NotificationPayload } from "@/lib/signalR"
+/** What the notification hub sends. */
+export interface ReminderMessage {
+  reminderId?: string
+  title?: string
+  message?: string
+  reminderType?: string
+  entityType?: string
+  remindAt?: string
+}
 
-export interface NotificationState {
+export interface NotificationContextType {
   notifications: NotificationPayload[]
   unreadCount: number
   isConnected: boolean
-  isLoading: boolean
+  markAsRead: (id: string) => void
+  markAllAsRead: () => void
 }

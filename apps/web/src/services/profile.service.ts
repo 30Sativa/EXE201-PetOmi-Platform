@@ -1,15 +1,7 @@
 import { api } from "@/lib/axios"
-import type { CompleteProfileForm, UpdateProfileForm } from "@/schemas/profile.schema"
-import type { CompleteProfileResponse, ProfileResponse } from "@/types"
-
-const unwrapResponse = <T>(response: { data: T | { data: T } }): T => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const data = response.data as any
-  if ("data" in data && data.data != null) {
-    return data.data
-  }
-  return data
-}
+import { unwrapResponse } from "@/services/api-response"
+import type { CompleteProfileForm } from "@/schemas/profile.schema"
+import type { CompleteProfileResponse, ProfileResponse, UpdateProfileRequest } from "@/types"
 
 export const completeProfileApi = async (
   data: CompleteProfileForm,
@@ -24,7 +16,7 @@ export const getProfileApi = async (): Promise<ProfileResponse> => {
 }
 
 export const updateProfileApi = async (
-  data: UpdateProfileForm,
+  data: UpdateProfileRequest,
 ): Promise<ProfileResponse> => {
   const response = await api.put("/profile", data)
   return unwrapResponse<ProfileResponse>(response)

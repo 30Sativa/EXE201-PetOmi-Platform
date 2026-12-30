@@ -1,4 +1,6 @@
+import { nullIfNotFound } from "@/lib/apiError"
 import { api } from "@/lib/axios"
+import { unwrapResponse } from "@/services/api-response"
 import type {
   CreatePetHealthProfileRequest,
   CreatePetMedicalRecordRequest,
@@ -7,6 +9,7 @@ import type {
   CreatePetWeightLogRequest,
   GrantPetAccessRequest,
   PetHealthProfileResponse,
+  PetActivityResponse,
   PetTimelineResponse,
   PetMedicalRecordResponse,
   PetPhotoResponse,
@@ -14,28 +17,16 @@ import type {
   PetUserAccessResponse,
   PetWeightLogResponse,
   SetPetAvatarRequest,
-  UpdatePetAccessRequest,
   UpdatePetHealthProfileRequest,
   UpdatePetMedicalRecordRequest,
-  UpdatePetPhotoRequest,
   UpdatePetRequest,
 } from "@/types"
-
-const unwrapResponse = <T>(response: { data: T | { data: T } }): T => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const data = response.data as any
-  if ("data" in data && data.data != null) {
-    return data.data
-  }
-  return data
-}
 
 // ==================== PETS ====================
 
 export const getPetsApi = async (): Promise<PetResponse[]> => {
   const response = await api.get("/pets")
-  const result = unwrapResponse<PetResponse[]>(response)
-  return Array.isArray(result) ? result : []
+  return unwrapResponse<PetResponse[]>(response)
 }
 
 export const getPetByIdApi = async (petId: string): Promise<PetResponse> => {
@@ -62,27 +53,22 @@ export const deletePetApi = async (petId: string): Promise<void> => {
   await api.delete(`/pets/${petId}`)
 }
 
-export const getPetTimelineApi = async (
-  petId: string,
-  params?: {
-    page?: number
-    pageSize?: number
-    activityType?: string
-    fromDate?: string
-    toDate?: string
-  },
-): Promise<PetTimelineResponse> => {
-  const response = await api.get(`/pets/${petId}/timeline`, { params })
-  return unwrapResponse<PetTimelineResponse>(response)
+/** What was done to the pet at clinics, the latest first. */
+export const getPetExaminationsApi = async (petId: string): Promise<PetActivityResponse[]> => {
+  const response = await api.get(`/pets/${petId}/timeline`, {
+    params: { page: 1, pageSize: 1000, activityType: "ClinicExamination" },
+  })
+  return unwrapResponse<PetTimelineResponse>(response).activities
 }
 
 // ==================== PET HEALTH PROFILE ====================
 
+/** Null for a pet that has none yet. */
 export const getPetHealthProfileApi = async (
   petId: string,
-): Promise<PetHealthProfileResponse> => {
-  const response = await api.get(`/pets/${petId}/health-profile`)
-  return unwrapResponse<PetHealthProfileResponse>(response)
+): Promise<PetHealthProfileResponse | null> => {
+  const response = await nullIfNotFound(api.get(`/pets/${petId}/health-profile`))
+  return response && unwrapResponse<PetHealthProfileResponse>(response)
 }
 
 export const createPetHealthProfileApi = async (
@@ -107,8 +93,7 @@ export const getPetWeightLogsApi = async (
   petId: string,
 ): Promise<PetWeightLogResponse[]> => {
   const response = await api.get(`/pets/${petId}/weight-logs`)
-  const result = unwrapResponse<PetWeightLogResponse[]>(response)
-  return Array.isArray(result) ? result : []
+  return unwrapResponse<PetWeightLogResponse[]>(response)
 }
 
 export const createPetWeightLogApi = async (
@@ -119,24 +104,13 @@ export const createPetWeightLogApi = async (
   return unwrapResponse<PetWeightLogResponse>(response)
 }
 
-export const deletePetWeightLogApi = async (
-  petId: string,
-  weightLogId: string,
-): Promise<void> => {
-  await api.delete(`/pets/${petId}/weight-logs/${weightLogId}`)
-}
-
 // ==================== PET MEDICAL RECORDS ====================
 
 export const getPetMedicalRecordsApi = async (
   petId: string,
-  recordType?: string,
 ): Promise<PetMedicalRecordResponse[]> => {
-  const response = await api.get(`/pets/${petId}/medical-records`, {
-    params: recordType ? { recordType } : undefined,
-  })
-  const result = unwrapResponse<PetMedicalRecordResponse[]>(response)
-  return Array.isArray(result) ? result : []
+  const response = await api.get(`/pets/${petId}/medical-records`)
+  return unwrapResponse<PetMedicalRecordResponse[]>(response)
 }
 
 export const createPetMedicalRecordApi = async (
@@ -159,21 +133,13 @@ export const updatePetMedicalRecordApi = async (
   return unwrapResponse<PetMedicalRecordResponse>(response)
 }
 
-export const deletePetMedicalRecordApi = async (
-  petId: string,
-  medicalRecordId: string,
-): Promise<void> => {
-  await api.delete(`/pets/${petId}/medical-records/${medicalRecordId}`)
-}
-
 // ==================== PET PHOTOS ====================
 
 export const getPetPhotosApi = async (
   petId: string,
 ): Promise<PetPhotoResponse[]> => {
   const response = await api.get(`/pets/${petId}/photos`)
-  const result = unwrapResponse<PetPhotoResponse[]>(response)
-  return Array.isArray(result) ? result : []
+  return unwrapResponse<PetPhotoResponse[]>(response)
 }
 
 export const createPetPhotoApi = async (
@@ -182,22 +148,6 @@ export const createPetPhotoApi = async (
 ): Promise<PetPhotoResponse> => {
   const response = await api.post(`/pets/${petId}/photos`, data)
   return unwrapResponse<PetPhotoResponse>(response)
-}
-
-export const updatePetPhotoApi = async (
-  petId: string,
-  photoId: string,
-  data: UpdatePetPhotoRequest,
-): Promise<PetPhotoResponse> => {
-  const response = await api.put(`/pets/${petId}/photos/${photoId}`, data)
-  return unwrapResponse<PetPhotoResponse>(response)
-}
-
-export const deletePetPhotoApi = async (
-  petId: string,
-  photoId: string,
-): Promise<void> => {
-  await api.delete(`/pets/${petId}/photos/${photoId}`)
 }
 
 export const setPetAvatarApi = async (
@@ -214,8 +164,7 @@ export const getPetAccessApi = async (
   petId: string,
 ): Promise<PetUserAccessResponse[]> => {
   const response = await api.get(`/pets/${petId}/access`)
-  const result = unwrapResponse<PetUserAccessResponse[]>(response)
-  return Array.isArray(result) ? result : []
+  return unwrapResponse<PetUserAccessResponse[]>(response)
 }
 
 export const sharePetAccessApi = async (
@@ -223,15 +172,6 @@ export const sharePetAccessApi = async (
   data: GrantPetAccessRequest,
 ): Promise<PetUserAccessResponse> => {
   const response = await api.post(`/pets/${petId}/access`, data)
-  return unwrapResponse<PetUserAccessResponse>(response)
-}
-
-export const updatePetAccessApi = async (
-  petId: string,
-  accessId: string,
-  data: UpdatePetAccessRequest,
-): Promise<PetUserAccessResponse> => {
-  const response = await api.put(`/pets/${petId}/access/${accessId}`, data)
   return unwrapResponse<PetUserAccessResponse>(response)
 }
 

@@ -1,4 +1,5 @@
 import { api } from "@/lib/axios"
+import { unwrapResponse } from "@/services/api-response"
 import type {
   AppointmentListItemResponse,
   AppointmentResponse,
@@ -6,31 +7,17 @@ import type {
   BookAppointmentRequest,
   CancelAppointmentRequest,
   ClinicDoctorResponse,
+  PagedData,
   RescheduleAppointmentRequest,
 } from "@/types"
 
-const unwrapResponse = <T>(response: { data: T | { data: T } }): T => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const data = response.data as any
-  if ("data" in data && data.data != null) {
-    return data.data
-  }
-  return data
-}
-
-// ==================== OWNER APPOINTMENTS ====================
-
-export const getOwnerAppointmentsApi = async (params?: {
-  pageNumber?: number
-  pageSize?: number
-  status?: string
-}): Promise<AppointmentListItemResponse[]> => {
+/** The latest appointments first. */
+export const getOwnerAppointmentsApi = async (params: {
+  page: number
+  pageSize: number
+}): Promise<PagedData<AppointmentListItemResponse>> => {
   const response = await api.get("/appointments/owner", { params })
-  // Backend returns BaseResponse<PagedData<AppointmentListItemResponse>>
-  // with PascalCase Items/Meta from C# JSON serialization
-  const paged = unwrapResponse<{ Items?: AppointmentListItemResponse[]; items?: AppointmentListItemResponse[] }>(response)
-  const items = paged?.Items ?? paged?.items
-  return Array.isArray(items) ? items : []
+  return unwrapResponse<PagedData<AppointmentListItemResponse>>(response)
 }
 
 export const getAvailableSlotsApi = async (params: {
@@ -48,9 +35,7 @@ export const getClinicDoctorsApi = async (clinicId: string): Promise<ClinicDocto
   return unwrapResponse<ClinicDoctorResponse[]>(response)
 }
 
-export const bookAppointmentApi = async (
-  data: BookAppointmentRequest,
-): Promise<AppointmentResponse> => {
+export const bookAppointmentApi = async (data: BookAppointmentRequest): Promise<AppointmentResponse> => {
   const response = await api.post("/appointments/owner/book", data)
   return unwrapResponse<AppointmentResponse>(response)
 }
@@ -59,10 +44,7 @@ export const cancelAppointmentApi = async (
   appointmentId: string,
   data: CancelAppointmentRequest,
 ): Promise<AppointmentResponse> => {
-  const response = await api.post(
-    `/appointments/owner/${appointmentId}/cancel`,
-    data,
-  )
+  const response = await api.post(`/appointments/owner/${appointmentId}/cancel`, data)
   return unwrapResponse<AppointmentResponse>(response)
 }
 
@@ -70,9 +52,6 @@ export const rescheduleAppointmentApi = async (
   appointmentId: string,
   data: RescheduleAppointmentRequest,
 ): Promise<AppointmentResponse> => {
-  const response = await api.post(
-    `/appointments/owner/${appointmentId}/reschedule`,
-    data,
-  )
+  const response = await api.post(`/appointments/owner/${appointmentId}/reschedule`, data)
   return unwrapResponse<AppointmentResponse>(response)
 }

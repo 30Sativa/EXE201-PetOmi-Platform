@@ -308,11 +308,11 @@ export interface AuditLogItemResponse {
 
 // System Settings
 export interface SystemSettingResponse {
-  SettingKey: string
-  SettingValue: string
-  Category: string
-  Description: string | null
-  UpdatedAt: string
+  settingKey: string
+  settingValue: string
+  category: string
+  description: string | null
+  updatedAt: string
 }
 
 // Admin Alerts
@@ -320,7 +320,6 @@ export type AdminAlertType =
   | "pending_clinic"
   | "inactive_user"
   | "unverified_user"
-  | "system"
 
 export type AdminAlertSeverity = "high" | "medium" | "low"
 

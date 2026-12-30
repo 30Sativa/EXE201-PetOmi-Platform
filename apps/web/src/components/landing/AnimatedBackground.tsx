@@ -1,11 +1,5 @@
 import { PawPrint } from "lucide-react"
 
-/**
- * Lớp nền trang trí động: 3 blob gradient trôi nhẹ + vài dấu chân thú bay lên.
- * Hoàn toàn `pointer-events: none` nên không cản tương tác.
- * Tôn trọng prefers-reduced-motion qua CSS (.po-blob / .po-paw bị tắt animation).
- */
-
 const blobs = [
   {
     className: "left-[-6%] top-[8%] size-[320px]",
@@ -24,7 +18,6 @@ const blobs = [
   },
 ]
 
-// Dấu chân: vị trí ngang %, size, độ trễ, thời lượng, góc xoay
 const paws = [
   { left: "8%", size: 22, delay: "0s", dur: "11s", rot: "-18deg" },
   { left: "22%", size: 16, delay: "-3s", dur: "13s", rot: "12deg" },
@@ -34,6 +27,7 @@ const paws = [
   { left: "92%", size: 15, delay: "-4.5s", dur: "15s", rot: "10deg" },
 ]
 
+/** Coloured clouds and paw prints behind the page. The CSS stops them for people who want less motion. */
 export default function AnimatedBackground() {
   return (
     <div className="po-bg-decor" aria-hidden="true">

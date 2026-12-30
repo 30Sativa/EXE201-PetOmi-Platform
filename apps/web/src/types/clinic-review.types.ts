@@ -12,12 +12,6 @@ export interface ClinicReviewResponse {
   updatedAt: string | null
 }
 
-export interface ClinicReviewSummaryResponse {
-  totalReviews: number
-  averageRating: number
-  reviews: ClinicReviewResponse[]
-}
-
 export interface CreateClinicReviewRequest {
   clinicId: string
   appointmentId?: string | null

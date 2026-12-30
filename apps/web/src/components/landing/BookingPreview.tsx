@@ -3,7 +3,7 @@ import { CalendarDays, Clock, MapPin, ShieldCheck } from "lucide-react"
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react"
 
 import { Button } from "@/components/ui/button"
-import { useInView } from "@/hooks"
+import { useInView } from "@/hooks/useInView"
 import type { Slot } from "@/types"
 
 const slots: Slot[] = [
@@ -24,7 +24,7 @@ export default function BookingPreview() {
   const imgY = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["-7%", "7%"])
 
   return (
-    <section ref={ref as React.RefObject<HTMLElement>} id="booking" className="bg-white/65 py-20 md:py-24">
+    <section ref={ref} id="booking" className="bg-white/65 py-20 md:py-24">
       <div className="mx-auto grid w-[calc(100%_-_24px)] max-w-[1200px] gap-10 lg:grid-cols-[0.88fr_1.12fr] lg:items-center">
         <div className={`grid gap-4 transition-all duration-500 ${inView ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-6"}`}>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-po-text-subtle">Đặt lịch khám</p>

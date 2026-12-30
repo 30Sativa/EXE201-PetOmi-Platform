@@ -31,22 +31,9 @@ export type ChatSubscriptionCapabilitiesResponse = {
   maxImageUploadsPerMonth: number
 }
 
-export type OwnerPetChatSubscriptionResponse = {
-  subscriptionId: string
-  petId: string
-  petName: string
-  planCode: string
-  planName: string
-  status: string
-  startsAt: string
-  expiresAt: string
-  isUsable: boolean
-}
-
 export type ChatSubscriptionStatusResponse = {
   currentPlanCode: string
   currentPlanName: string
-  selectedPetId?: string | null
   subscriptionId?: string | null
   isPremium: boolean
   subscriptionExpiresAt?: string | null
@@ -55,13 +42,11 @@ export type ChatSubscriptionStatusResponse = {
   usage: ChatSubscriptionUsageResponse
   capabilities: ChatSubscriptionCapabilitiesResponse
   plans: ChatSubscriptionPlanResponse[]
-  ownerPetSubscriptions: OwnerPetChatSubscriptionResponse[]
 }
 
 export type CreateChatSubscriptionPaymentRequest = {
   planCode: string
-  petId?: string | null
-  voucherCode?: string | null
+  voucherCode?: string
 }
 
 export type ChatSubscriptionPaymentResponse = {

@@ -5,7 +5,7 @@
 // ghi ra file index.html tĩnh đầy đủ HTML + thẻ <meta>/<title>/JSON-LD. Người dùng
 // vẫn nhận được SPA bình thường (React hydrate lại), còn bot đọc được nội dung ngay.
 //
-// Cách chạy: tự động qua `npm run build` (đã nối vào script "build").
+// Cách chạy: `npm run build:prerender` (tsc, vite build rồi tới script này).
 // Yêu cầu: đã cài devDependency `puppeteer`.
 
 import http from "node:http"
@@ -22,7 +22,7 @@ const PORT = 4188
 // `expectTitle`: title kỳ vọng sau khi React cập nhật <title>. Prerender sẽ đợi
 // document.title khớp giá trị này rồi mới chụp HTML, để mỗi trang có đúng title riêng.
 const ROUTES = [
-  { path: "/", expectTitle: "PetOmi — Trợ lý AI chăm sóc sức khỏe thú cưng" },
+  { path: "/", expectTitle: "Trợ lý AI chăm sóc sức khỏe thú cưng | PetOmi" },
   { path: "/for-clinics", expectTitle: "Dành cho phòng khám thú y | PetOmi" },
   { path: "/login", expectTitle: "Đăng nhập | PetOmi" },
   { path: "/register", expectTitle: "Đăng ký tài khoản | PetOmi" },

@@ -24,7 +24,6 @@ export interface AuthSessionMetadata {
 export interface AuthContextType {
   user: User | null
   isAuthenticated: boolean
-  isLoading: boolean
 
   setAuthFromTokens: (
     accessToken: string,
@@ -48,20 +47,6 @@ export interface LoginResponse {
   requiresPasswordSetup?: boolean
   activeRole: string
   roles: string[]
-  expiresIn?: number
-}
-
-export interface RegisterResponse {
-  message: string
-  email: string
-}
-
-export interface ForgotPasswordResponse {
-  message: string
-}
-
-export interface LogoutResponse {
-  message: string
 }
 
 export interface VerifyEmailResponse {
@@ -72,14 +57,6 @@ export interface VerifyEmailResponse {
   activeRole: string
   roles: string[]
   message: string
-}
-
-export interface RefreshTokenResponse {
-  accessToken: string
-  refreshToken: string
-  isProfileCompleted: boolean
-  activeRole: string
-  roles: string[]
 }
 
 export interface UserProfileInfo {
@@ -112,59 +89,3 @@ export interface GetCurrentUserResponse {
   vetProfile: VetProfileInfo | null
 }
 
-export interface ToggleRoleResponse {
-  accessToken: string
-  activeRole: string
-  activeClinicId: string | null
-}
-
-// =========================
-// Active Role
-// =========================
-
-export interface ActiveRoleResponse {
-  activeRole: string
-  activeClinicId: string | null
-  availableRoles: string[]
-}
-
-// =========================
-// Sessions
-// =========================
-
-export interface SessionDeviceInfo {
-  deviceId: string
-  deviceName: string
-  deviceType: string
-  browser: string | null
-  os: string | null
-}
-
-export interface SessionInfo {
-  sessionId: string
-  userId: string
-  deviceId: string | null
-  ipAddress: string | null
-  userAgent: string | null
-  isActive: boolean
-  isCurrent: boolean
-  logoutAt: string | null
-  lastActivityAt: string
-  createdAt: string
-  activeRole: string | null
-  activeClinicId: string | null
-  device: SessionDeviceInfo | null
-}
-
-export interface GetSessionsResponse {
-  sessions: SessionInfo[]
-  total: number
-}
-
-// =========================
-// Resend Verification
-// =========================
-
-export interface ResendVerificationResponse {
-  message: string
-}

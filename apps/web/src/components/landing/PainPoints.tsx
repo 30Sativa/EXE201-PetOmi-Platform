@@ -1,6 +1,6 @@
 import { CalendarX, FileQuestion, HelpCircle } from "lucide-react"
 
-import { useInView } from "@/hooks"
+import { useInView } from "@/hooks/useInView"
 
 interface PainPoint {
   title: string
@@ -30,16 +30,12 @@ export default function PainPoints() {
   const { ref, inView } = useInView({ threshold: 0.15 })
 
   return (
-    <section ref={ref as React.RefObject<HTMLElement>} className="py-14 md:py-16">
+    <section ref={ref} className="py-14 md:py-16">
       <div className="mx-auto w-[calc(100%_-_24px)] max-w-[1200px]">
         <div
           className={`rounded-[28px] border border-dashed border-po-primary/60 bg-po-primary-soft/40 p-6 transition-all duration-500 md:p-10 ${inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
         >
-          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-po-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-po-primary">
-            <span className="grid size-4 place-items-center rounded-full bg-po-primary text-[10px] text-white">!</span>
-            Pain point section
-          </span>
-          <h2 className="mt-4 max-w-2xl text-3xl font-extrabold leading-tight text-po-text md:text-4xl">
+          <h2 className="max-w-2xl text-3xl font-extrabold leading-tight text-po-text md:text-4xl">
             Khi thú cưng có dấu hiệu lạ.
           </h2>
           <p className="mt-3 max-w-2xl text-base leading-7 text-po-text-muted">

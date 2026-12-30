@@ -11,6 +11,41 @@ on:
       - main
 
 jobs:
+  web:
+    name: Web app
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    defaults:
+      run:
+        working-directory: apps/web
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install dependencies
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: "1"
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      # Includes the comparison of the services with the snapshots of the API.
+      - name: Run tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
   build:
     name: Build .NET project
     runs-on: ubuntu-latest

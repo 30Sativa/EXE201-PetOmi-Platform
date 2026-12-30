@@ -1,7 +1,6 @@
 import { DEFAULT_DESCRIPTION, SITE_NAME, SITE_URL, absoluteUrl } from "@/config/seo"
 import type { BlogPost } from "@/types"
 
-// Tổ chức — hiển thị trong Knowledge Panel của Google nếu đủ tín hiệu.
 export const organizationSchema: Record<string, unknown> = {
   "@context": "https://schema.org",
   "@type": "Organization",
@@ -9,10 +8,9 @@ export const organizationSchema: Record<string, unknown> = {
   url: SITE_URL,
   logo: absoluteUrl("/image.png"),
   description: DEFAULT_DESCRIPTION,
-  sameAs: [] as string[], // Thêm link mạng xã hội (Facebook, Instagram...) khi có.
+  sameAs: [] as string[], // The pages of PetOmi on social networks, once they exist.
 }
 
-// Trang web + ô tìm kiếm (sitelinks searchbox).
 export const websiteSchema: Record<string, unknown> = {
   "@context": "https://schema.org",
   "@type": "WebSite",
@@ -21,7 +19,6 @@ export const websiteSchema: Record<string, unknown> = {
   inLanguage: "vi-VN",
 }
 
-// Mô tả phần mềm/ứng dụng — phù hợp cho sản phẩm SaaS như PetOmi.
 export const softwareSchema: Record<string, unknown> = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
@@ -37,7 +34,6 @@ export const softwareSchema: Record<string, unknown> = {
   },
 }
 
-// Tạo FAQPage schema từ danh sách câu hỏi của trang landing.
 export function buildFaqSchema(
   faqs: { question: string; answer: string }[],
 ): Record<string, unknown> {
@@ -55,8 +51,6 @@ export function buildFaqSchema(
   }
 }
 
-// Bài viết blog — giúp Google hiểu đây là nội dung bài viết, đủ điều kiện hiển thị
-// dạng article trong kết quả tìm kiếm.
 export function buildArticleSchema(post: BlogPost): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
@@ -86,7 +80,6 @@ export function buildArticleSchema(post: BlogPost): Record<string, unknown> {
   }
 }
 
-// Trang danh sách blog (Blog schema với danh sách bài).
 export function buildBlogSchema(posts: BlogPost[]): Record<string, unknown> {
   return {
     "@context": "https://schema.org",

@@ -1,4 +1,3 @@
-// Profile API response types
 export interface CompleteProfileResponse {
   profileId: string
   userId: string
@@ -21,4 +20,16 @@ export interface ProfileResponse {
   address: string | null
   createdAt: string
   updatedAt: string | null
+}
+
+/** What is left out stays as it is. */
+export interface UpdateProfileRequest {
+  fullName?: string
+  phone?: string
+  avatarUrl?: string
+  /** Without it the API cannot delete the picture when another one replaces it. */
+  avatarCloudinaryPublicId?: string
+  dateOfBirth?: string
+  gender?: "Male" | "Female" | "Other"
+  address?: string
 }
